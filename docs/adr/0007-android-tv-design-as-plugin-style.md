@@ -118,3 +118,11 @@ day with the TV app's stacked header, track chips and a 675px plot).
 - Menus, popovers and action sheets are a dense deep fill, not glass, so the
   artwork behind them does not tint them. Pills on artwork take the app's
   GlassOnImage.
+- A detail page with a backdrop shows only that picture, without poster and
+  logo, and stacks title, meta line, plot and buttons at the start edge as
+  the app does (user's call, 2026-12-31). For these pages this replaces the
+  decision of 2026-10-15 above; pickers, details card and lists keep their
+  form. Music, books, playlists and items without a backdrop are unchanged.
+- The Spotlight is only as tall as its content needs: 490px, its content
+  growing up to 1.35 times on windows larger than 1600x900, and 520px on
+  narrow screens. A long title costs overview lines, not height.

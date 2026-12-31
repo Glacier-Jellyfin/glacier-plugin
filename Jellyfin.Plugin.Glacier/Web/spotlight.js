@@ -59,17 +59,27 @@
     var FIELDS = "Overview,Genres,OfficialRating,CommunityRating,RunTimeTicks,ProductionYear,UserData,ParentBackdropImageTags,SeriesId,PremiereDate,DateCreated";
     var TICKS_PER_MINUTE = 600000000;
     var NARROW = "(max-width: 860px)";
+    var MAX_SCALE = 1.35;
+
+    // A length of the wide layout, grown on large windows (see scaleToWindow).
+    function scaled(pixels) {
+        return "calc(" + pixels + "px * var(--gs-scale, 1))";
+    }
 
     var CSS = [
-        ".glacier-spotlight{position:relative;height:70vh;height:min(max(70vh,420px),100vh);overflow:hidden;margin-bottom:32px;background-color:var(--glacier-void,#0a1420);--gs-toward-end:90deg;color:var(--glacier-ice,#eaf3f8);font-family:var(--glacier-font-body,Manrope,sans-serif);}",
+        // No taller than the content needs (user's call, 2026-12-31): 490px at
+        // scale 1, of which the content's 397px grow with the scale while the
+        // room for the header above does not.
+        ".glacier-spotlight{position:relative;height:calc(93px + 397px * var(--gs-scale, 1));overflow:hidden;margin-bottom:32px;background-color:var(--glacier-void,#0a1420);--gs-toward-end:90deg;color:var(--glacier-ice,#eaf3f8);font-family:var(--glacier-font-body,Manrope,sans-serif);}",
         ".glacier-spotlight[hidden],.glacier-spotlight [hidden]{display:none !important;}",
-        ".glacier-spotlight .gs-badge{display:flex;align-items:center;gap:6px;width:fit-content;padding:5px 13px;border-radius:var(--glacier-radius-pill,999px);background:rgba(var(--glacier-accent-channel,125 199 217) / 0.18);border:1px solid rgba(var(--glacier-accent-channel,125 199 217) / 0.4);color:var(--glacier-accent,#7dc7d9);font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;}",
-        ".glacier-spotlight .gs-heading{display:flex;flex-direction:column;gap:15px;}",
-        ".glacier-spotlight .gs-episode{font-weight:600;font-size:18px;color:var(--glacier-ice,#eaf3f8);text-shadow:0 2px 8px rgba(0,0,0,0.7);}",
-        ".glacier-spotlight .gs-progress{display:flex;flex-direction:column;gap:7px;max-width:390px;}",
-        ".glacier-spotlight .gs-progress-track{position:relative;height:4.5px;border-radius:999px;background:rgba(255,255,255,0.22);overflow:hidden;}",
+        ".glacier-spotlight .gs-badge{display:flex;align-items:center;gap:" + scaled(6) + ";width:fit-content;padding:" + scaled(5) + " " + scaled(13) + ";border-radius:var(--glacier-radius-pill,999px);background:rgba(var(--glacier-accent-channel,125 199 217) / 0.18);border:1px solid rgba(var(--glacier-accent-channel,125 199 217) / 0.4);color:var(--glacier-accent,#7dc7d9);font-size:" + scaled(12) + ";font-weight:700;letter-spacing:0.06em;text-transform:uppercase;}",
+        ".glacier-spotlight .gs-badge svg{width:" + scaled(12) + ";height:" + scaled(12) + ";}",
+        ".glacier-spotlight .gs-heading{display:flex;flex-direction:column;gap:" + scaled(15) + ";}",
+        ".glacier-spotlight .gs-episode{font-weight:600;font-size:" + scaled(18) + ";color:var(--glacier-ice,#eaf3f8);text-shadow:0 2px 8px rgba(0,0,0,0.7);}",
+        ".glacier-spotlight .gs-progress{display:flex;flex-direction:column;gap:" + scaled(7) + ";max-width:" + scaled(390) + ";}",
+        ".glacier-spotlight .gs-progress-track{position:relative;height:" + scaled(4.5) + ";border-radius:999px;background:rgba(255,255,255,0.22);overflow:hidden;}",
         ".glacier-spotlight .gs-progress-fill{position:absolute;top:0;bottom:0;inset-inline-start:0;border-radius:999px;background:linear-gradient(var(--gs-toward-end),var(--glacier-accent-deep,#4e93a8),var(--glacier-accent,#7dc7d9));box-shadow:0 0 6px rgba(var(--glacier-accent-channel,125 199 217) / 0.55);}",
-        ".glacier-spotlight .gs-progress-text{font-size:13px;color:var(--glacier-mist,#8fa6b3);}",
+        ".glacier-spotlight .gs-progress-text{font-size:" + scaled(13) + ";color:var(--glacier-mist,#8fa6b3);}",
         // The Android TV app's slow zoom and drift (Backdrop.kt, KenBurns
         // with anchorTop): 22 s from 1.02 to 1.09, back and forth, grown from
         // the top centre without drifting up, so no edge of a fitted picture
@@ -88,15 +98,20 @@
         ".glacier-spotlight .gs-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--glacier-void-channel,10 20 32) / 0) calc(100% - 195px),var(--glacier-void,#0a1420) 100%),linear-gradient(var(--gs-toward-end),rgba(var(--glacier-void-channel,10 20 32) / 0.96) 0%,rgba(var(--glacier-void-channel,10 20 32) / 0.76) 38%,rgba(var(--glacier-void-channel,10 20 32) / 0.1) 72%);}",
         // 3.3% is jellyfin-web's gutter (.padded-left), so the text lines up
         // with the headings of the rows below at any width.
-        ".glacier-spotlight .gs-content{position:absolute;inset-inline-start:3.3%;bottom:55.5px;width:675px;max-width:93.4%;display:flex;flex-direction:column;gap:15px;}",
-        ".glacier-spotlight .gs-title{font-family:var(--glacier-font-display,Sora,sans-serif);font-weight:600;font-size:57px;line-height:58.5px;letter-spacing:0.005em;padding-bottom:4px;margin-bottom:-4px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;color:var(--glacier-ice,#eaf3f8);text-shadow:0 4px 24px rgba(0,0,0,0.55);}",
-        ".glacier-spotlight .gs-meta{display:flex;flex-wrap:wrap;gap:13.5px;align-items:center;font-size:15px;color:var(--glacier-mist,#93a5b3);}",
-        ".glacier-spotlight .gs-rating{display:flex;align-items:center;gap:5px;font-weight:700;color:var(--glacier-accent,#5ecbec);}",
-        ".glacier-spotlight .gs-age{padding:2px 8px;border:1px solid rgba(255,255,255,0.3);border-radius:var(--glacier-radius-sm,6px);font-size:13px;letter-spacing:0.06em;color:var(--glacier-ice,#eaf3f8);}",
-        ".glacier-spotlight .gs-overview{font-size:16px;line-height:25.5px;color:var(--glacier-ice,#eaf3f8);text-shadow:0 2px 8px rgba(0,0,0,0.8);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-width:615px;}",
+        ".glacier-spotlight .gs-content{position:absolute;inset-inline-start:3.3%;bottom:" + scaled(55.5) + ";width:" + scaled(675) + ";max-width:93.4%;display:flex;flex-direction:column;gap:" + scaled(15) + ";}",
+        ".glacier-spotlight .gs-title{font-family:var(--glacier-font-display,Sora,sans-serif);font-weight:600;font-size:" + scaled(57) + ";line-height:" + scaled(58.5) + ";letter-spacing:0.005em;padding-bottom:4px;margin-bottom:-4px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;color:var(--glacier-ice,#eaf3f8);text-shadow:0 4px 24px rgba(0,0,0,0.55);}",
+        ".glacier-spotlight .gs-meta{display:flex;flex-wrap:wrap;gap:" + scaled(13.5) + ";align-items:center;font-size:" + scaled(15) + ";color:var(--glacier-mist,#93a5b3);}",
+        ".glacier-spotlight .gs-rating{display:flex;align-items:center;gap:" + scaled(5) + ";font-weight:700;color:var(--glacier-accent,#5ecbec);}",
+        ".glacier-spotlight .gs-rating svg{width:" + scaled(14) + ";height:" + scaled(14) + ";}",
+        ".glacier-spotlight .gs-age{padding:" + scaled(2) + " " + scaled(8) + ";border:1px solid rgba(255,255,255,0.3);border-radius:var(--glacier-radius-sm,6px);font-size:" + scaled(13) + ";letter-spacing:0.06em;color:var(--glacier-ice,#eaf3f8);}",
+        ".glacier-spotlight .gs-overview{font-size:" + scaled(16) + ";line-height:" + scaled(25.5) + ";color:var(--glacier-ice,#eaf3f8);text-shadow:0 2px 8px rgba(0,0,0,0.8);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-width:" + scaled(615) + ";}",
+        // Two lines under a two-line title; fewer only where the content would
+        // otherwise reach under the header (see fitOverview).
         ".glacier-spotlight .gs-overview[data-tight]{-webkit-line-clamp:2;}",
-        ".glacier-spotlight .gs-actions{display:flex;gap:12px;margin-top:4.5px;}",
-        ".glacier-spotlight .gs-button{display:flex;align-items:center;gap:8px;margin:0;padding:12px 24px;border-radius:var(--glacier-radius-pill,999px);font-family:var(--glacier-font-body,Manrope,sans-serif);font-weight:var(--glacier-font-weight-display,700);font-size:16px;line-height:normal;cursor:pointer;transition:transform 0.15s ease,box-shadow 0.15s ease;}",
+        ".glacier-spotlight .gs-overview[data-lines=\"1\"]{-webkit-line-clamp:1;}",
+        ".glacier-spotlight .gs-overview[data-lines=\"0\"]{display:none;}",
+        ".glacier-spotlight .gs-actions{display:flex;gap:" + scaled(12) + ";margin-top:" + scaled(4.5) + ";}",
+        ".glacier-spotlight .gs-button{display:flex;align-items:center;gap:" + scaled(8) + ";margin:0;padding:" + scaled(12) + " " + scaled(24) + ";border-radius:var(--glacier-radius-pill,999px);font-family:var(--glacier-font-body,Manrope,sans-serif);font-weight:var(--glacier-font-weight-display,700);font-size:" + scaled(16) + ";line-height:normal;cursor:pointer;transition:transform 0.15s ease,box-shadow 0.15s ease;}",
         // Under the pointer a button gains a frame - a void gap, then a ring
         // in accent-light - and 5%, as every Glacier button.
         ".glacier-spotlight .gs-button:hover,.glacier-spotlight .gs-button:focus-visible{box-shadow:0 0 0 2px rgba(5,9,16,0.65),0 0 0 4px var(--glacier-accent-light,#a0d5e2);transform:scale(1.05);}",
@@ -104,13 +119,15 @@
         ".glacier-spotlight .gs-more{background-color:var(--glacier-glass-fill,rgba(255,255,255,0.08));color:var(--glacier-ice,#eaf3f8);border:1px solid var(--glacier-glass-border,rgba(255,255,255,0.16));-webkit-backdrop-filter:blur(var(--glacier-blur-1,6px));backdrop-filter:blur(var(--glacier-blur-1,6px));transition:transform 0.15s ease,box-shadow 0.15s ease,background-color 0.15s ease,color 0.15s ease,border-color 0.15s ease;}",
         // The round heart beside them, as high as they are; a set favourite
         // is the TV app's ActionButton `on`: tinted, accent edge, heart filled.
-        ".glacier-spotlight .gs-favorite{justify-content:center;flex-shrink:0;width:46px;height:46px;padding:0;}",
+        ".glacier-spotlight .gs-favorite{justify-content:center;flex-shrink:0;width:" + scaled(46) + ";height:" + scaled(46) + ";padding:0;}",
+        ".glacier-spotlight .gs-play svg{width:" + scaled(14) + ";height:" + scaled(14) + ";}",
+        ".glacier-spotlight .gs-favorite svg{width:" + scaled(20) + ";height:" + scaled(20) + ";}",
         ".glacier-spotlight .gs-favorite[aria-pressed=\"true\"]{background-color:rgba(var(--glacier-accent-channel,125 199 217) / 0.26);border-color:var(--glacier-accent,#5ecbec);}",
         // The glass button alone fills with the accent under the pointer, as
         // Play already is (user's call, 2026-10-14).
         ".glacier-spotlight .gs-more:hover,.glacier-spotlight .gs-more:focus-visible{background-color:var(--glacier-accent,#5ecbec);border-color:var(--glacier-accent,#5ecbec);color:var(--glacier-void,#060a10);}",
         ".glacier-spotlight .gs-controls{display:flex;gap:16px;align-items:center;}",
-        ".glacier-spotlight .gs-controls-absolute{position:absolute;inset-inline-end:3.3%;bottom:50px;}",
+        ".glacier-spotlight .gs-controls-absolute{position:absolute;inset-inline-end:3.3%;bottom:" + scaled(50) + ";}",
         ".glacier-spotlight .gs-controls-inline{display:none;justify-content:center;width:100%;margin-top:16px;}",
         ".glacier-spotlight .gs-chevron{display:flex;align-items:center;justify-content:center;flex-shrink:0;margin:0;padding:6px;border:none;border-radius:999px;background:none;color:var(--glacier-ice,#eaf3f8);cursor:pointer;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.5));transition:background-color 0.15s ease,color 0.15s ease,box-shadow 0.15s ease,filter 0.15s ease;}",
         // A chevron under the pointer as the header's icon buttons: a solid
@@ -135,10 +152,12 @@
         "[dir=\"rtl\"] .glacier-spotlight .gs-chevron svg{transform:scaleX(-1);}",
         "[dir=\"rtl\"] .glacier-spotlight .gs-dot::after{transform-origin:right center !important;}",
         "@media " + NARROW + "{",
+        // One height for every slide; the longest still clears the header.
+        ".glacier-spotlight{height:520px;}",
         ".glacier-spotlight .gs-art{object-position:center;}",
         // Here the text spans the whole cropped picture, so the shade deepens
         // downwards instead of from the start.
-        ".glacier-spotlight .gs-shade{background:linear-gradient(180deg,rgba(var(--glacier-void-channel,10 20 32) / 0.1) 0%,rgba(var(--glacier-void-channel,10 20 32) / 0.75) 45%,rgba(var(--glacier-void-channel,10 20 32) / 0.85) 75%,var(--glacier-void,#0a1420) 100%);}",
+        ".glacier-spotlight .gs-shade{background:linear-gradient(180deg,rgba(var(--glacier-void-channel,10 20 32) / 0.3) 0%,rgba(var(--glacier-void-channel,10 20 32) / 0.66) 20%,rgba(var(--glacier-void-channel,10 20 32) / 0.76) 45%,rgba(var(--glacier-void-channel,10 20 32) / 0.85) 75%,var(--glacier-void,#0a1420) 100%);}",
         ".glacier-spotlight .gs-content{inset-inline:3.3%;bottom:24px;width:auto;max-width:none;}",
         ".glacier-spotlight .gs-title{font-size:40px;line-height:43px;}",
         ".glacier-spotlight .gs-actions{gap:10px;}",
@@ -642,12 +661,44 @@
         this.observer = window.ResizeObserver ? new ResizeObserver(this.layout.bind(this)) : null;
     }
 
+    // The hero and its content grow with windows larger than 1600x900; the
+    // narrow layout keeps its own sizes.
+    function scaleToWindow(root) {
+        var scale = window.matchMedia(NARROW).matches ? 1
+            : Math.min(MAX_SCALE, Math.max(1, Math.min(window.innerHeight / 900, window.innerWidth / 1600)));
+        var value = String(Math.round(scale * 1000) / 1000);
+        if (root.style.getPropertyValue("--gs-scale") !== value) {
+            root.style.setProperty("--gs-scale", value);
+        }
+    }
+
+    // The overview gives way, line by line, until the content, anchored to the
+    // bottom, starts below the header (the space alignUnderHeader pulled the
+    // hero up by). The hero keeps its height on every slide.
+    Spotlight.prototype.fitOverview = function () {
+        var overview = this.overview;
+        var content = overview.parentNode;
+        overview.removeAttribute("data-lines");
+        if (!this.root.clientHeight) {
+            return;
+        }
+        // 8px of air under it.
+        var header = 8 - (parseFloat(this.root.style.marginTop) || 0);
+        ["1", "0"].forEach(function (lines) {
+            if (content.offsetTop < header) {
+                overview.setAttribute("data-lines", lines);
+            }
+        });
+    };
+
     Spotlight.prototype.layout = function () {
         if (!this.title) {
             return;
         }
+        scaleToWindow(this.root);
         var lineHeight = parseFloat(window.getComputedStyle(this.title).lineHeight);
         this.overview.toggleAttribute("data-tight", this.title.offsetHeight > lineHeight * 1.5);
+        this.fitOverview();
 
         var art = this.backdrop.firstChild;
         if (art) {
@@ -974,6 +1025,14 @@
         attributeFilter: ["class"]
     });
     window.addEventListener("hashchange", schedule);
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", function () {
+        schedule();
+        // A window resized in height only leaves the hero's size, and so its
+        // observer, untouched.
+        if (spotlight && wasVisible) {
+            alignUnderHeader(spotlight.root);
+            spotlight.layout();
+        }
+    });
     schedule();
 })();

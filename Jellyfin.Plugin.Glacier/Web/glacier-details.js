@@ -53,6 +53,9 @@
  *
  * And the classic list pages get the library's name as a title, see
  * titleListPages.
+ *
+ * And a detail page whose item has a backdrop is marked to show only that
+ * picture, see markSinglePicture.
  */
 (function () {
     "use strict";
@@ -660,14 +663,41 @@
         detailItemId = id;
         detailItem = null;
         apiClient.getItem(apiClient.getCurrentUserId(), id).then(function (item) {
+            singlePicture[id] = !PICTURE_BESIDE_LIST[item.Type] && !!backdropUrl(apiClient, item);
             if (detailItemId === id) {
                 detailItem = item;
                 schedule();
             }
         }, function () {
             // Jellyfin's own text stays.
+            singlePicture[id] = false;
+            schedule();
         });
         return null;
+    }
+
+    // ---- Detail page: one picture ------------------------------------------
+    //
+    // An item with a backdrop (its own or an inherited one) shows only that,
+    // as the Android TV app does: glacier.css hides poster and logo on a page
+    // marked here and stacks the content at the start edge. Music, books and
+    // playlists keep their cover beside the list, as the app does.
+    var PICTURE_BESIDE_LIST = { MusicAlbum: true, Playlist: true, Audio: true, Book: true, AudioBook: true };
+
+    // Item id -> whether its page shows the backdrop alone. Kept, so that a
+    // page gone back to is marked at once, without the poster flashing up.
+    var singlePicture = {};
+
+    // While an item is still unknown the page is left as it is: a new page
+    // carries no mark, and the outgoing one must not change under way.
+    function markSinglePicture(page, id) {
+        if (singlePicture[id] === true) {
+            if (page.getAttribute("data-glacier-single-picture") !== id) {
+                page.setAttribute("data-glacier-single-picture", id);
+            }
+        } else if (singlePicture[id] === false) {
+            page.removeAttribute("data-glacier-single-picture");
+        }
     }
 
     // Jellyfin's own steps (MediaStream.GetResolutionText), by width first:
@@ -1236,14 +1266,19 @@
 
     function enhanceDetailPage() {
         var id = currentItemId();
-        var page = id && document.querySelector(".itemDetailPage:not(.hide)");
+        if (!id) {
+            return;
+        }
+        // Asked for before the page is up, so it is marked as early as can be.
+        var item = loadDetailItem(id);
+        var page = document.querySelector(".itemDetailPage:not(.hide)");
         if (!page) {
             return;
         }
+        markSinglePicture(page, id);
         restyleAudioLanguages(page);
         labelTags(page);
         groupDetailSections(page);
-        var item = loadDetailItem(id);
         if (item && item.Id && item.Id.replace(/-/g, "") === id.replace(/-/g, "")) {
             relabelTracks(page, item);
             placeTechBadge(page, item);

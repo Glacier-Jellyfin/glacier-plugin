@@ -37,7 +37,9 @@ changelog: |-
     built against the newest one).
   - The plugin has moved to GitHub.
   - The Spotlight shows the whole picture and has a heart button for favourites.
-  - Detail pages show the whole backdrop too and it scrolls with the page.
+  - The Spotlight has less empty space.
+  - Detail pages show the backdrop without a second picture.
+  - The backdrop on detail pages scrolls with the page.
   - Four new accent colours.
   - Menus are easier to read.
   - List pages look like the library pages.

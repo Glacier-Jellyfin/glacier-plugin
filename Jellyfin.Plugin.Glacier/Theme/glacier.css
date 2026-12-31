@@ -6429,6 +6429,9 @@ html.glacier-dashboard body:has(main form > .MuiStack-root > button[type="submit
  *   - the cast cards' "more" button sits in the middle of the circle - the
  *     design draws none, and a circle clips the corner (user's call);
  *
+ * Since 2026-12-31 a page with a backdrop drops poster and logo and stacks
+ * the header as the app does, see "One picture" below.
+ *
  * The mobile layout takes the same structure (user's call, 2026-10-15:
  * Jellyfin serves it to touch devices at any width, and its own arrangement -
  * a small poster in the info column, centred text, an undimmed header band -
@@ -8149,6 +8152,155 @@ body:has(.itemDetailPage:not(.hide)) .backdropContainer::after {
 
   .itemDetailPage .nameContainer > h1 {
     font-size: 26px;
+  }
+}
+
+/*
+ * One picture (user's call, 2026-12-31). A page whose item has a backdrop
+ * shows only that, as the Android TV app's DetailScreen.kt: no poster, no
+ * logo, and title, meta line, plot and buttons one under the other at the
+ * start edge, on the picture; pickers, details card and lists follow.
+ * glacier-details.js marks the page (music, books and playlists keep their
+ * cover beside the list and are not marked). This replaces the October
+ * arrangement above for these pages only.
+ *
+ * The order is CSS alone: ribbon, content column and section dissolve into
+ * one flex column, so that Jellyfin's nodes stay where it renders and looks
+ * for them. 675px is as wide as the text gets, clear of the bright part of
+ * the picture.
+ */
+:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer > .detailImageContainer.hide-mobile,
+:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] :is(.detailImageContainer, .detailLogo) {
+  display: none !important;
+}
+
+/* The title starts about 150px from the top of the window (the app's 205px
+   at three quarters); the header above is 64px. */
+:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .itemBackdrop {
+  height: 86px;
+  /* The mobile layout pulls its band up under the header. */
+  margin-top: 0 !important;
+}
+
+:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+
+:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer > :is(.detailRibbon, .detailPagePrimaryContent),
+:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer .detailSection:not(.hide) {
+  display: contents;
+}
+
+/* Jellyfin's clearfix on the dissolved column would be an empty item, and a
+   gap, above the title. */
+:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContent::after {
+  content: none;
+}
+
+/* Lists and whatever else the column holds come last; the names below pull
+   the header's parts in front of them. */
+:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer :is(.detailSection > *, .detailSectionContent > *) {
+  order: 8;
+}
+
+:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer :is(.nameContainer, .itemMiscInfo, .mainDetailButtons) {
+  flex: none;
+  min-width: 0;
+}
+
+:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer :is(.nameContainer, .itemMiscInfo, .glacier-overview-block, .tagline, .overview, .overview-controls, #itemBirthday, #itemBirthLocation, #itemDeathDate, #seriesAirTime) {
+  max-width: 675px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer .nameContainer {
+  order: 1;
+}
+
+:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer .itemMiscInfo {
+  order: 2;
+}
+
+:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer :is(.glacier-overview-block, .detailSectionContent > :is(.tagline, .overview, .overview-controls, #itemBirthday, #itemBirthLocation, #itemDeathDate, #seriesAirTime)) {
+  order: 3;
+}
+
+:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer .mainDetailButtons {
+  order: 4;
+  margin: 0 -10px -10px;
+}
+
+/* At the start edge: the auto margins that centre the row elsewhere go. */
+:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer .mainDetailButtons > :is(:first-child, :last-child) {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer .trackSelections {
+  order: 5;
+  margin: 0;
+}
+
+:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer .recordingFields {
+  order: 6;
+}
+
+:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer .glacier-details-card {
+  order: 7;
+  margin-top: 8px;
+}
+
+/* The plot speaks for itself on the picture, as in the app: no label. */
+:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .glacier-overview-block {
+  margin-top: 0;
+}
+
+:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .glacier-overview-block > .glacier-detail-heading {
+  display: none;
+}
+
+/* The app's title size, as the Spotlight's. */
+:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .nameContainer > h1 {
+  font-size: 57px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+/* Below MUI's md breakpoint the header is 48px. */
+@media (max-width: 899px) {
+  :is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .itemBackdrop {
+    height: 102px;
+  }
+}
+
+@media (max-width: 860px) {
+  /* Room for some of the picture above the title. */
+  :is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .itemBackdrop {
+    height: 140px;
+  }
+
+  :is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .nameContainer > h1 {
+    font-size: 40px;
+  }
+
+  /* Here the text lies across the whole picture: the Spotlight's narrow
+     shade, deepening downwards, in place of the light one above. */
+  body:has(.itemDetailPage[data-glacier-single-picture]:not(.hide)) .backdropContainer::after {
+    background:
+      linear-gradient(180deg,
+        rgba(var(--glacier-void-channel) / 0.3) 0%,
+        rgba(var(--glacier-void-channel) / 0.66) 42%,
+        rgba(var(--glacier-void-channel) / 0.84) 75%,
+        var(--glacier-void) calc(100% - 3px));
+  }
+}
+
+@media (max-width: 599px) {
+  :is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .nameContainer > h1 {
+    font-size: 34px;
   }
 }
 
