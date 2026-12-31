@@ -1,0 +1,31 @@
+/*
+ * Glacier accent: Firn
+ *
+ * Sun-bleached surface snow - the year-old layer, before pressure turns it
+ * into ice. Nearly achromatic: the calmest accent, and the one that leaves
+ * links and active states the least colour to carry. They lean on brightness
+ * instead, which is worth looking at on a library toolbar before choosing
+ * it.
+ *
+ * An accent file overrides exactly two tokens and nothing else. Everything
+ * that makes Glacier look like Glacier - the ground, the glass, the ink, the
+ * ice light - lives in glacier.css and is identical for every accent. That is
+ * what keeps this set cheap to maintain: adding one is two numbers and a
+ * contrast check, not a new design.
+ *
+ * GlacierCssService appends this file after glacier.css, so these values win
+ * on source order at equal specificity. Components are space-separated
+ * because Jellyfin tints with rgba(var(--channel) / <alpha>) and that slash
+ * syntax accepts nothing else; glacier.css derives the rgb() form from the
+ * same token, so one declaration serves both.
+ *
+ * Contrast against the Glacier ground (#0a1420 page, #12202e sheet), AA
+ * needs 4.5:
+ *
+ *   accent as text on the page   14.08
+ *   button label on hover fill   8.07
+ */
+html:root {
+  --glacier-accent-channel: 207 228 236;      /* #cfe4ec */
+  --glacier-accent-deep-channel: 143 179 194; /* #8fb3c2 */
+}

@@ -1,0 +1,29 @@
+/*
+ * Glacier accent: Blaueis
+ *
+ * Compressed glacier ice, where the trapped air is gone and only blue comes
+ * back out. The accent closest to Jellyfin's own #00a4dc, so the client
+ * still reads as itself.
+ *
+ * An accent file overrides exactly two tokens and nothing else. Everything
+ * that makes Glacier look like Glacier - the ground, the glass, the ink, the
+ * ice light - lives in glacier.css and is identical for every accent. That is
+ * what keeps this set cheap to maintain: adding one is two numbers and a
+ * contrast check, not a new design.
+ *
+ * GlacierCssService appends this file after glacier.css, so these values win
+ * on source order at equal specificity. Components are space-separated
+ * because Jellyfin tints with rgba(var(--channel) / <alpha>) and that slash
+ * syntax accepts nothing else; glacier.css derives the rgb() form from the
+ * same token, so one declaration serves both.
+ *
+ * Contrast against the Glacier ground (#0a1420 page, #12202e sheet), AA
+ * needs 4.5:
+ *
+ *   accent as text on the page   7.88
+ *   button label on hover fill   4.65
+ */
+html:root {
+  --glacier-accent-channel: 56 182 224;      /* #38b6e0 */
+  --glacier-accent-deep-channel: 33 134 176; /* #2186b0 */
+}

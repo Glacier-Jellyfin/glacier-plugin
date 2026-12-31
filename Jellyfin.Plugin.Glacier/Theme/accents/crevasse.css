@@ -1,0 +1,28 @@
+/*
+ * Glacier accent: Gletscherspalte
+ *
+ * The light that finds its way back out of a crevasse: pale, desaturated
+ * cyan. Glacier's default, and the most literal reading of the name.
+ *
+ * An accent file overrides exactly two tokens and nothing else. Everything
+ * that makes Glacier look like Glacier - the ground, the glass, the ink, the
+ * ice light - lives in glacier.css and is identical for every accent. That is
+ * what keeps this set cheap to maintain: adding one is two numbers and a
+ * contrast check, not a new design.
+ *
+ * GlacierCssService appends this file after glacier.css, so these values win
+ * on source order at equal specificity. Components are space-separated
+ * because Jellyfin tints with rgba(var(--channel) / <alpha>) and that slash
+ * syntax accepts nothing else; glacier.css derives the rgb() form from the
+ * same token, so one declaration serves both.
+ *
+ * Contrast against the Glacier ground (#0a1420 page, #12202e sheet), AA
+ * needs 4.5:
+ *
+ *   accent as text on the page   9.74
+ *   button label on hover fill   5.42
+ */
+html:root {
+  --glacier-accent-channel: 125 199 217;      /* #7dc7d9 */
+  --glacier-accent-deep-channel: 78 147 168; /* #4e93a8 */
+}

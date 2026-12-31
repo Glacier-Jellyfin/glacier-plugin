@@ -1,0 +1,4 @@
+{
+  "#randomItemButton > .material-icons": "dices",
+  ".mediaInfoItem-audioLanguage > .material-icons": "languages"
+}

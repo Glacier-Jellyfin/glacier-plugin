@@ -1,0 +1,105 @@
+# ADR-0007 · The Android TV app's design language is the plugin's style
+
+- **Status:** Accepted (amended 2026-10-14: hover; the prototype retired)
+- **Date:** 2026-10-10
+- **Deciders:** Jeansy91
+- **Supersedes:** — (amends the "look follows the prototype" rule in PROJECT.md)
+- **Tags:** design, CSS, settings
+
+## Context
+
+The plugin's look was transcribed from the Claude Design prototype
+("Jellyfin Theme Abyss Glacier"). The Glacier Android TV app (`glacier` repo)
+uses the same tokens - ground, glass, ink, accent, type, radii - but a more
+distinct design language: focus as a frame of light, a tinted current entry
+in the navigation, moving backdrops, a glowing page ground, its own player.
+
+On the same day the user asked for that language on the web, first as an
+option (`TvLook`, `Theme/options/tv-look.css`, 1.40-1.42), then, after
+several rounds of web-specific adjustments, as the plugin's only style.
+
+Adjustments made for the web during those rounds, which are part of the
+decision and not the TV app's literal values:
+
+- **Hover is the TV app's focus, plus a frame** (amended 2026-10-14, see
+  below). Under the pointer or keyboard focus a control turns solid accent
+  with void ink, as the TV app fills a focused control; buttons also gain a
+  frame (a void gap, then a 2px accent-light ring, `--glacier-hover-ring`)
+  and grow by 5%, rows and tiles fill only. Destructive controls fill with
+  `--glacier-danger`, with the frame in red as well. Cards (the frame of
+  light), text links, sliders, inputs, avatars, drop zones, rows of data and
+  the side navigation (the drawer) keep their own, quieter hover.
+- Card frames are a step lighter (accent-light, ring 0.6).
+- The card's play button appears translucent and fills with the accent only
+  under the pointer itself.
+- Only `transform` is animated on cards; frame and shadow switch at once (an
+  animated 48px shadow made library grids stutter).
+- The Spotlight is darkened less than the TV app's hero.
+- The player uses the TV app's sizes at three quarters, with smaller steps
+  below 1000px and 600px and a single row of controls.
+
+## Decision
+
+1. **The TV app's design language is the plugin's style.** It is no longer an
+   option: `TvLook`, its checkbox and strings, the option file and the
+   service's branch are gone. A stored `TvLook` element is ignored by
+   `XmlSerializer` on load.
+2. **One stylesheet.** The option's rules are folded into `glacier.css` at
+   the places they belong, and the rules they only overrode are removed
+   (the flat ground, the hover scrim, 6/8px posters, the solid active nav
+   entry, accent-deep hover fills, the settings menu's own glow, the OSD
+   slider reset). The Spotlight's TV rules (dots with countdown, shade, Ken
+   Burns, hover) live in `spotlight.js`'s own stylesheet instead of
+   overriding it from `CustomCss`.
+3. **The player enhancements always run.** `glacier-details.js` no longer
+   checks `--glacier-tv-look`; the title block, clock and segment hatching
+   are built whenever the player shows.
+4. **Specification order.** Where the TV app's design system covers
+   something - cards, buttons, navigation, ground, Spotlight, player,
+   loading mark, tabs - it is the reference, with the web adjustments above.
+   Everything it does not cover (dialogs, forms, settings, dashboard,
+   login, search, ...) still follows the Claude Design prototype.
+
+## Consequences
+
+- One look to maintain and test; no option combinations.
+- A user who preferred the prototype's look has no way back short of an
+  older release. Accepted - the user's call.
+- `GlacierCss_StillCarriesTheReferenceDesignsValues` still pins the shared
+  tokens; a new test checks that `glacier.css` reads only tokens it declares
+  (`--glacier-hover-ring` and `--glacier-ground` are new).
+- A tab updated without a reload may run the previous script against the
+  new stylesheet (`CustomCss` refreshes live, scripts do not); the player's
+  header keeps its buttons right either way, the title block appears after a
+  reload.
+
+## Amendment 2026-10-14 - hover
+
+The first round (2026-10-10) kept every control's fill on hover and showed
+only the frame: a fill change had read as pressed on a desktop. Four days
+later the glass buttons on the detail page, the card's small circles and
+the Spotlight's "Mehr Info" were filled with the accent under the pointer
+one by one, and the user then asked for that everywhere, the player
+included: no glass wash, no translucent tint - solid accent with void ink.
+MUI's own hover (a primary tint at 8 %) is replaced for every clickable MUI
+control without a rule of its own. Content rows keep a quiet hover, as the
+TV app's track and episode rows do.
+
+## Amendment 2026-10-14 - the prototype retired
+
+The user's call: the Claude Design prototype is outdated and no longer a
+reference. The Glacier Android TV app's design language is the guideline for
+everything. The web client is more extensive than the TV app (dialogs,
+forms, the dashboard, Jellyfin Enhanced, more breakpoints); where the TV app
+has no counterpart, the web part is derived from the TV app's components and
+tokens, not from the prototype. Values already transcribed from the
+prototype stay until a change touches them; nothing is re-transcribed for
+its own sake. First applied on the detail page: the video format as the
+TV app's FactBadge in the meta line, the audio and subtitle pickers showing
+its LanguageFlag and track-sheet pills, the audio languages with its
+LanguageFlag, the plot under an uppercase label and credits, tags and links
+in a glass card. Taking the TV app as the
+guideline does not mean taking over its layout where the web's own reads
+better: the detail header kept title and actions on one line, Jellyfin's
+picker rows and the full content width (user's calls, 2026-10-15, after a
+day with the TV app's stacked header, track chips and a 675px plot).

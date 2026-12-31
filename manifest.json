@@ -1,0 +1,12 @@
+[
+    {
+        "guid": "9d4d7112-2a50-4edb-b19d-8c1476bfc9c9",
+        "versions": [],
+        "name": "Glacier",
+        "description": "Applies the Glacier theme (glassmorphism, icy accents) to the web client automatically via the Branding custom CSS field, without touching any custom CSS you already have.",
+        "overview": "A cool, translucent design system and theme for the Jellyfin web client",
+        "owner": "Glacier-Jellyfin",
+        "category": "General",
+        "imageUrl": "https://raw.githubusercontent.com/Glacier-Jellyfin/glacier-plugin/main/images/glacier.png"
+    }
+]

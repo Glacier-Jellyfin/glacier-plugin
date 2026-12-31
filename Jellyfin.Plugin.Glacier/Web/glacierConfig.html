@@ -1,0 +1,153 @@
+<div id="GlacierConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox,emby-select">
+    <!-- No data-controller, on purpose. jellyfin-web 12 loads a data-controller
+         script through a blob: module URL, and a Content-Security-Policy whose
+         script-src-elem does not allow blob: (as on the test server) blocks it:
+         the page renders, no field is filled, Save submits the form natively
+         and reloads the page. Inline scripts are allowed there, and
+         viewContainer runs a page's inline script when it inserts the page, so
+         the script at the bottom imports the module by its plain URL instead.
+
+         Visible text is English here and replaced from glacierConfig.strings.json
+         by data-i18n key, following the client's language. -->
+    <div data-role="content">
+        <div class="content-primary">
+            <form id="GlacierConfigForm">
+                <div class="verticalSection glacierConfigCard">
+                    <h2>Glacier</h2>
+                    <p class="glacierConfigIntro" data-i18n="intro">Applies the Glacier design system to the web client's custom CSS. Disabling this removes exactly the Glacier-managed block and leaves any other custom CSS you have untouched.</p>
+                <div class="checkboxContainer">
+                    <label>
+                        <input id="Enabled" name="Enabled" type="checkbox" is="emby-checkbox" />
+                        <span data-i18n="enabled">Enable Glacier theme</span>
+                    </label>
+                </div>
+                <div class="selectContainer">
+                    <label class="selectLabel" for="Accent" data-i18n="accent">Accent</label>
+                    <!-- Kept in step with AccentCatalog; a test fails if they drift. -->
+                    <select id="Accent" name="Accent" is="emby-select">
+                        <option value="crevasse" data-i18n="accent.crevasse">Crevasse</option>
+                        <option value="firn" data-i18n="accent.firn">Firn</option>
+                        <option value="blueice" data-i18n="accent.blueice">Blue ice</option>
+                        <option value="aurora" data-i18n="accent.aurora">Aurora</option>
+                        <option value="polarnight" data-i18n="accent.polarnight">Polar night</option>
+                    </select>
+                    <div class="fieldDescription" data-i18n="accentHelp">Changes the accent colour only - links, active states, buttons, progress. The rest of Glacier stays the same.</div>
+                </div>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label>
+                        <input id="KeepJellyfinLogo" name="KeepJellyfinLogo" type="checkbox" is="emby-checkbox" />
+                        <span data-i18n="keepLogo">Keep the Jellyfin logo</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription" data-i18n="keepLogoHelp">Shows Jellyfin's own icon in the header instead of Glacier's diamond mark.</div>
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="LoginBackdropUrl" data-i18n="loginBackdrop">Login picture</label>
+                    <input id="LoginBackdropUrl" name="LoginBackdropUrl" type="text" is="emby-input" autocomplete="off" spellcheck="false" />
+                    <div class="fieldDescription" data-i18n="loginBackdropHelp">The picture beside the login form, as an https:// address or a path on this server. Leave empty for Glacier's own picture.</div>
+                </div>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label>
+                        <input id="DashboardTheme" name="DashboardTheme" type="checkbox" is="emby-checkbox" />
+                        <span data-i18n="dashboardTheme">Style the dashboard</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription" data-i18n="dashboardThemeHelp">Draws the admin dashboard and the metadata manager in Glacier too. Should it ever break a page, add ?glacier=off to the address to switch it off in that browser tab. Switching it on takes effect on the next page load.</div>
+                </div>
+                </div>
+
+                <div class="verticalSection glacierConfigCard">
+                    <h2>Spotlight</h2>
+                    <p class="glacierConfigIntro" data-i18n="spotlightIntro">A banner at the top of the home screen that cycles through titles from your library.</p>
+                <div class="checkboxContainer">
+                    <label>
+                        <input id="SpotlightEnabled" name="SpotlightEnabled" type="checkbox" is="emby-checkbox" />
+                        <span data-i18n="spotlightEnabled">Show the Spotlight</span>
+                    </label>
+                </div>
+
+                <h3 class="checkboxListLabel" data-i18n="sources">Titles</h3>
+                <!-- One checkbox per SpotlightSourceCatalog id, in catalog order; a test fails if they drift. -->
+                <div class="checkboxList paperList checkboxList-paperList">
+                    <label>
+                        <input id="SpotlightSources_continue" data-source="continue" type="checkbox" is="emby-checkbox" />
+                        <span data-i18n="source.continue">Continue watching</span>
+                    </label>
+                    <label>
+                        <input id="SpotlightSources_recent" data-source="recent" type="checkbox" is="emby-checkbox" />
+                        <span data-i18n="source.recent">Recently added</span>
+                    </label>
+                    <label>
+                        <input id="SpotlightSources_releases" data-source="releases" type="checkbox" is="emby-checkbox" />
+                        <span data-i18n="source.releases">New releases</span>
+                    </label>
+                    <label>
+                        <input id="SpotlightSources_favorites" data-source="favorites" type="checkbox" is="emby-checkbox" />
+                        <span data-i18n="source.favorites">Favourites</span>
+                    </label>
+                    <label>
+                        <input id="SpotlightSources_random" data-source="random" type="checkbox" is="emby-checkbox" />
+                        <span data-i18n="source.random">Random</span>
+                    </label>
+                </div>
+                <div class="fieldDescription" data-i18n="sourcesHelp">The selected sources are mixed in turn, continue watching first. With none selected, continue watching and recently added are used.</div>
+
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="SpotlightMaxItems" data-i18n="maxItems">Number of titles</label>
+                    <input id="SpotlightMaxItems" name="SpotlightMaxItems" type="number" is="emby-input" min="1" max="10" step="1" data-default="5" placeholder="5" />
+                    <div class="fieldDescription" data-i18n="maxItemsHelp" data-default-of="SpotlightMaxItems">1 to 10. Default: {default}.</div>
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="SpotlightIntervalSeconds" data-i18n="interval">Seconds per title</label>
+                    <input id="SpotlightIntervalSeconds" name="SpotlightIntervalSeconds" type="number" is="emby-input" min="0" max="30" step="1" data-default="8" placeholder="8" />
+                    <div class="fieldDescription" data-i18n="intervalHelp" data-default-of="SpotlightIntervalSeconds">3 to 30, or 0 to change titles only by hand. Default: {default}.</div>
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="SpotlightReleaseDays" data-i18n="releaseDays">Days a release counts as new</label>
+                    <input id="SpotlightReleaseDays" name="SpotlightReleaseDays" type="number" is="emby-input" min="0" max="365" step="1" data-default="30" placeholder="30" />
+                    <div class="fieldDescription" data-i18n="releaseDaysHelp" data-default-of="SpotlightReleaseDays">For New releases. 1 to 365, or 0 for no limit. Default: {default}.</div>
+                </div>
+                <div class="checkboxContainer">
+                    <label>
+                        <input id="SpotlightIncludeMovies" name="SpotlightIncludeMovies" type="checkbox" is="emby-checkbox" />
+                        <span data-i18n="movies">Include movies</span>
+                    </label>
+                </div>
+                <div class="checkboxContainer">
+                    <label>
+                        <input id="SpotlightIncludeSeries" name="SpotlightIncludeSeries" type="checkbox" is="emby-checkbox" />
+                        <span data-i18n="series">Include series</span>
+                    </label>
+                </div>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label>
+                        <input id="SpotlightHideWatched" name="SpotlightHideWatched" type="checkbox" is="emby-checkbox" />
+                        <span data-i18n="hideWatched">Hide watched titles</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription" data-i18n="hideWatchedHelp">Does not apply to continue watching.</div>
+                </div>
+                </div>
+                <div>
+                    <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                        <span data-i18n="save">Save</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script type="text/javascript">
+        (function () {
+            // Runs once per inserted copy of the page; jellyfin-web may keep
+            // an older copy cached, which is already initialised.
+            var view = document.querySelector("#GlacierConfigPage:not([data-glacier-init])");
+            if (!view) {
+                return;
+            }
+            view.setAttribute("data-glacier-init", "");
+            // Relative to /web/; the name must match Plugin.ConfigPageScriptName.
+            import("./configurationpage?name=glacierConfigJs").then(function (module) {
+                module.default(view);
+            }, function (error) {
+                console.error("Glacier: could not load the settings page script.", error);
+            });
+        })();
+    </script>
+</div>

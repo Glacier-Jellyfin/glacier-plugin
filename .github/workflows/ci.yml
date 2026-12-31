@@ -1,0 +1,205 @@
+name: CI
+
+# PRs and pushes to main run the gate; a push to main whose build.yaml carries
+# a version bump goes on, in that same run, to tag and publish a GitHub release
+# plus update the plugin repository manifest.
+#
+# No tag trigger: a tag is a *result*, written by tag-release below, and a
+# ref created with the automatic GITHUB_TOKEN raises no further run anyway
+# (GitHub loop prevention) - so there is no tag-shaped way back in.
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # ══════════════════════════════ Gate ══════════════════════════════
+  build-test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --no-restore -c Release
+
+      - name: Test
+        run: dotnet test --no-build -c Release
+
+  # ── Tag the commit once the gate is green, but only on main ────────────
+  # `tagged` is what publish-plugin keys off. It says a *new* tag was written
+  # in this run, so an ordinary commit to main whose build.yaml version is
+  # already tagged publishes nothing - only a version bump does.
+  tag-release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [build-test]
+    # Writing a tag needs more than the workflow's contents:read.
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    outputs:
+      tagged: ${{ steps.tag.outputs.TAGGED }}
+      version: ${{ steps.v.outputs.VERSION }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # build.yaml is the single source of truth for the release version (see
+      # the comment at its top) - not a commit-message convention that a
+      # hand-written commit could get wrong.
+      - name: Read version from build.yaml
+        id: v
+        run: |
+          VERSION=$(sed -n 's/^version:[[:space:]]*"\{0,1\}\([0-9][0-9.]*\)"\{0,1\}[[:space:]]*$/\1/p' build.yaml | head -1)
+          test -n "$VERSION" || { echo "::error::no version found in build.yaml"; exit 1; }
+          echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Create the tag when it does not exist yet
+        id: tag
+        env:
+          VERSION: ${{ steps.v.outputs.VERSION }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # matching-refs matches by prefix and answers [] when there is none,
+          # so any failure of this call is a real error.
+          existing=$(gh api "repos/${GITHUB_REPOSITORY}/git/matching-refs/tags/v${VERSION}" \
+            --jq '[.[] | select(.ref == "refs/tags/v" + env.VERSION)] | length')
+          if [ "$existing" != "0" ]; then
+            echo "v${VERSION} already exists - not a release commit, publishing nothing"
+            echo "TAGGED=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh api --silent "repos/${GITHUB_REPOSITORY}/git/refs" \
+            -f "ref=refs/tags/v${VERSION}" -f "sha=${GITHUB_SHA}"
+          echo "tagged ${GITHUB_SHA} as v${VERSION}"
+          echo "TAGGED=true" >> "$GITHUB_OUTPUT"
+
+  # ── Publish: zip, GitHub release, repository manifest update ───────────
+  # Only ever reachable after build-test passed and a new tag was actually
+  # written - a commit that doesn't bump build.yaml's version stops at
+  # tag-release and publishes nothing.
+  publish-plugin:
+    if: needs.tag-release.outputs.tagged == 'true'
+    needs: [tag-release]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.tag-release.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+
+      - name: Install script dependencies
+        run: pip install pyyaml
+
+      # -p:Version stamps build.yaml's version into the assembly. Without it
+      # the DLL is 1.0.0.0 whatever the release, and since the zip carries no
+      # meta.json, /Plugins reports that and the Spotlight tag's cache buster
+      # never changes (observed with v1.1.0.0).
+      - name: Publish plugin
+        run: >-
+          dotnet publish
+          Jellyfin.Plugin.Glacier/Jellyfin.Plugin.Glacier.csproj
+          -c Release -o publish
+          -p:Version="$VERSION"
+
+      # Zips only the files build.yaml's `artifacts:` list names - not the
+      # whole publish output, which also carries host-provided assemblies
+      # (Jellyfin.Controller.dll etc.) that must never be copied into a
+      # plugin folder on the server.
+      - name: Package release zip
+        id: zip
+        run: |
+          ZIP_PATH=$(python3 scripts/package_release.py --publish-dir publish --output-dir release)
+          echo "ZIP_PATH=${ZIP_PATH}" >> "$GITHUB_OUTPUT"
+          echo "ZIP_NAME=$(basename "${ZIP_PATH}")" >> "$GITHUB_OUTPUT"
+
+      # Uppercase hex MD5, matching InstallationManager's
+      # Convert.ToHexString(MD5.HashData(...)) comparison exactly (the
+      # comparison itself is case-insensitive, but matching the case removes
+      # any doubt when eyeballing manifest.json).
+      - name: Compute checksum
+        id: checksum
+        env:
+          ZIP_PATH: ${{ steps.zip.outputs.ZIP_PATH }}
+        run: |
+          CHECKSUM=$(md5sum "$ZIP_PATH" | awk '{print toupper($1)}')
+          echo "CHECKSUM=${CHECKSUM}" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub release and upload the zip
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ZIP_PATH: ${{ steps.zip.outputs.ZIP_PATH }}
+          ZIP_NAME: ${{ steps.zip.outputs.ZIP_NAME }}
+        run: |
+          gh release create "v${VERSION}" "$ZIP_PATH" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "v${VERSION}" --notes ""
+
+          # The manifest's sourceUrl must end in the real .zip file name:
+          # InstallationManager aborts on any other extension *before*
+          # downloading, while still reporting the install as successful.
+          ASSET_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/${ZIP_NAME}"
+
+          # Fail the release here rather than publishing a manifest that points
+          # at a 404 - the failure would otherwise only surface as a confusing
+          # "installed, then gone" in Jellyfin.
+          curl -sS -f -L --retry 5 --retry-all-errors --retry-delay 5 -o /dev/null "$ASSET_URL" \
+            || { echo "::error::asset url is not fetchable: $ASSET_URL"; exit 1; }
+          echo "ASSET_URL=${ASSET_URL}" >> "$GITHUB_OUTPUT"
+
+      - name: Update plugin repository manifest
+        env:
+          ASSET_URL: ${{ steps.release.outputs.ASSET_URL }}
+          CHECKSUM: ${{ steps.checksum.outputs.CHECKSUM }}
+        run: |
+          python3 scripts/update_manifest.py \
+            --source-url "$ASSET_URL" \
+            --checksum "$CHECKSUM"
+
+      # Commits straight to main with the automatic GITHUB_TOKEN. A push made
+      # with that token creates no new workflow run, so it does not re-trigger
+      # this workflow.
+      - name: Commit and push updated manifest.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          if git diff --cached --quiet; then
+            echo "manifest.json unchanged, nothing to commit"
+            exit 0
+          fi
+          git commit -m "chore: publish v${VERSION} to plugin manifest"
+          gh auth setup-git
+          git push origin HEAD:main

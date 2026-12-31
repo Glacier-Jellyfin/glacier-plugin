@@ -1,0 +1,29 @@
+/* Glacier option: keep Jellyfin's own logo in the header and the drawer.
+
+   Appended after glacier.css (and the accent) only when KeepJellyfinLogo is
+   on. glacier.css paints the design's diamond mark as an accent-filled mask
+   over the server button's startIcon and hides Jellyfin's <img> inside it;
+   this undoes exactly those two things with the very same selectors, so it
+   wins on source order - keep them in step, a selector that drifts loses.
+   The wordmark beside it keeps Glacier's type. Jellyfin's image is 22x22 in
+   the same 22x22 box the mark uses (measured on 12.0.0), so nothing moves. */
+.MuiAppBar-root > .MuiToolbar-root:first-child > .MuiStack-root > .MuiButton-root:first-child > .MuiButton-startIcon {
+  background-color: transparent;
+  -webkit-mask: none;
+  mask: none;
+}
+
+.MuiAppBar-root > .MuiToolbar-root:first-child > .MuiStack-root > .MuiButton-root:first-child > .MuiButton-startIcon > img {
+  visibility: visible;
+}
+
+/* The navigation drawer's first row (burger menu and dashboard drawer):
+   glacier.css masks Jellyfin's <img> itself there, so the same three things
+   are undone on it, and on the metadata manager's home button. */
+.MuiDrawer-paper .MuiListItemButton-root[href="#/"] > .MuiListItemIcon-root > img,
+html.glacier-dashboard .MuiAppBar-root .MuiButton-root[href="#/"] > .MuiButton-startIcon > img {
+  object-position: 50% 50%;
+  background-color: transparent;
+  -webkit-mask: none;
+  mask: none;
+}

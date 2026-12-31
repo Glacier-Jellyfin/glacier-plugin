@@ -1,0 +1,38 @@
+# Not built by Jellyfin's official repo.jellyfin.org tooling (a public catalog
+# listing isn't the goal here) - this file is instead the single source of
+# truth that .github/workflows/ci.yml + scripts/*.py read directly to build a
+# plugin repository manifest.json. `version` is therefore a full
+# dotted version string (parsed by System.Version), not the plain incrementing
+# integer Jellyfin's own builder expects and expands itself.
+name: "Glacier"
+guid: "9d4d7112-2a50-4edb-b19d-8c1476bfc9c9"
+# The plugin's picture: the Glacier wordmark (from the Android TV app's
+# website) over the TV app's ground, "Plugin" below, flush with the G.
+# `image` is packed into the release zip and named in its meta.json, which is what an
+# installed plugin shows (Jellyfin serves it from the plugin folder, no URL
+# involved). `imageUrl` is for the catalog, which the browser loads
+# directly; it must end in the same file name, because Jellyfin skips the
+# download when a file of that name is already in the plugin folder - the
+# server need not reach the URL at all.
+image: "images/glacier.png"
+imageUrl: "https://raw.githubusercontent.com/Glacier-Jellyfin/glacier-plugin/main/images/glacier.png"
+version: "1.51.0.0"
+targetAbi: "12.0.0.0"
+framework: "net10.0"
+overview: "A cool, translucent design system and theme for the Jellyfin web client"
+description: "Applies the Glacier theme (glassmorphism, icy accents) to the web client automatically via the Branding custom CSS field, without touching any custom CSS you already have."
+category: "General"
+owner: "Glacier-Jellyfin"
+artifacts:
+  - "Jellyfin.Plugin.Glacier.dll"
+# Only this version's own changes - not a running history. update_manifest.py
+# (see scripts/) writes this string into manifest.json's versions[] once per
+# release and never touches past entries again, so every earlier release's
+# changelog is already preserved there, permanently, under its own version -
+# repeating it here on every bump was pure duplication (decided with the
+# user, 2026-09-30). The full history reads from manifest.json's versions[]
+# or `git log -p -- build.yaml`, not from this file.
+changelog: |-
+  - The plugin loads on every Jellyfin 12.x server again (it had been
+    built against the newest one).
+  - The plugin has moved to GitHub.

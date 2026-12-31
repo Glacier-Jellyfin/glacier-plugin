@@ -1,0 +1,28 @@
+/*
+ * Glacier accent: Polarnacht
+ *
+ * The months without sun. Periwinkle, shifted toward violet: the sky above
+ * the ice rather than the ice itself.
+ *
+ * An accent file overrides exactly two tokens and nothing else. Everything
+ * that makes Glacier look like Glacier - the ground, the glass, the ink, the
+ * ice light - lives in glacier.css and is identical for every accent. That is
+ * what keeps this set cheap to maintain: adding one is two numbers and a
+ * contrast check, not a new design.
+ *
+ * GlacierCssService appends this file after glacier.css, so these values win
+ * on source order at equal specificity. Components are space-separated
+ * because Jellyfin tints with rgba(var(--channel) / <alpha>) and that slash
+ * syntax accepts nothing else; glacier.css derives the rgb() form from the
+ * same token, so one declaration serves both.
+ *
+ * Contrast against the Glacier ground (#0a1420 page, #12202e sheet), AA
+ * needs 4.5:
+ *
+ *   accent as text on the page   9.34
+ *   button label on hover fill   4.61
+ */
+html:root {
+  --glacier-accent-channel: 159 184 240;      /* #9fb8f0 */
+  --glacier-accent-deep-channel: 101 123 186; /* #657bba */
+}
