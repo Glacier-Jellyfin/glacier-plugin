@@ -84,8 +84,8 @@ public sealed class ScriptInjectionStartupFilter : IStartupFilter
         var icons = configuration is not null && configuration.Enabled;
         var selects = configuration is not null && configuration.Enabled;
 
-        // The details script completes glacier.css's detail page (its
-        // backdrop below 1000px), so it has no setting of its own.
+        // The details script completes glacier.css (detail page, dialogs,
+        // player), so it has no setting of its own.
         var details = configuration is not null && configuration.Enabled;
 
         // Glacier's block on the dashboard, which renders no custom CSS: with

@@ -38,8 +38,7 @@ changelog: |-
   - The plugin has moved to GitHub.
   - The Spotlight shows the whole picture and has a heart button for favourites.
   - The Spotlight has less empty space.
-  - Detail pages show the backdrop without a second picture.
-  - The backdrop on detail pages scrolls with the page.
+  - Detail pages show only the poster, without a backdrop, and start higher up.
   - Four new accent colours.
   - Menus are easier to read.
   - List pages look like the library pages.

@@ -1,21 +1,11 @@
 /*
- * Glacier item details - the backdrop below 1000px and in the mobile layout.
- *
- * The detail page keeps the item's backdrop behind the whole page at every
- * width. jellyfin-web 12 does not: renderBackdrop (apps/legacy/controllers/
- * itemDetails/index.js) sets it only from 1000px up in the desktop layout,
- * and the mobile layout draws it only into its own undimmed header band.
- * This puts the same image into Jellyfin's own `.backdropContainer` in those
- * cases, as `.glacier-backdrop`, so glacier.css darkens it exactly like
- * Jellyfin's.
+ * Glacier item details - what glacier.css's detail page, a few dialogs and
+ * the player need a script for.
  *
  * Loaded by the <script data-glacier-details> tag Glacier inserts into
- * index.html (ADR-0001) while the theme is on. It never removes what
- * Jellyfin put there: it only adds its picture when none is showing, and
- * Jellyfin's own clearBackdrop() empties the container again on the next
- * route. Not in the TV layout.
+ * index.html (ADR-0001) while the theme is on.
  *
- * It also splits the subtitle editor's track names (components/subtitleeditor):
+ * It splits the subtitle editor's track names (components/subtitleeditor):
  * Jellyfin writes each track as one line, "German - Standard - Erzwungen -
  * SUBRIP", with the file path below it for external tracks. The design
  * (Glacier Modals.dc.html, "Untertitel verwalten") shows the language as the
@@ -53,9 +43,6 @@
  *
  * And the classic list pages get the library's name as a title, see
  * titleListPages.
- *
- * And a detail page whose item has a backdrop is marked to show only that
- * picture, see markSinglePicture.
  */
 (function () {
     "use strict";
@@ -65,14 +52,6 @@
     }
     window.__glacierDetails = true;
 
-    // Jellyfin's own threshold in renderBackdrop.
-    var JELLYFIN_BACKDROP_MIN_WIDTH = 1000;
-
-    // The item whose backdrop is wanted, and its URL once known (null while
-    // loading, "" when the item has none).
-    var wantedId = null;
-    var wantedUrl = null;
-
     function currentItemId() {
         var hash = window.location.hash || "";
         if (hash.indexOf("#/details?") !== 0) {
@@ -80,76 +59,6 @@
         }
         var match = /[?&]id=([0-9a-fA-F-]+)/.exec(hash);
         return match ? match[1] : null;
-    }
-
-    // The mobile layout draws the backdrop only into its own hero band
-    // (`.itemBackdrop`) at any width; it takes the desktop's darkened,
-    // page-filling backdrop as well (user's call, 2026-10-15), glacier.css
-    // leaves the band as a spacer.
-    function applies() {
-        var root = document.documentElement.classList;
-        if (root.contains("layout-tv")) {
-            return false;
-        }
-        return root.contains("layout-mobile") || window.innerWidth < JELLYFIN_BACKDROP_MIN_WIDTH;
-    }
-
-    // Same choice as Jellyfin's getItemBackdropImageUrl: the item's own
-    // backdrop, else the one it inherits (an episode's or season's series).
-    function backdropUrl(apiClient, item) {
-        var id = null;
-        var tag = null;
-        if (item.BackdropImageTags && item.BackdropImageTags.length) {
-            id = item.Id;
-            tag = item.BackdropImageTags[0];
-        } else if (item.ParentBackdropItemId && item.ParentBackdropImageTags && item.ParentBackdropImageTags.length) {
-            id = item.ParentBackdropItemId;
-            tag = item.ParentBackdropImageTags[0];
-        }
-        if (!id) {
-            return "";
-        }
-        return apiClient.getScaledImageUrl(id, {
-            type: "Backdrop",
-            index: 0,
-            tag: tag,
-            maxWidth: Math.round(window.screen.width * (window.devicePixelRatio || 1)),
-            quality: 80
-        });
-    }
-
-    function place() {
-        if (!wantedUrl || currentItemId() !== wantedId || !applies()) {
-            return;
-        }
-        var container = document.querySelector(".backdropContainer");
-        if (!container) {
-            return;
-        }
-        var css = "url(\"" + wantedUrl.replace(/"/g, "%22") + "\")";
-        // The mobile layout's backdrop module keeps clearing every
-        // `.backdropImage` it finds (and leaves them behind, emptied), so the
-        // picture is an element of its own, sized by glacier.css, and set
-        // again whenever it was cleared or belongs to another item.
-        var own = container.querySelector(".glacier-backdrop");
-        if (own) {
-            if (own.getAttribute("data-url") !== wantedUrl || !own.style.backgroundImage || own.style.backgroundImage === "none") {
-                own.style.backgroundImage = css;
-                own.setAttribute("data-url", wantedUrl);
-            }
-            return;
-        }
-        var showing = Array.prototype.some.call(container.children, function (child) {
-            return child.style.backgroundImage && child.style.backgroundImage !== "none";
-        });
-        if (showing) {
-            return;
-        }
-        var image = document.createElement("div");
-        image.className = "displayingBackdropImage glacier-backdrop";
-        image.style.backgroundImage = css;
-        image.setAttribute("data-url", wantedUrl);
-        container.appendChild(image);
     }
 
     // ---- Main detail buttons: start scrolled to the left ------------------
@@ -182,48 +91,6 @@
                 stillRow.scrollLeft = 0;
             }
         }, 400);
-    }
-
-    function update() {
-        var id = currentItemId();
-        resetMainButtonsScroll();
-        // Our picture belongs to one item: Jellyfin's clearBackdrop() does not
-        // always take it along, and an item without a backdrop would keep
-        // showing the previous page's.
-        if (id !== wantedId) {
-            var stale = document.querySelector(".backdropContainer > .glacier-backdrop");
-            if (stale) {
-                stale.remove();
-            }
-            if (!id) {
-                wantedId = null;
-            }
-        }
-        if (!id || !applies()) {
-            return;
-        }
-        if (id === wantedId) {
-            place();
-            return;
-        }
-
-        var apiClient = window.ApiClient;
-        if (!apiClient || typeof apiClient.getItem !== "function") {
-            return;
-        }
-        wantedId = id;
-        wantedUrl = null;
-        apiClient.getItem(apiClient.getCurrentUserId(), id).then(function (item) {
-            if (wantedId !== id) {
-                return;
-            }
-            wantedUrl = backdropUrl(apiClient, item);
-            place();
-        }, function () {
-            if (wantedId === id) {
-                wantedUrl = "";
-            }
-        });
     }
 
     // Jellyfin rebuilds the list's innerHTML after every change, so a row
@@ -663,41 +530,14 @@
         detailItemId = id;
         detailItem = null;
         apiClient.getItem(apiClient.getCurrentUserId(), id).then(function (item) {
-            singlePicture[id] = !PICTURE_BESIDE_LIST[item.Type] && !!backdropUrl(apiClient, item);
             if (detailItemId === id) {
                 detailItem = item;
                 schedule();
             }
         }, function () {
             // Jellyfin's own text stays.
-            singlePicture[id] = false;
-            schedule();
         });
         return null;
-    }
-
-    // ---- Detail page: one picture ------------------------------------------
-    //
-    // An item with a backdrop (its own or an inherited one) shows only that,
-    // as the Android TV app does: glacier.css hides poster and logo on a page
-    // marked here and stacks the content at the start edge. Music, books and
-    // playlists keep their cover beside the list, as the app does.
-    var PICTURE_BESIDE_LIST = { MusicAlbum: true, Playlist: true, Audio: true, Book: true, AudioBook: true };
-
-    // Item id -> whether its page shows the backdrop alone. Kept, so that a
-    // page gone back to is marked at once, without the poster flashing up.
-    var singlePicture = {};
-
-    // While an item is still unknown the page is left as it is: a new page
-    // carries no mark, and the outgoing one must not change under way.
-    function markSinglePicture(page, id) {
-        if (singlePicture[id] === true) {
-            if (page.getAttribute("data-glacier-single-picture") !== id) {
-                page.setAttribute("data-glacier-single-picture", id);
-            }
-        } else if (singlePicture[id] === false) {
-            page.removeAttribute("data-glacier-single-picture");
-        }
     }
 
     // Jellyfin's own steps (MediaStream.GetResolutionText), by width first:
@@ -1266,19 +1106,14 @@
 
     function enhanceDetailPage() {
         var id = currentItemId();
-        if (!id) {
-            return;
-        }
-        // Asked for before the page is up, so it is marked as early as can be.
-        var item = loadDetailItem(id);
-        var page = document.querySelector(".itemDetailPage:not(.hide)");
+        var page = id && document.querySelector(".itemDetailPage:not(.hide)");
         if (!page) {
             return;
         }
-        markSinglePicture(page, id);
         restyleAudioLanguages(page);
         labelTags(page);
         groupDetailSections(page);
+        var item = loadDetailItem(id);
         if (item && item.Id && item.Id.replace(/-/g, "") === id.replace(/-/g, "")) {
             relabelTracks(page, item);
             placeTechBadge(page, item);
@@ -2302,14 +2137,11 @@
                 titleListPages();
                 markGuideNow();
                 enhanceDetailPage();
-                update();
+                resetMainButtonsScroll();
             });
         }
     }
 
-    // Jellyfin clears the container after its own item request returns,
-    // which may be after ours - so an emptied container is filled again as
-    // long as the same detail page is still showing.
     new MutationObserver(schedule).observe(document.documentElement, {
         childList: true,
         subtree: true

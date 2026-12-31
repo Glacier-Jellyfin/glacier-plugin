@@ -109,8 +109,8 @@ day with the TV app's stacked header, track chips and a 675px plot).
 ## Amendment 2026-12-31 - after app 0.12
 
 - Backdrops follow the app: the whole picture, fitted to the height and set
-  against the end edge, its start fading out softly. On detail pages it
-  scrolls with the page over a solid ground. Right to left mirrors it.
+  against the end edge, its start fading out softly. Right to left mirrors
+  it.
 - The Spotlight therefore takes the app's shade in place of the lighter one:
   the picture now sits clear of the darkest part.
 - A library's name sits below its tile, as on every other card, no longer
@@ -118,11 +118,10 @@ day with the TV app's stacked header, track chips and a 675px plot).
 - Menus, popovers and action sheets are a dense deep fill, not glass, so the
   artwork behind them does not tint them. Pills on artwork take the app's
   GlassOnImage.
-- A detail page with a backdrop shows only that picture, without poster and
-  logo, and stacks title, meta line, plot and buttons at the start edge as
-  the app does (user's call, 2026-12-31). For these pages this replaces the
-  decision of 2026-10-15 above; pickers, details card and lists keep their
-  form. Music, books, playlists and items without a backdrop are unchanged.
+- A detail page shows one picture, the poster: no backdrop and no logo, on
+  the list pages' ground, its content starting right below the header (user's
+  call, 2026-12-31). This deliberately differs from the app; the arrangement
+  of 2026-10-15 above stays.
 - The Spotlight is only as tall as its content needs: 490px, its content
   growing up to 1.35 times on windows larger than 1600x900, and 520px on
   narrow screens. A long title costs overview lines, not height.

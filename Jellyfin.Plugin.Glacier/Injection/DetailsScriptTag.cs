@@ -4,7 +4,7 @@ namespace Jellyfin.Plugin.Glacier.Injection;
 
 /// <summary>
 /// Renders the <c>&lt;script&gt;</c> tag that loads the item details script
-/// (the backdrop jellyfin-web leaves out below 1000px).
+/// (detail page, dialog and player enhancements).
 /// </summary>
 /// <remarks>
 /// Pure, like <see cref="SelectReplacementScriptTag"/>, and like it without

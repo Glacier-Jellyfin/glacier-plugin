@@ -250,9 +250,8 @@ html:root {
      The Android TV app's (GlacierBackground.kt): a page without a picture
      lies on near-black with a wide accent-deep glow from above (0.42, centred
      at 42% / -12%, 1500 x 1000 on the 1920 x 1080 canvas) and a fade back to
-     the ground below. A page with a picture - home with its Spotlight, the
-     detail page - stays on void, which the picture fades into (Surfaces,
-     "Ground"). */
+     the ground below. A page with a picture - home with its Spotlight - stays
+     on void, which the picture fades into (Surfaces, "Ground"). */
   --jf-palette-background-default: var(--glacier-ground);
   --jf-palette-background-defaultImage:
     linear-gradient(180deg, transparent 45%, rgba(5, 9, 13, 0.7)),
@@ -384,15 +383,14 @@ h1 {
    scrim dimmed the ground's glow into a band across the top; there the nav
    floats on the glow alone, as in the Android TV app. Scrolled, the scrim is
    back for the content passing under it. */
-html:root:not(:has(.homePage:not(.hide) .glacier-spotlight:not([hidden]), .itemDetailPage:not(.hide))) .MuiAppBar-root.MuiAppBar-colorTransparent {
+html:root:not(:has(.homePage:not(.hide) .glacier-spotlight:not([hidden]))) .MuiAppBar-root.MuiAppBar-colorTransparent {
   background-image: none;
 }
 
-/* A page with a picture - home with its Spotlight, the detail page - lies on
-   void instead of the glowing ground (Layer 2): the picture fades into it,
-   as in the Android TV app (ImagePageGround). */
-html:root:has(.homePage:not(.hide) .glacier-spotlight:not([hidden])),
-html:root:has(.itemDetailPage:not(.hide)) {
+/* A page with a picture - home with its Spotlight - lies on void instead of
+   the glowing ground (Layer 2): the picture fades into it, as in the Android
+   TV app (ImagePageGround). */
+html:root:has(.homePage:not(.hide) .glacier-spotlight:not([hidden])) {
   --jf-palette-background-default: var(--glacier-void);
   --jf-palette-background-defaultImage: none;
 }
@@ -6399,25 +6397,17 @@ html.glacier-dashboard body:has(main form > .MuiStack-root > button[type="submit
  * template (apps/legacy/controllers/itemDetails/index.html on release-12.z)
  * and differ only in which of its blocks are filled.
  *
- * The design: the backdrop fixed behind the whole page under two darkening
- * gradients; a 340px hero (from the top of the viewport, under the header)
- * with the logo in its bottom-right corner; then a row 56px in from both
- * edges - the poster column (a third of the row, 240-420px, 40px gap) pulled
- * 110px up into the hero and pinned while the page scrolls, and the content
- * column 28px lower: title and actions, the meta line, audio languages, the
- * track pickers, tagline, overview, tags, links and the credits list. Below,
+ * The page shows one picture, the poster (user's call, 2026-12-31): no
+ * backdrop, no logo, on the same ground as the list pages. Close under the
+ * header, a row 56px in from both edges - the poster column (a third of the
+ * row, 240-420px, 40px gap), pinned while the page scrolls, and the content
+ * column: title and actions, the meta line, audio languages, the track
+ * pickers, tagline, overview, tags, links and the credits list. Below,
  * full-width rows with a 17px heading and bare chevrons: cast as 110px
  * circles, scenes as 150x84 frames with the time on the picture, similar
  * titles as the home screen's posters.
  *
  * Where Jellyfin's markup and the design part:
- *   - the backdrop is Jellyfin's own global `.backdropContainer` (already
- *     fixed and full-screen); the gradients go over its images, in place of
- *     Jellyfin's own dimming. `.itemBackdrop` holds no image on the desktop
- *     layout and becomes the hero's spacer. Below 1000px Jellyfin loads no
- *     backdrop at all; Web/glacier-details.js puts it in there (user's call);
- *   - the design's logo stand-in is a glass chip with the title in it; a real
- *     logo image is shown bare, contained in the chip's 220x64 box;
  *   - the poster keeps the artwork's own shape (square for an artist, 16:9
  *     for an episode) - only a film's or series' poster is 2:3;
  *   - button labels come from Jellyfin's own localised `title` attribute, so
@@ -6429,9 +6419,6 @@ html.glacier-dashboard body:has(main form > .MuiStack-root > button[type="submit
  *   - the cast cards' "more" button sits in the middle of the circle - the
  *     design draws none, and a circle clips the corner (user's call);
  *
- * Since 2026-12-31 a page with a backdrop drops poster and logo and stacks
- * the header as the app does, see "One picture" below.
- *
  * The mobile layout takes the same structure (user's call, 2026-10-15:
  * Jellyfin serves it to touch devices at any width, and its own arrangement -
  * a small poster in the info column, centred text, an undimmed header band -
@@ -6439,182 +6426,41 @@ html.glacier-dashboard body:has(main form > .MuiStack-root > button[type="submit
  * the small one hidden. `.layout-tv` keeps Jellyfin's arrangement and takes
  * only type and colour. */
 
-/* The backdrop, as the Android TV app's DetailBackdrop (ui/Backdrop.kt) at
-   three quarters: the top 570px of the page, scrolling away with it, over a
-   solid void ground. The whole picture is fitted to that height against the
-   end edge and its first quarter fades out; a picture wider than the area
-   covers it. 1013px and 760px are the width of a 16:9 picture at 570px and
-   that width less the quarter - backdrops are 16:9 practically always.
-
-   `.backgroundContainer` is Jellyfin's dimming layer over the backdrop; here
-   it becomes the ground, moved behind it. */
-body:has(.itemDetailPage:not(.hide)) .backgroundContainer {
-  z-index: -2;
-  background: var(--glacier-void) !important;
-  opacity: 1 !important;
+/* One picture per page: Jellyfin's global backdrop and the logo go. */
+body:has(.itemDetailPage:not(.hide)) .backdropContainer,
+.itemDetailPage .detailLogo {
+  display: none !important;
 }
 
-/* The drift is the TV app's KenBurns with anchorTop: a 22 s zoom from 1.02
-   to 1.09 about the top centre and 1.2% left, never upwards, back and forth.
-   It runs on the layer, so it carries on across a change of picture. Held
-   still with reduced motion. */
-@keyframes glacier-ken-burns {
-  from {
-    transform: scale(1.02);
-  }
-
-  to {
-    transform: translate(-1.2%, 0) scale(1.09);
-  }
+/* `.itemBackdrop` holds no picture (the mobile layout draws one into it) and
+   is only the gap between header and poster: 32px, 20px once the poster is
+   centred above the text. */
+.itemDetailPage .itemBackdrop {
+  background-image: none !important;
 }
 
-body:has(.itemDetailPage:not(.hide)) .backdropContainer {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 570px;
-  transform-origin: top center;
-  animation: glacier-ken-burns 22s ease-in-out infinite alternate;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body:has(.itemDetailPage:not(.hide)) .backdropContainer {
-    animation: none;
-  }
-}
-
-/* !important: Jellyfin's own sizing (and glacier-backdrop's) is cover. */
-body:has(.itemDetailPage:not(.hide)) .backdropContainer > div {
-  background-attachment: scroll !important;
-  background-position: right top !important;
-  background-size: auto 100% !important;
-  -webkit-mask-image: linear-gradient(90deg, transparent calc(100% - 1013px), #000 calc(100% - 760px));
-  mask-image: linear-gradient(90deg, transparent calc(100% - 1013px), #000 calc(100% - 760px));
-}
-
-/* Over the picture (Jellyfin lifts the shown one with z-index 1): the shade
-   from the start where the text sits, the fade into the ground at the
-   bottom, and a light one at the top for the header the TV page lacks. */
-body:has(.itemDetailPage:not(.hide)) .backdropContainer::after {
-  content: "";
-  position: absolute;
-  /* 3px past the picture: under the zoom its last pixel row showed. */
-  inset: 0 0 -3px;
-  z-index: 2;
-  background:
-    linear-gradient(0deg,
-      var(--glacier-void) 7px, rgba(var(--glacier-void-channel) / 0.94) 30px, rgba(var(--glacier-void-channel) / 0.76) 75px, rgba(var(--glacier-void-channel) / 0.46) 130px, rgba(var(--glacier-void-channel) / 0.18) 180px, transparent 225px),
-    linear-gradient(180deg, rgba(var(--glacier-void-channel) / 0.55), transparent 110px),
-    linear-gradient(90deg,
-      rgba(var(--glacier-void-channel) / 0.97) 0%,
-      rgba(var(--glacier-void-channel) / 0.8) 44%,
-      rgba(var(--glacier-void-channel) / 0.6) 62%,
-      rgba(var(--glacier-void-channel) / 0.16) 90%);
-}
-
-/* Right to left: picture on the left, its mask, the shade and the drift
-   mirrored. Jellyfin may set `dir` on html or on body. */
-@media (prefers-reduced-motion: no-preference) {
-  :is([dir=rtl] body, body[dir=rtl]):has(.itemDetailPage:not(.hide)) .backdropContainer {
-    animation-name: glacier-ken-burns-rtl;
-  }
-}
-
-@keyframes glacier-ken-burns-rtl {
-  from {
-    transform: scale(1.02);
-  }
-
-  to {
-    transform: translate(1.2%, 0) scale(1.09);
-  }
-}
-
-@media (min-width: 861px) {
-  :is([dir=rtl] body, body[dir=rtl]):has(.itemDetailPage:not(.hide)) .backdropContainer > div {
-    background-position: left top !important;
-    -webkit-mask-image: linear-gradient(270deg, transparent calc(100% - 1013px), #000 calc(100% - 760px));
-    mask-image: linear-gradient(270deg, transparent calc(100% - 1013px), #000 calc(100% - 760px));
-  }
-
-  :is([dir=rtl] body, body[dir=rtl]):has(.itemDetailPage:not(.hide)) .backdropContainer::after {
-    background:
-      linear-gradient(0deg,
-      var(--glacier-void) 7px, rgba(var(--glacier-void-channel) / 0.94) 30px, rgba(var(--glacier-void-channel) / 0.76) 75px, rgba(var(--glacier-void-channel) / 0.46) 130px, rgba(var(--glacier-void-channel) / 0.18) 180px, transparent 225px),
-      linear-gradient(180deg, rgba(var(--glacier-void-channel) / 0.55), transparent 110px),
-      linear-gradient(270deg,
-        rgba(var(--glacier-void-channel) / 0.97) 0%,
-        rgba(var(--glacier-void-channel) / 0.8) 44%,
-        rgba(var(--glacier-void-channel) / 0.6) 62%,
-        rgba(var(--glacier-void-channel) / 0.16) 90%);
-  }
-}
-
-/* Narrow: the picture covers a shorter area, under a lighter shade. */
-@media (max-width: 860px) {
-  body:has(.itemDetailPage:not(.hide)) .backdropContainer {
-    height: 440px;
-  }
-
-  body:has(.itemDetailPage:not(.hide)) .backdropContainer > div {
-    background-position: center top !important;
-    background-size: cover !important;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-
-  body:has(.itemDetailPage:not(.hide)) .backdropContainer::after {
-    background:
-      linear-gradient(0deg,
-        var(--glacier-void) 7px, rgba(var(--glacier-void-channel) / 0.94) 35px, rgba(var(--glacier-void-channel) / 0.76) 87px, rgba(var(--glacier-void-channel) / 0.46) 150px, rgba(var(--glacier-void-channel) / 0.18) 208px, transparent 260px),
-      linear-gradient(180deg, rgba(var(--glacier-void-channel) / 0.55), transparent 110px),
-      linear-gradient(rgba(var(--glacier-void-channel) / 0.2), rgba(var(--glacier-void-channel) / 0.2));
-  }
-}
-
-/* The hero: 340px from the top of the viewport, of which the header's 64px
-   are already above the page. */
 :is(.layout-desktop, .layout-mobile) .itemDetailPage .itemBackdrop {
-  height: 276px;
-  background: none;
+  display: block;
+  height: 32px;
+  /* The mobile layout pulls it 48px up, under the header. */
+  margin: 0 !important;
+  background-color: transparent;
+  box-shadow: none;
   animation: none;
 }
 
-/* Jellyfin hides the logo below 1100px; the design shows it down to its
-   narrow switch at 860px, where it goes (see the end of this section). */
-:is(.layout-desktop, .layout-mobile) .itemDetailPage .detailLogo {
-  display: block;
-  top: 184px;
-  right: 40px;
-  left: auto;
-  width: 220px;
-  height: 64px;
-  background-position: right bottom;
-}
-
-:is(.layout-desktop, .layout-mobile) [dir=rtl] .itemDetailPage .detailLogo,
-[dir=rtl]:is(.layout-desktop, .layout-mobile) .itemDetailPage .detailLogo {
-  right: auto;
-  left: 40px;
-  background-position: left bottom;
-}
-
-/* Below MUI's md breakpoint (900px) the header is 48px, not 64px, so the
-   page starts 16px higher and hero and logo make up for it. */
-@media (max-width: 899px) {
+@media (max-width: 860px) {
   :is(.layout-desktop, .layout-mobile) .itemDetailPage .itemBackdrop {
-    height: 292px;
-  }
-
-  :is(.layout-desktop, .layout-mobile) .itemDetailPage .detailLogo {
-    top: 200px;
+    height: 20px;
   }
 }
 
-/* Jellyfin paints the ground behind everything below the hero
-   (.noBackdropTransparency); the design lets the darkened backdrop run on. */
+/* Jellyfin paints the ground again behind everything below the spacer
+   (.noBackdropTransparency), its glow starting over there with a visible
+   edge; only the page's own ground stays. */
 :is(.layout-desktop, .layout-mobile) .itemDetailPage .detailPageWrapperContainer {
   margin-top: 0;
-  background-color: transparent;
+  background: none;
 }
 
 /* The header row: poster column and content column on a grid, so the poster
@@ -6641,14 +6487,13 @@ body:has(.itemDetailPage:not(.hide)) .backdropContainer::after {
   padding: 10px 0 0 !important;
 }
 
-/* The poster: 110px up into the hero, pinned at that height while the row
-   scrolls past, the posters' corners, a hairline and a long shadow. Jellyfin floats
-   it by a negative em offset against a vw width; the offset becomes the
-   sticky threshold. */
+/* The poster: pinned 32px under the header while the row scrolls past, the
+   posters' corners, a hairline and a long shadow. Jellyfin floats it by a
+   negative em offset against a vw width; both go. */
 :is(.layout-desktop, .layout-mobile) .itemDetailPage .detailImageContainer .card {
   box-sizing: border-box;
   position: sticky;
-  top: 230px;
+  top: 96px;
   bottom: auto;
   filter: none;
   left: auto;
@@ -6656,7 +6501,7 @@ body:has(.itemDetailPage:not(.hide)) .backdropContainer::after {
   float: none;
   width: 100%;
   max-width: none;
-  margin: -110px 0 0;
+  margin: 0;
   /* The frame follows the picture: Jellyfin rounds it by its card radius,
      the posters' radius-lg (bridge), and at 10px the frame's corners stood
      outside the picture's, the dark ground showing between them (reported
@@ -6666,6 +6511,13 @@ body:has(.itemDetailPage:not(.hide)) .backdropContainer::after {
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+/* Below MUI's md breakpoint (900px) the header is 48px, not 64px. */
+@media (max-width: 899px) {
+  :is(.layout-desktop, .layout-mobile) .itemDetailPage .detailImageContainer .card {
+    top: 80px;
+  }
 }
 
 :is(.layout-desktop, .layout-mobile) .itemDetailPage .detailImageContainer .cardScalable {
@@ -6687,7 +6539,7 @@ body:has(.itemDetailPage:not(.hide)) .backdropContainer::after {
   gap: 10px 20px;
   height: auto;
   margin: 0;
-  padding: 28px 0 0 !important;
+  padding: 0 !important;
   background: none;
 }
 
@@ -6839,8 +6691,6 @@ body:has(.itemDetailPage:not(.hide)) .backdropContainer::after {
   height: 38px;
   padding: 0 !important;
   border-radius: 50%;
-  /* Over the backdrop: the on-artwork fill, glass alone vanished on a
-     bright picture. */
   background: var(--glacier-glass-on-image);
   border: 1px solid var(--glacier-glass-on-image-border);
   color: var(--glacier-ice);
@@ -7781,8 +7631,8 @@ body:has(.itemDetailPage:not(.hide)) .backdropContainer::after {
 }
 
 /* Narrow (the design switches at 860px): one column, 20px apart. The poster
-   is centred above the content, min(260px, 72%) wide, pulled 140px up into
-   the hero and no longer pinned; the logo goes. */
+   is centred above the content, min(260px, 72%) wide, and no longer
+   pinned. */
 @media (max-width: 860px) {
   :is(.layout-desktop, .layout-mobile) .itemDetailPage .detailPagePrimaryContainer {
     display: flex;
@@ -7793,23 +7643,18 @@ body:has(.itemDetailPage:not(.hide)) .backdropContainer::after {
   :is(.layout-desktop, .layout-mobile) .itemDetailPage .detailPagePrimaryContainer > .detailImageContainer {
     display: flex;
     justify-content: center;
-    margin-top: -140px;
   }
 
   :is(.layout-desktop, .layout-mobile) .itemDetailPage .detailImageContainer .card {
     position: relative;
     top: auto;
     width: min(260px, 72%);
-    margin: 0 0 4px;
+    /* auto: the mobile layout's container is a block, not the flex above. */
+    margin: 0 auto 4px;
+    /* Short: the title right below would lie in the long one. */
+    box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.6);
   }
 
-  :is(.layout-desktop, .layout-mobile) .itemDetailPage .detailLogo {
-    display: none;
-  }
-
-  :is(.layout-desktop, .layout-mobile) .itemDetailPage .detailPagePrimaryContainer > .detailRibbon {
-    padding-top: 0 !important;
-  }
 }
 
 /*
@@ -8102,27 +7947,9 @@ body:has(.itemDetailPage:not(.hide)) .backdropContainer::after {
   display: none !important;
 }
 
-/* The mobile layout's background as the desktop's (user's call,
-   2026-10-15): glacier-details.js puts the backdrop into the page-filling
-   `.backdropContainer`, under the same darkening gradient; Jellyfin's own
-   hero band (an undimmed picture), the ribbon's paper band and the ground
-   behind the content go, the hero stays as the spacer above the poster. */
-/* glacier-details.js's picture: not a `.backdropImage` (the mobile layout's
-   backdrop module clears those), so it brings Jellyfin's sizing itself. */
-.backdropContainer > .glacier-backdrop {
-  position: absolute;
-  inset: 0;
-  background-position: center center;
-  background-repeat: no-repeat;
-  background-size: cover;
-}
-
-.layout-mobile .itemDetailPage .itemBackdrop {
-  background-image: none !important;
-  background-color: transparent;
-  box-shadow: none;
-}
-
+/* The mobile layout's scrims over its picture band and its paper fills go,
+   as on the desktop. */
+.layout-mobile .itemDetailPage .itemBackdrop::before,
 .layout-mobile .itemDetailPage .itemBackdrop::after {
   display: none;
 }
@@ -8152,155 +7979,6 @@ body:has(.itemDetailPage:not(.hide)) .backdropContainer::after {
 
   .itemDetailPage .nameContainer > h1 {
     font-size: 26px;
-  }
-}
-
-/*
- * One picture (user's call, 2026-12-31). A page whose item has a backdrop
- * shows only that, as the Android TV app's DetailScreen.kt: no poster, no
- * logo, and title, meta line, plot and buttons one under the other at the
- * start edge, on the picture; pickers, details card and lists follow.
- * glacier-details.js marks the page (music, books and playlists keep their
- * cover beside the list and are not marked). This replaces the October
- * arrangement above for these pages only.
- *
- * The order is CSS alone: ribbon, content column and section dissolve into
- * one flex column, so that Jellyfin's nodes stay where it renders and looks
- * for them. 675px is as wide as the text gets, clear of the bright part of
- * the picture.
- */
-:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer > .detailImageContainer.hide-mobile,
-:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] :is(.detailImageContainer, .detailLogo) {
-  display: none !important;
-}
-
-/* The title starts about 150px from the top of the window (the app's 205px
-   at three quarters); the header above is 64px. */
-:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .itemBackdrop {
-  height: 86px;
-  /* The mobile layout pulls its band up under the header. */
-  margin-top: 0 !important;
-}
-
-:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 14px;
-}
-
-:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer > :is(.detailRibbon, .detailPagePrimaryContent),
-:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer .detailSection:not(.hide) {
-  display: contents;
-}
-
-/* Jellyfin's clearfix on the dissolved column would be an empty item, and a
-   gap, above the title. */
-:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContent::after {
-  content: none;
-}
-
-/* Lists and whatever else the column holds come last; the names below pull
-   the header's parts in front of them. */
-:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer :is(.detailSection > *, .detailSectionContent > *) {
-  order: 8;
-}
-
-:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer :is(.nameContainer, .itemMiscInfo, .mainDetailButtons) {
-  flex: none;
-  min-width: 0;
-}
-
-:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer :is(.nameContainer, .itemMiscInfo, .glacier-overview-block, .tagline, .overview, .overview-controls, #itemBirthday, #itemBirthLocation, #itemDeathDate, #seriesAirTime) {
-  max-width: 675px;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
-}
-
-:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer .nameContainer {
-  order: 1;
-}
-
-:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer .itemMiscInfo {
-  order: 2;
-}
-
-:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer :is(.glacier-overview-block, .detailSectionContent > :is(.tagline, .overview, .overview-controls, #itemBirthday, #itemBirthLocation, #itemDeathDate, #seriesAirTime)) {
-  order: 3;
-}
-
-:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer .mainDetailButtons {
-  order: 4;
-  margin: 0 -10px -10px;
-}
-
-/* At the start edge: the auto margins that centre the row elsewhere go. */
-:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer .mainDetailButtons > :is(:first-child, :last-child) {
-  margin-left: 0;
-  margin-right: 0;
-}
-
-:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer .trackSelections {
-  order: 5;
-  margin: 0;
-}
-
-:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer .recordingFields {
-  order: 6;
-}
-
-:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .detailPagePrimaryContainer .glacier-details-card {
-  order: 7;
-  margin-top: 8px;
-}
-
-/* The plot speaks for itself on the picture, as in the app: no label. */
-:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .glacier-overview-block {
-  margin-top: 0;
-}
-
-:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .glacier-overview-block > .glacier-detail-heading {
-  display: none;
-}
-
-/* The app's title size, as the Spotlight's. */
-:is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .nameContainer > h1 {
-  font-size: 57px;
-  font-weight: 600;
-  line-height: 1.15;
-}
-
-/* Below MUI's md breakpoint the header is 48px. */
-@media (max-width: 899px) {
-  :is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .itemBackdrop {
-    height: 102px;
-  }
-}
-
-@media (max-width: 860px) {
-  /* Room for some of the picture above the title. */
-  :is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .itemBackdrop {
-    height: 140px;
-  }
-
-  :is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .nameContainer > h1 {
-    font-size: 40px;
-  }
-
-  /* Here the text lies across the whole picture: the Spotlight's narrow
-     shade, deepening downwards, in place of the light one above. */
-  body:has(.itemDetailPage[data-glacier-single-picture]:not(.hide)) .backdropContainer::after {
-    background:
-      linear-gradient(180deg,
-        rgba(var(--glacier-void-channel) / 0.3) 0%,
-        rgba(var(--glacier-void-channel) / 0.66) 42%,
-        rgba(var(--glacier-void-channel) / 0.84) 75%,
-        var(--glacier-void) calc(100% - 3px));
-  }
-}
-
-@media (max-width: 599px) {
-  :is(.layout-desktop, .layout-mobile) .itemDetailPage[data-glacier-single-picture] .nameContainer > h1 {
-    font-size: 34px;
   }
 }
 
