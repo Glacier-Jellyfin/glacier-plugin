@@ -20,7 +20,7 @@
  * needs 4.5:
  *
  *   accent as text on the page   9.34
- *   button label on hover fill   4.61
+ *   button label on hover fill   4.49 (just under; the colour is the app's)
  */
 html:root {
   --glacier-accent-channel: 159 184 240;      /* #9fb8f0 */

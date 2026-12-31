@@ -1,6 +1,7 @@
 # ADR-0007 · The Android TV app's design language is the plugin's style
 
-- **Status:** Accepted (amended 2026-10-14: hover; the prototype retired)
+- **Status:** Accepted (amended 2026-10-14: hover; the prototype retired;
+  2026-12-31: the look after app 0.12)
 - **Date:** 2026-10-10
 - **Deciders:** Jeansy91
 - **Supersedes:** — (amends the "look follows the prototype" rule in PROJECT.md)
@@ -34,7 +35,8 @@ decision and not the TV app's literal values:
   under the pointer itself.
 - Only `transform` is animated on cards; frame and shadow switch at once (an
   animated 48px shadow made library grids stutter).
-- The Spotlight is darkened less than the TV app's hero.
+- The Spotlight is darkened less than the TV app's hero. (Superseded
+  2026-12-31, see below.)
 - The player uses the TV app's sizes at three quarters, with smaller steps
   below 1000px and 600px and a single row of controls.
 
@@ -103,3 +105,16 @@ guideline does not mean taking over its layout where the web's own reads
 better: the detail header kept title and actions on one line, Jellyfin's
 picker rows and the full content width (user's calls, 2026-10-15, after a
 day with the TV app's stacked header, track chips and a 675px plot).
+
+## Amendment 2026-12-31 - after app 0.12
+
+- Backdrops follow the app: the whole picture, fitted to the height and set
+  against the end edge, its start fading out softly. On detail pages it
+  scrolls with the page over a solid ground. Right to left mirrors it.
+- The Spotlight therefore takes the app's shade in place of the lighter one:
+  the picture now sits clear of the darkest part.
+- A library's name sits below its tile, as on every other card, no longer
+  inside the picture.
+- Menus, popovers and action sheets are a dense deep fill, not glass, so the
+  artwork behind them does not tint them. Pills on artwork take the app's
+  GlassOnImage.

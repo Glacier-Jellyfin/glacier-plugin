@@ -23,7 +23,7 @@
  * needs 4.5:
  *
  *   accent as text on the page   14.08
- *   button label on hover fill   8.07
+ *   button label on hover fill   8.29
  */
 html:root {
   --glacier-accent-channel: 207 228 236;      /* #cfe4ec */

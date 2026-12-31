@@ -145,9 +145,16 @@ html:root {
   --glacier-glass-fill-2: rgba(173, 214, 224, 0.13);
   --glacier-glass-border-2: rgba(196, 226, 234, 0.28);
 
-  /* A scrim, not glass: opaque enough to carry small text over any image.
-     Badges (the collection count) sit on this. */
-  --glacier-scrim: rgba(var(--glacier-void-channel) / 0.72);
+  /* Pills and badges that sit on artwork (the Android TV app's GlassOnImage):
+     glass is too thin over a bright picture, so this is a dense dark fill,
+     with a border a little stronger than the thin glass's. */
+  --glacier-glass-on-image: rgba(5, 9, 15, 0.72);
+  --glacier-glass-on-image-border: rgba(196, 226, 234, 0.32);
+
+  /* The fill of everything that pops up over the page - menus, popovers,
+     action sheets: nearly opaque deep, as the Android TV app's panels
+     (OptionsPanel.kt, SortControls.kt), so posters behind do not tint it. */
+  --glacier-panel-fill: rgba(var(--glacier-deep-channel) / 0.95);
 
   /* The one warm colour in the system: a set favourite, and the destructive
      sign-out. Deliberately not the accent - "I marked this" is not "this is
@@ -274,6 +281,12 @@ html:root {
   --jf-palette-primary-main: var(--glacier-accent);
   --jf-palette-primary-mainChannel: var(--glacier-accent-channel);
   --jf-palette-primary-dark: var(--glacier-accent-deep);
+  /* "Info" is no warning: MUI's blue is the accent here (the dashboard's
+     Information chips and neutral progress bars). Errors and warnings keep
+     their own colours. */
+  --jf-palette-info-main: var(--glacier-accent);
+  --jf-palette-info-mainChannel: var(--glacier-accent-channel);
+  --jf-palette-LinearProgress-infoBg: rgba(var(--glacier-accent-channel) / 0.25);
   --jf-palette-secondary-main: var(--glacier-accent);
   --jf-palette-secondary-mainChannel: var(--glacier-accent-channel);
 
@@ -708,8 +721,8 @@ html.glacier-dashboard .MuiAppBar-root .MuiButton-root[href="#/"] > .MuiButton-s
    chips. A scrim rather than glass: these carry 11px text over whatever the
    poster happens to be. */
 .MuiChip-root {
-  background-color: var(--glacier-scrim);
-  border: 1px solid var(--glacier-glass-border-2);
+  background-color: var(--glacier-glass-on-image);
+  border: 1px solid var(--glacier-glass-on-image-border);
   border-radius: 4px;
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
@@ -1892,7 +1905,7 @@ input[is="emby-slider"].mdl-slider::-moz-range-thumb {
 }
 
 #displayPreferencesPage form > .MuiStack-root > .MuiStack-root > .MuiTypography-h2 {
-  margin: 0;
+  margin: 0 0 16px;
   font-family: var(--glacier-font-display);
   font-size: 19px;
   font-weight: 700;
@@ -2293,9 +2306,8 @@ html.glacier-dashboard main form .MuiCheckbox-root.Mui-checked::after {
 
 /* The sheen from the top right on every artwork (PosterCard: linear-gradient
    at 200deg, ice at 0.1 to transparent at 42%). On the picture, under the
-   badges: the indicators are positioned and come later. Library tiles use
-   both pseudo-elements for their label (below) and keep them. */
-.card:not([data-type="CollectionFolder"], [data-type="UserView"]) .cardScalable > .cardImageContainer::before {
+   badges: the indicators are positioned and come later. */
+.cardScalable > .cardImageContainer::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -2701,6 +2713,32 @@ html:root .playedIndicator .MuiSvgIcon-root {
   flex: 1;
 }
 
+/* The modern library pages draw the same progress as an MUI LinearProgress
+   flush to the card's edge: the capsule above, 12px in, over the same fade. */
+.cardImageContainer:has(> .itemLinearProgress)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 36px;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.65), transparent);
+  pointer-events: none;
+}
+
+.cardImageContainer > .itemLinearProgress.MuiLinearProgress-root {
+  position: absolute;
+  z-index: 1;
+  inset: auto 12px 12px;
+  width: auto;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.28);
+  border-radius: var(--glacier-radius-pill);
+}
+
+.cardImageContainer > .itemLinearProgress > .MuiLinearProgress-bar {
+  background: linear-gradient(90deg, var(--glacier-accent-deep), var(--glacier-accent));
+  border-radius: var(--glacier-radius-pill);
+}
+
 /*
  * MUI's own font family.
  *
@@ -2721,7 +2759,11 @@ html:root .playedIndicator .MuiSvgIcon-root {
 .MuiInputBase-root,
 .MuiChip-label,
 .MuiListItemText-primary,
-.MuiListItemText-secondary {
+.MuiListItemText-secondary,
+.MuiTableCell-root,
+.MuiChip-root,
+.MuiFormLabel-root,
+.MuiBadge-badge {
   font-family: var(--glacier-font-body);
 }
 
@@ -3119,6 +3161,170 @@ html:root .playedIndicator .MuiSvgIcon-root {
 
 
 
+/*
+ * The classic list pages (#/list: collections, photos, playlists, music
+ * videos, genres) laid out as the modern library pages: title (added by
+ * glacier-details.js) and count on the left, glass pills on the right, the
+ * same 40px / 68px insets and the same alphabet rail.
+ */
+.libraryPage > div:has(> .itemsViewSettingsContainer) {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.libraryPage .itemsViewSettingsContainer.flex {
+  justify-content: flex-end !important;
+  gap: 10px;
+  min-height: 68px;
+  padding: 8px 68px 0 40px !important;
+}
+
+.glacier-list-title {
+  margin: 0 4px 0 0;
+  font-family: var(--glacier-font-display);
+  font-size: 19px;
+  font-weight: var(--glacier-font-weight-display);
+  color: var(--glacier-ice);
+}
+
+.itemsViewSettingsContainer > .paging {
+  margin-right: auto;
+}
+
+.itemsViewSettingsContainer .listPaging > span {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 1px solid rgba(var(--glacier-accent-channel) / 0.45);
+  border-radius: var(--glacier-radius-pill);
+  background: rgba(var(--glacier-accent-channel) / 0.14);
+  color: var(--glacier-ice);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.itemsViewSettingsContainer > :is(.emby-button.button-flat, .paper-icon-button-light) {
+  box-sizing: border-box;
+  height: 36px;
+  min-width: 36px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid var(--glacier-glass-border);
+  border-radius: var(--glacier-radius-pill);
+  background: var(--glacier-glass-fill);
+  color: var(--glacier-ice);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.itemsViewSettingsContainer > .paper-icon-button-light {
+  justify-content: center;
+  width: 36px;
+  padding: 0;
+  font-size: 13.5px;
+}
+
+.itemsViewSettingsContainer > .emby-button.button-flat.btnPlay {
+  border-color: transparent;
+  background: var(--glacier-accent);
+  color: var(--glacier-void);
+}
+
+.itemsViewSettingsContainer > :is(.emby-button.button-flat, .emby-button.button-flat.btnPlay, .paper-icon-button-light):is(:hover, :focus-visible) {
+  border-color: var(--glacier-accent);
+  background: var(--glacier-accent);
+  color: var(--glacier-void);
+  box-shadow: var(--glacier-hover-ring);
+  transform: scale(1.05);
+}
+
+/* Cards other than posters (those take the library grid below): the same
+   edges, less the .6em gutter every card carries. */
+.libraryPage:has(.itemsViewSettingsContainer) .itemsContainer.vertical-wrap:not(:has(> .portraitCard)) {
+  padding: 16px 60px 0 32px;
+}
+
+/* The count under the grid repeats the one in the toolbar; with page buttons
+   it stays. */
+.libraryPage > div:has(> .itemsViewSettingsContainer) > .itemsContainer ~ .flex .listPaging:not(:has(button)) {
+  display: none;
+}
+
+.libraryPage .alphaPicker-fixed-right.alphaPicker-vertical {
+  right: 12px;
+}
+
+.libraryPage .alphaPicker-fixed-right .alphaPickerRow-vertical {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  width: 36px;
+  padding: 14px 0;
+  border: 1px solid var(--glacier-glass-border);
+  border-radius: var(--glacier-radius-pill);
+  background: var(--glacier-glass-fill);
+  backdrop-filter: blur(var(--glacier-blur-1)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glacier-blur-1)) saturate(140%);
+}
+
+.libraryPage .alphaPicker-fixed-right .alphaPickerButton-vertical {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 15px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--glacier-radius-pill);
+  font-size: 10.5px;
+  line-height: 1;
+}
+
+.libraryPage .alphaPicker-fixed-right .alphaPickerButton-selected:not(:hover) {
+  background: rgba(var(--glacier-accent-channel) / 0.18);
+  color: var(--glacier-ice);
+}
+
+@media (max-width: 599px) {
+  .libraryPage .itemsViewSettingsContainer.flex {
+    padding: 8px 16px 0 !important;
+  }
+
+  .libraryPage:has(.itemsViewSettingsContainer):has(.alphaPicker-fixed-right) .itemsViewSettingsContainer.flex {
+    padding-right: 48px !important;
+  }
+
+  .libraryPage .itemsViewSettingsContainer.flex {
+    gap: 4px;
+  }
+
+  .libraryPage .itemsViewSettingsContainer > .paper-icon-button-light {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+  }
+
+  .libraryPage:has(.itemsViewSettingsContainer) .itemsContainer.vertical-wrap {
+    padding-left: 8px;
+    padding-right: 40px;
+  }
+
+  .libraryPage:has(.itemsViewSettingsContainer) .itemsContainer.vertical-wrap:has(> .portraitCard) {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 16px;
+    padding: 16px 48px 0 16px;
+  }
+
+  .libraryPage .alphaPicker-fixed-right.alphaPicker-vertical {
+    right: 4px;
+  }
+
+  .libraryPage .alphaPicker-fixed-right .alphaPickerRow-vertical {
+    width: 30px;
+  }
+}
+
 /* Row widths. The design's rows hold fixed-size artwork - posters 170px,
    wide cards 240px - where Jellyfin steps overflow cards through vw widths
    per breakpoint. The card element also carries .cardBox's em gutter (.6em a
@@ -3137,16 +3343,11 @@ html:root .playedIndicator .MuiSvgIcon-root {
 /*
  * Library tiles - "Meine Medien".
  *
- * The design draws a library as a 240x135 image with its name set inside it,
- * bottom left at 800, over a left-to-right darkening scrim, and nothing
- * underneath. Jellyfin puts the name in a text line below the card instead.
- * Both halves are reachable without markup: the tile is the only card whose
- * `data-type` is CollectionFolder, and its image link carries the library name
- * in `aria-label`, which `attr()` can render.
- *
- * If a library's own image already has its name painted into it, the name
- * appears twice. Accepted deliberately in favour of the design (decided with
- * the user) - the fix for that is a plain image, not a theme rule.
+ * Labelled like every other card, by Jellyfin's own line under the picture
+ * (as the Android TV app labels its cards): nothing is drawn over the image.
+ * A name inside the tile collided with the placeholder icon of a library
+ * without a picture, and doubled the name Jellyfin paints into the library
+ * images it generates.
  *
  * Not every tile is a CollectionFolder: Playlists (and Live TV, "folders")
  * are `UserView`s, which only ever show up as library tiles too.
@@ -3154,31 +3355,6 @@ html:root .playedIndicator .MuiSvgIcon-root {
 .card:is([data-type="CollectionFolder"], [data-type="UserView"]) .cardImageContainer {
   border-radius: var(--glacier-radius-md);
   overflow: hidden;
-}
-
-.card:is([data-type="CollectionFolder"], [data-type="UserView"]) .cardImageContainer::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(var(--glacier-void-channel) / 0.75),
-    rgba(var(--glacier-void-channel) / 0.15));
-}
-
-.card:is([data-type="CollectionFolder"], [data-type="UserView"]) .cardImageContainer::after {
-  content: attr(aria-label);
-  position: absolute;
-  left: 18px;
-  bottom: 14px;
-  font-family: var(--glacier-font-display);
-  font-size: 24px;
-  font-weight: 800;
-  color: var(--glacier-ice);
-}
-
-.card:is([data-type="CollectionFolder"], [data-type="UserView"]) .cardText {
-  display: none;
 }
 
 /*
@@ -3208,6 +3384,22 @@ html:root .playedIndicator .MuiSvgIcon-root {
 
 /* The drawer is anchored, not floating: it keeps the glass but drops the
    corners and the border on the three edges that meet the viewport. */
+/* What pops up over the page is dense (--glacier-panel-fill), not glass: the
+   account and library menus, action sheets, the narrow drawer, the custom
+   selects' lists and Jellyfin Enhanced's panels. `body`/`html` outrank the
+   styles the scripts and plugins add themselves. */
+.MuiMenu-paper,
+.MuiPopover-paper,
+.MuiDrawer-modal .MuiDrawer-paper,
+.dialog.actionsheet-not-fullscreen.actionsheet-not-fullscreen,
+body .glacier-select-menu,
+body .glacier-selbar-menu,
+body .glacier-selbar::before,
+html dialog.je-launcher-panel,
+html body .je-4k-popup {
+  background-color: var(--glacier-panel-fill);
+}
+
 .MuiDrawer-paper {
   border-radius: 0;
   border-top: none;
@@ -5912,7 +6104,29 @@ html:not(:has(link[data-glacier-icons])) .subtitleEditorDialog .btnOpenUploadMen
 }
 
 .userPreferencesPage:not(#myPreferencesMenuPage) .verticalSection > .sectionTitle {
-  margin: 0;
+  margin: 0 0 16px;
+}
+
+/* The first card clear of the navigation pill. */
+.userPreferencesPage:not(#myPreferencesMenuPage, #quickConnectPreferencesPage, #userProfilePage) {
+  padding-top: 24px !important;
+}
+
+/* A group's heading with a hairline running out from it, as in the Android
+   TV app's settings; the React display page's headings too. */
+.userPreferencesPage:not(#myPreferencesMenuPage) .verticalSection > h2.sectionTitle,
+#displayPreferencesPage form > .MuiStack-root > .MuiStack-root > h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.userPreferencesPage:not(#myPreferencesMenuPage) .verticalSection > h2.sectionTitle::after,
+#displayPreferencesPage form > .MuiStack-root > .MuiStack-root > h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--glacier-glass-border-2);
 }
 
 /* Jellyfin nests sections inside sections - the home page wraps its single
@@ -6222,32 +6436,40 @@ html.glacier-dashboard body:has(main form > .MuiStack-root > button[type="submit
  * the small one hidden. `.layout-tv` keeps Jellyfin's arrangement and takes
  * only type and colour. */
 
-/* The backdrop's darkening: across from the left, and down to the ground by
-   70% of the viewport. The design's rgba(6,10,16) is the old void, aligned to
-   the token. It replaces Jellyfin's own dimming - `.backgroundContainer`, the
-   ground colour at 0.86 opacity over the backdrop - and lies inside the
-   backdrop's fixed layer, over its images. Jellyfin lifts the shown image
-   with `.displayingBackdropImage { z-index: 1 }`, so the layer needs a
-   z-index above it - without one the image paints over it, undimmed. */
+/* The backdrop, as the Android TV app's DetailBackdrop (ui/Backdrop.kt) at
+   three quarters: the top 570px of the page, scrolling away with it, over a
+   solid void ground. The whole picture is fitted to that height against the
+   end edge and its first quarter fades out; a picture wider than the area
+   covers it. 1013px and 760px are the width of a 16:9 picture at 570px and
+   that width less the quarter - backdrops are 16:9 practically always.
+
+   `.backgroundContainer` is Jellyfin's dimming layer over the backdrop; here
+   it becomes the ground, moved behind it. */
 body:has(.itemDetailPage:not(.hide)) .backgroundContainer {
-  background-color: transparent;
+  z-index: -2;
+  background: var(--glacier-void) !important;
+  opacity: 1 !important;
 }
 
-/* The backdrop drifts as the Android TV app's (Backdrop.kt, gKen): a 22 s
-   zoom from 1.02 to 1.09 with a drift of 1.2% left and 1% up, back and
-   forth; the Spotlight carries the same in spotlight.js. Held still with
-   reduced motion. The darkening below moves with it. */
+/* The drift is the TV app's KenBurns with anchorTop: a 22 s zoom from 1.02
+   to 1.09 about the top centre and 1.2% left, never upwards, back and forth.
+   It runs on the layer, so it carries on across a change of picture. Held
+   still with reduced motion. */
 @keyframes glacier-ken-burns {
   from {
     transform: scale(1.02);
   }
 
   to {
-    transform: translate(-1.2%, -1%) scale(1.09);
+    transform: translate(-1.2%, 0) scale(1.09);
   }
 }
 
 body:has(.itemDetailPage:not(.hide)) .backdropContainer {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 570px;
+  transform-origin: top center;
   animation: glacier-ken-burns 22s ease-in-out infinite alternate;
 }
 
@@ -6257,22 +6479,93 @@ body:has(.itemDetailPage:not(.hide)) .backdropContainer {
   }
 }
 
+/* !important: Jellyfin's own sizing (and glacier-backdrop's) is cover. */
+body:has(.itemDetailPage:not(.hide)) .backdropContainer > div {
+  background-attachment: scroll !important;
+  background-position: right top !important;
+  background-size: auto 100% !important;
+  -webkit-mask-image: linear-gradient(90deg, transparent calc(100% - 1013px), #000 calc(100% - 760px));
+  mask-image: linear-gradient(90deg, transparent calc(100% - 1013px), #000 calc(100% - 760px));
+}
+
+/* Over the picture (Jellyfin lifts the shown one with z-index 1): the shade
+   from the start where the text sits, the fade into the ground at the
+   bottom, and a light one at the top for the header the TV page lacks. */
 body:has(.itemDetailPage:not(.hide)) .backdropContainer::after {
   content: "";
   position: absolute;
-  inset: 0;
+  /* 3px past the picture: under the zoom its last pixel row showed. */
+  inset: 0 0 -3px;
   z-index: 2;
-  background-image:
+  background:
+    linear-gradient(0deg,
+      var(--glacier-void) 7px, rgba(var(--glacier-void-channel) / 0.94) 30px, rgba(var(--glacier-void-channel) / 0.76) 75px, rgba(var(--glacier-void-channel) / 0.46) 130px, rgba(var(--glacier-void-channel) / 0.18) 180px, transparent 225px),
+    linear-gradient(180deg, rgba(var(--glacier-void-channel) / 0.55), transparent 110px),
     linear-gradient(90deg,
-      rgba(var(--glacier-void-channel) / 0.8) 0%,
-      rgba(var(--glacier-void-channel) / 0.4) 45%,
-      rgba(var(--glacier-void-channel) / 0.1) 75%),
-    linear-gradient(180deg,
-      rgba(var(--glacier-void-channel) / 0.78) 0%,
-      rgba(var(--glacier-void-channel) / 0.55) 12%,
-      rgba(var(--glacier-void-channel) / 0.72) 38%,
-      rgba(var(--glacier-void-channel) / 0.94) 58%,
-      var(--glacier-void) 70%);
+      rgba(var(--glacier-void-channel) / 0.97) 0%,
+      rgba(var(--glacier-void-channel) / 0.8) 44%,
+      rgba(var(--glacier-void-channel) / 0.6) 62%,
+      rgba(var(--glacier-void-channel) / 0.16) 90%);
+}
+
+/* Right to left: picture on the left, its mask, the shade and the drift
+   mirrored. Jellyfin may set `dir` on html or on body. */
+@media (prefers-reduced-motion: no-preference) {
+  :is([dir=rtl] body, body[dir=rtl]):has(.itemDetailPage:not(.hide)) .backdropContainer {
+    animation-name: glacier-ken-burns-rtl;
+  }
+}
+
+@keyframes glacier-ken-burns-rtl {
+  from {
+    transform: scale(1.02);
+  }
+
+  to {
+    transform: translate(1.2%, 0) scale(1.09);
+  }
+}
+
+@media (min-width: 861px) {
+  :is([dir=rtl] body, body[dir=rtl]):has(.itemDetailPage:not(.hide)) .backdropContainer > div {
+    background-position: left top !important;
+    -webkit-mask-image: linear-gradient(270deg, transparent calc(100% - 1013px), #000 calc(100% - 760px));
+    mask-image: linear-gradient(270deg, transparent calc(100% - 1013px), #000 calc(100% - 760px));
+  }
+
+  :is([dir=rtl] body, body[dir=rtl]):has(.itemDetailPage:not(.hide)) .backdropContainer::after {
+    background:
+      linear-gradient(0deg,
+      var(--glacier-void) 7px, rgba(var(--glacier-void-channel) / 0.94) 30px, rgba(var(--glacier-void-channel) / 0.76) 75px, rgba(var(--glacier-void-channel) / 0.46) 130px, rgba(var(--glacier-void-channel) / 0.18) 180px, transparent 225px),
+      linear-gradient(180deg, rgba(var(--glacier-void-channel) / 0.55), transparent 110px),
+      linear-gradient(270deg,
+        rgba(var(--glacier-void-channel) / 0.97) 0%,
+        rgba(var(--glacier-void-channel) / 0.8) 44%,
+        rgba(var(--glacier-void-channel) / 0.6) 62%,
+        rgba(var(--glacier-void-channel) / 0.16) 90%);
+  }
+}
+
+/* Narrow: the picture covers a shorter area, under a lighter shade. */
+@media (max-width: 860px) {
+  body:has(.itemDetailPage:not(.hide)) .backdropContainer {
+    height: 440px;
+  }
+
+  body:has(.itemDetailPage:not(.hide)) .backdropContainer > div {
+    background-position: center top !important;
+    background-size: cover !important;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  body:has(.itemDetailPage:not(.hide)) .backdropContainer::after {
+    background:
+      linear-gradient(0deg,
+        var(--glacier-void) 7px, rgba(var(--glacier-void-channel) / 0.94) 35px, rgba(var(--glacier-void-channel) / 0.76) 87px, rgba(var(--glacier-void-channel) / 0.46) 150px, rgba(var(--glacier-void-channel) / 0.18) 208px, transparent 260px),
+      linear-gradient(180deg, rgba(var(--glacier-void-channel) / 0.55), transparent 110px),
+      linear-gradient(rgba(var(--glacier-void-channel) / 0.2), rgba(var(--glacier-void-channel) / 0.2));
+  }
 }
 
 /* The hero: 340px from the top of the viewport, of which the header's 64px
@@ -6543,8 +6836,10 @@ body:has(.itemDetailPage:not(.hide)) .backdropContainer::after {
   height: 38px;
   padding: 0 !important;
   border-radius: 50%;
-  background: var(--glacier-glass-fill);
-  border: 1px solid var(--glacier-glass-border);
+  /* Over the backdrop: the on-artwork fill, glass alone vanished on a
+     bright picture. */
+  background: var(--glacier-glass-on-image);
+  border: 1px solid var(--glacier-glass-on-image-border);
   color: var(--glacier-ice);
   font-family: var(--glacier-font-body);
   font-weight: var(--glacier-font-weight-display);
@@ -7454,6 +7749,16 @@ body:has(.itemDetailPage:not(.hide)) .backdropContainer::after {
 .itemDetailPage .listItem.listItem-largeImage :is(.listItem-overview, .listItem-bottomoverview) {
   font-size: 13.5px;
   line-height: 1.6;
+  color: var(--glacier-mist);
+}
+
+/* A row's heart and menu (track and playlist rows) at the size of the other
+   row and card glyphs; at Jellyfin's 1.66em the Lucide strokes read heavy. */
+.listItem .listViewUserDataButtons .listItemButton > .material-icons {
+  font-size: 17px;
+}
+
+.listItem .listViewUserDataButtons .listItemButton:not(:hover, :focus-visible) {
   color: var(--glacier-mist);
 }
 
@@ -9397,7 +9702,7 @@ html .recordingFields .recordingIcon {
   padding: 3px 7px;
   border: none;
   border-radius: 4px;
-  background: var(--glacier-scrim);
+  background: var(--glacier-glass-on-image);
   box-shadow: none;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -9416,7 +9721,7 @@ html .recordingFields .recordingIcon {
   height: 22px;
   box-sizing: border-box;
   border: 1px solid rgba(255, 255, 255, 0.25);
-  background-color: var(--glacier-scrim);
+  background-color: var(--glacier-glass-on-image);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
@@ -9483,7 +9788,7 @@ html .recordingFields .recordingIcon {
 .jellyseerr-card .jellyseerr-collection-badge {
   padding: 5px 12px;
   border: 1px solid var(--glacier-glass-border-2);
-  background-color: var(--glacier-scrim);
+  background-color: var(--glacier-glass-on-image);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
   font-size: 11.5px;
   text-shadow: none;
@@ -10045,7 +10350,7 @@ html .je-more-info-modal .modal-refresh {
   width: 44px;
   height: 44px;
   border: 1px solid rgba(255, 255, 255, 0.18);
-  background: var(--glacier-scrim);
+  background: var(--glacier-glass-on-image);
   backdrop-filter: blur(var(--glacier-blur-1));
   -webkit-backdrop-filter: blur(var(--glacier-blur-1));
   color: var(--glacier-ice);
@@ -10312,7 +10617,7 @@ html .je-more-info-modal .trailer-item:hover {
 }
 
 html .je-more-info-modal .je-modal-play-button {
-  background: var(--glacier-scrim);
+  background: var(--glacier-glass-on-image);
   border: 1px solid rgba(255, 255, 255, 0.25);
 }
 

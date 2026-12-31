@@ -1,0 +1,27 @@
+/*
+ * Glacier accent: Morgenrot
+ *
+ * First light on the ice: apricot, the warmest of the set short of yellow.
+ *
+ * An accent file overrides exactly two tokens and nothing else. Everything
+ * that makes Glacier look like Glacier - the ground, the glass, the ink, the
+ * ice light - lives in glacier.css and is identical for every accent. That is
+ * what keeps this set cheap to maintain: adding one is two numbers and a
+ * contrast check, not a new design.
+ *
+ * GlacierCssService appends this file after glacier.css, so these values win
+ * on source order at equal specificity. Components are space-separated
+ * because Jellyfin tints with rgba(var(--channel) / <alpha>) and that slash
+ * syntax accepts nothing else; glacier.css derives the rgb() form from the
+ * same token, so one declaration serves both.
+ *
+ * Contrast against the Glacier ground (#0a1420 page, #12202e sheet), AA
+ * needs 4.5:
+ *
+ *   accent as text on the page   9.78
+ *   button label on hover fill   5.39
+ */
+html:root {
+  --glacier-accent-channel: 245 172 126;    /* #f5ac7e */
+  --glacier-accent-deep-channel: 191 122 78; /* #bf7a4e */
+}

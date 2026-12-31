@@ -36,3 +36,10 @@ changelog: |-
   - The plugin loads on every Jellyfin 12.x server again (it had been
     built against the newest one).
   - The plugin has moved to GitHub.
+  - The Spotlight shows the whole picture and has a heart button for favourites.
+  - Detail pages show the whole backdrop too and it scrolls with the page.
+  - Four new accent colours.
+  - Menus are easier to read.
+  - List pages look like the library pages.
+  - Library names sit below their tiles.
+  - The dashboard uses the accent colour.

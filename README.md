@@ -31,7 +31,7 @@ whole server.
 | Setting | Default | What it does |
 |---|---|---|
 | Enable Glacier theme | on | Applies or removes the theme. |
-| Accent | Crevasse | Crevasse, Firn, Blue ice, Aurora or Polar night. |
+| Accent | Crevasse | Crevasse, Alpenglow, Dawn, Midnight sun, Aurora, Blue ice, Polar night, Twilight or Firn. |
 | Keep the Jellyfin logo | off | Shows Jellyfin's icon in the header instead of Glacier's mark. |
 | Login picture | empty | An `http(s)` address or a path on your server. Empty keeps Glacier's picture. |
 | Style the dashboard | on | Styles the admin dashboard and metadata manager too. Add `?glacier=off` to the address to switch it off in one browser tab. |

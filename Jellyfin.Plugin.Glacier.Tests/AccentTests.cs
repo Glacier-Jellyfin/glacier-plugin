@@ -48,6 +48,14 @@ public class AccentCatalogTests
     }
 
     [Fact]
+    public void Ids_AreOfferedInTheAppsOrder_DefaultFirst()
+    {
+        Assert.Equal(
+            new[] { "crevasse", "alpenglow", "dawn", "midnightsun", "aurora", "blueice", "polarnight", "twilight", "firn" },
+            AccentCatalog.Ids);
+    }
+
+    [Fact]
     public void TheRetiredNoneAccent_ResolvesToTheDefault()
     {
         // Earlier releases stored "none" for an accent that appended no file.

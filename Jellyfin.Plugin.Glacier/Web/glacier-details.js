@@ -50,6 +50,9 @@
  *
  * And the Live TV guide gets the Android TV app's line at the current time,
  * see markGuideNow.
+ *
+ * And the classic list pages get the library's name as a title, see
+ * titleListPages.
  */
 (function () {
     "use strict";
@@ -181,6 +184,18 @@
     function update() {
         var id = currentItemId();
         resetMainButtonsScroll();
+        // Our picture belongs to one item: Jellyfin's clearBackdrop() does not
+        // always take it along, and an item without a backdrop would keep
+        // showing the previous page's.
+        if (id !== wantedId) {
+            var stale = document.querySelector(".backdropContainer > .glacier-backdrop");
+            if (stale) {
+                stale.remove();
+            }
+            if (!id) {
+                wantedId = null;
+            }
+        }
         if (!id || !applies()) {
             return;
         }
@@ -2192,6 +2207,28 @@
         }
     }
 
+    // The classic list pages (#/list) carry the library's name nowhere in the
+    // modern layout, only in the document title; put it at the start of their
+    // toolbar, where the modern library pages have theirs.
+    function titleListPages() {
+        if ((window.location.hash || "").indexOf("#/list") !== 0) {
+            return;
+        }
+        var bar = document.querySelector(".libraryPage:not(.hide) .itemsViewSettingsContainer");
+        if (!bar) {
+            return;
+        }
+        var title = bar.querySelector(".glacier-list-title");
+        if (!title) {
+            title = document.createElement("h1");
+            title.className = "glacier-list-title";
+            bar.insertBefore(title, bar.firstChild);
+        }
+        if (title.textContent !== document.title) {
+            title.textContent = document.title;
+        }
+    }
+
     function markGuideNow() {
         var guide = document.querySelector(".page:not(.hide) .tvguide");
         var grid = guide ? guide.querySelector(".programGrid") : null;
@@ -2227,6 +2264,7 @@
                 addCancelToUntitledDialogs();
                 enhanceSelectionBar();
                 enhancePlayerOsd();
+                titleListPages();
                 markGuideNow();
                 enhanceDetailPage();
                 update();
