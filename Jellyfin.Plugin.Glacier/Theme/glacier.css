@@ -250,8 +250,9 @@ html:root {
      The Android TV app's (GlacierBackground.kt): a page without a picture
      lies on near-black with a wide accent-deep glow from above (0.42, centred
      at 42% / -12%, 1500 x 1000 on the 1920 x 1080 canvas) and a fade back to
-     the ground below. A page with a picture - home with its Spotlight - stays
-     on void, which the picture fades into (Surfaces, "Ground"). */
+     the ground below. A page with a picture - home with its Spotlight, a
+     detail page with a backdrop - stays on void, which the picture fades into
+     (Surfaces, "Ground"). */
   --jf-palette-background-default: var(--glacier-ground);
   --jf-palette-background-defaultImage:
     linear-gradient(180deg, transparent 45%, rgba(5, 9, 13, 0.7)),
@@ -383,14 +384,17 @@ h1 {
    scrim dimmed the ground's glow into a band across the top; there the nav
    floats on the glow alone, as in the Android TV app. Scrolled, the scrim is
    back for the content passing under it. */
-html:root:not(:has(.homePage:not(.hide) .glacier-spotlight:not([hidden]))) .MuiAppBar-root.MuiAppBar-colorTransparent {
+html:root:not(:has(.homePage:not(.hide) .glacier-spotlight:not([hidden])), :has(.itemDetailPage:not(.hide)):has(.backdropContainer > div[style*="url("])) .MuiAppBar-root.MuiAppBar-colorTransparent {
   background-image: none;
 }
 
-/* A page with a picture - home with its Spotlight - lies on void instead of
-   the glowing ground (Layer 2): the picture fades into it, as in the Android
-   TV app (ImagePageGround). */
-html:root:has(.homePage:not(.hide) .glacier-spotlight:not([hidden])) {
+/* A page with a picture - home with its Spotlight, a detail page while it
+   shows a backdrop - lies on void instead of the glowing ground (Layer 2):
+   the picture fades into it, as in the Android TV app (ImagePageGround).
+   Jellyfin clears a backdrop by setting its layers' image to none, so the
+   style tells whether one is showing. */
+html:root:has(.homePage:not(.hide) .glacier-spotlight:not([hidden])),
+html:root:has(.itemDetailPage:not(.hide)):has(.backdropContainer > div[style*="url("]) {
   --jf-palette-background-default: var(--glacier-void);
   --jf-palette-background-defaultImage: none;
 }
@@ -6398,8 +6402,8 @@ html.glacier-dashboard body:has(main form > .MuiStack-root > button[type="submit
  * template (apps/legacy/controllers/itemDetails/index.html on release-12.z)
  * and differ only in which of its blocks are filled.
  *
- * The page shows one picture, the poster (user's call, 2026-12-31): no
- * backdrop, no logo, on the same ground as the list pages. Close under the
+ * The page shows the backdrop behind the top of the page and the poster
+ * beside the text, no logo (user's call, 2027-01-01). Close under the
  * header, a row 56px in from both edges - the poster column (a third of the
  * row, 240-420px, 40px gap), pinned while the page scrolls, and the content
  * column, see "Detail page zones" below. Below,
@@ -6408,6 +6412,10 @@ html.glacier-dashboard body:has(main form > .MuiStack-root > button[type="submit
  * titles as the home screen's posters.
  *
  * Where Jellyfin's markup and the design part:
+ *   - the backdrop is Jellyfin's own global `.backdropContainer` (already
+ *     full-screen); the shade goes over its images, in place of Jellyfin's
+ *     own dimming. Below 1000px and in the mobile layout Jellyfin loads no
+ *     backdrop there; Web/glacier-details.js puts it in (user's call);
  *   - the poster keeps the artwork's own shape (square for an artist, 16:9
  *     for an episode) - only a film's or series' poster is 2:3;
  *   - button labels come from the `title` attribute, Jellyfin's localised
@@ -6427,14 +6435,158 @@ html.glacier-dashboard body:has(main form > .MuiStack-root > button[type="submit
  * the small one hidden. `.layout-tv` keeps Jellyfin's arrangement and takes
  * only type and colour. */
 
-/* One picture per page: Jellyfin's global backdrop and the logo go. */
-body:has(.itemDetailPage:not(.hide)) .backdropContainer,
+/* The backdrop, as the Android TV app's DetailBackdrop (ui/Backdrop.kt) at
+   three quarters: the top 570px of the page, scrolling away with it, over a
+   solid void ground. The whole picture is fitted to that height against the
+   end edge and its first quarter fades out; a picture wider than the area
+   covers it. 1013px and 760px are the width of a 16:9 picture at 570px and
+   that width less the quarter - backdrops are 16:9 practically always.
+   Without a picture the page keeps the list pages' ground and no shade.
+
+   `.backgroundContainer` is Jellyfin's dimming layer over the backdrop; here
+   it becomes the ground, moved behind it. */
+body:has(.itemDetailPage:not(.hide)):has(.backdropContainer > div[style*="url("]) .backgroundContainer {
+  z-index: -2;
+  background: var(--glacier-void) !important;
+  opacity: 1 !important;
+}
+
+/* The drift is the TV app's KenBurns with anchorTop: a 22 s zoom from 1.02
+   to 1.09 about the top centre and 1.2% left, never upwards, back and forth.
+   It runs on the layer, so it carries on across a change of picture. Held
+   still with reduced motion. */
+@keyframes glacier-ken-burns {
+  from {
+    transform: scale(1.02);
+  }
+
+  to {
+    transform: translate(-1.2%, 0) scale(1.09);
+  }
+}
+
+body:has(.itemDetailPage:not(.hide)) .backdropContainer:has(> div[style*="url("]) {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 570px;
+  transform-origin: top center;
+  animation: glacier-ken-burns 22s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(.itemDetailPage:not(.hide)) .backdropContainer:has(> div[style*="url("]) {
+    animation: none;
+  }
+}
+
+/* !important: Jellyfin's own sizing (and glacier-backdrop's) is cover. */
+body:has(.itemDetailPage:not(.hide)) .backdropContainer > div {
+  background-attachment: scroll !important;
+  background-position: right top !important;
+  background-size: auto 100% !important;
+  -webkit-mask-image: linear-gradient(90deg, transparent calc(100% - 1013px), #000 calc(100% - 760px));
+  mask-image: linear-gradient(90deg, transparent calc(100% - 1013px), #000 calc(100% - 760px));
+}
+
+/* Jellyfin leaves the picture before under the new one, where the mask
+   would let it show through. */
+body:has(.itemDetailPage:not(.hide)) .backdropContainer:has(> .displayingBackdropImage:not(.backdropImageFadeIn)) > .backdropImage:not(.displayingBackdropImage) {
+  visibility: hidden;
+}
+
+/* Over the picture (Jellyfin lifts the shown one with z-index 1): the shade
+   from the start where the text sits - measured in px, as the column is, and
+   holding mist type over snow up to where the plot ends -, the fade into the ground at the
+   bottom, and a light one at the top for the header the TV page lacks. */
+body:has(.itemDetailPage:not(.hide)) .backdropContainer:has(> div[style*="url("])::after {
+  content: "";
+  position: absolute;
+  /* 3px past the picture: under the zoom its last pixel row showed. */
+  inset: 0 0 -3px;
+  z-index: 2;
+  background:
+    linear-gradient(0deg,
+      var(--glacier-void) 7px, rgba(var(--glacier-void-channel) / 0.94) 30px, rgba(var(--glacier-void-channel) / 0.76) 75px, rgba(var(--glacier-void-channel) / 0.46) 130px, rgba(var(--glacier-void-channel) / 0.18) 180px, transparent 225px),
+    linear-gradient(180deg, rgba(var(--glacier-void-channel) / 0.55), transparent 110px),
+    linear-gradient(90deg,
+      rgba(var(--glacier-void-channel) / 0.97) 0,
+      rgba(var(--glacier-void-channel) / 0.86) 520px,
+      rgba(var(--glacier-void-channel) / 0.74) min(1150px, 100% - 60px),
+      rgba(var(--glacier-void-channel) / 0.16) min(1500px, 100% + 200px));
+}
+
+/* Right to left: picture on the left, its mask, the shade and the drift
+   mirrored. Jellyfin may set `dir` on html or on body. */
+@media (prefers-reduced-motion: no-preference) {
+  :is([dir=rtl] body, body[dir=rtl]):has(.itemDetailPage:not(.hide)) .backdropContainer:has(> div[style*="url("]) {
+    animation-name: glacier-ken-burns-rtl;
+  }
+}
+
+@keyframes glacier-ken-burns-rtl {
+  from {
+    transform: scale(1.02);
+  }
+
+  to {
+    transform: translate(1.2%, 0) scale(1.09);
+  }
+}
+
+@media (min-width: 861px) {
+  :is([dir=rtl] body, body[dir=rtl]):has(.itemDetailPage:not(.hide)) .backdropContainer > div {
+    background-position: left top !important;
+    -webkit-mask-image: linear-gradient(270deg, transparent calc(100% - 1013px), #000 calc(100% - 760px));
+    mask-image: linear-gradient(270deg, transparent calc(100% - 1013px), #000 calc(100% - 760px));
+  }
+
+  :is([dir=rtl] body, body[dir=rtl]):has(.itemDetailPage:not(.hide)) .backdropContainer:has(> div[style*="url("])::after {
+    background:
+      linear-gradient(0deg,
+      var(--glacier-void) 7px, rgba(var(--glacier-void-channel) / 0.94) 30px, rgba(var(--glacier-void-channel) / 0.76) 75px, rgba(var(--glacier-void-channel) / 0.46) 130px, rgba(var(--glacier-void-channel) / 0.18) 180px, transparent 225px),
+      linear-gradient(180deg, rgba(var(--glacier-void-channel) / 0.55), transparent 110px),
+      linear-gradient(270deg,
+        rgba(var(--glacier-void-channel) / 0.97) 0,
+        rgba(var(--glacier-void-channel) / 0.86) 520px,
+        rgba(var(--glacier-void-channel) / 0.74) min(1150px, 100% - 60px),
+        rgba(var(--glacier-void-channel) / 0.16) min(1500px, 100% + 200px));
+  }
+}
+
+/* Narrow: the picture covers a shorter area, the poster centred over its
+   top; it fades out behind the poster, so that the text below, and the title
+   of a lower picture (album, episode), lie on near solid ground. */
+@media (max-width: 860px) {
+  body:has(.itemDetailPage:not(.hide)) .backdropContainer:has(> div[style*="url("]) {
+    height: 440px;
+  }
+
+  body:has(.itemDetailPage:not(.hide)) .backdropContainer > div {
+    background-position: center top !important;
+    background-size: cover !important;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  body:has(.itemDetailPage:not(.hide)) .backdropContainer:has(> div[style*="url("])::after {
+    background:
+      linear-gradient(180deg, rgba(var(--glacier-void-channel) / 0.55), transparent 110px),
+      linear-gradient(180deg,
+        rgba(var(--glacier-void-channel) / 0.2) 80px,
+        rgba(var(--glacier-void-channel) / 0.6) 190px,
+        rgba(var(--glacier-void-channel) / 0.84) 300px,
+        rgba(var(--glacier-void-channel) / 0.95) 370px,
+        var(--glacier-void) 432px);
+  }
+}
+
+/* No logo: the title is text (user's call). */
 .itemDetailPage .detailLogo {
   display: none !important;
 }
 
-/* `.itemBackdrop` holds no picture (the mobile layout draws one into it) and
-   is only the gap between header and poster: 32px, 20px once the poster is
+/* `.itemBackdrop` holds no picture (the mobile layout would draw an undimmed
+   one into it) and is only the gap between header and poster: 32px, 20px once the poster is
    centred above the text. */
 .itemDetailPage .itemBackdrop {
   background-image: none !important;
@@ -6457,8 +6609,8 @@ body:has(.itemDetailPage:not(.hide)) .backdropContainer,
 }
 
 /* Jellyfin paints the ground again behind everything below the spacer
-   (.noBackdropTransparency), its glow starting over there with a visible
-   edge; only the page's own ground stays. */
+   (.noBackdropTransparency), over the backdrop and with its glow starting
+   there at a visible edge; only the page's own ground stays. */
 :is(.layout-desktop, .layout-mobile) .itemDetailPage .detailPageWrapperContainer {
   margin-top: 0;
   background: none;
@@ -7020,9 +7172,10 @@ body:has(.itemDetailPage:not(.hide)) .backdropContainer,
   height: 36px;
   gap: 7.5px;
   padding: 0 14px;
-  border: 1.5px solid var(--glacier-glass-border-2);
+  border: 1.5px solid var(--glacier-glass-on-image-border);
   border-radius: var(--glacier-radius-pill);
-  background: var(--glacier-glass-fill-2);
+  /* On artwork, as the buttons: glass alone vanished on a bright picture. */
+  background: var(--glacier-glass-on-image);
   font-size: 13px;
   transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
@@ -7085,7 +7238,6 @@ body:has(.itemDetailPage:not(.hide)) .backdropContainer,
 /* One option only: the chip states it and takes no pointer. */
 :is(.layout-desktop, .layout-mobile) .itemDetailPage .trackSelections .glacier-select-disabled .glacier-select-trigger {
   border-color: var(--glacier-glass-border);
-  background: var(--glacier-glass-fill);
   color: var(--glacier-mist);
   opacity: 1;
 }
@@ -7157,6 +7309,11 @@ body:has(.itemDetailPage:not(.hide)) .backdropContainer,
   gap: 10px;
   max-width: 675px;
   min-width: 0;
+}
+
+/* Text that may lie over the backdrop. */
+.itemDetailPage :is(.nameContainer > *, .itemMiscInfo, .glacier-overview-block > .tagline, .glacier-overview-block > .overview, .glacier-details) {
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
 }
 
 .itemDetailPage .glacier-overview-block > .tagline {
@@ -8057,6 +8214,16 @@ body:has(.itemDetailPage:not(.hide)) .backdropContainer,
 
 .layout-mobile .itemDetailPage .infoWrapper > .detailImageContainer {
   display: none !important;
+}
+
+/* glacier-details.js's picture: not a `.backdropImage` (the mobile layout's
+   backdrop module clears those), so it brings Jellyfin's sizing itself. */
+.backdropContainer > .glacier-backdrop {
+  position: absolute;
+  inset: 0;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
 }
 
 /* The mobile layout's scrims over its picture band and its paper fills go,

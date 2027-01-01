@@ -5,6 +5,9 @@
  * Loaded by the <script data-glacier-details> tag Glacier inserts into
  * index.html (ADR-0001) while the theme is on.
  *
+ * It puts the detail page's backdrop where jellyfin-web loads none, see
+ * placeBackdrop.
+ *
  * It splits the subtitle editor's track names (components/subtitleeditor):
  * Jellyfin writes each track as one line, "German - Standard - Erzwungen -
  * SUBRIP", with the file path below it for external tracks. The design
@@ -59,6 +62,89 @@
         }
         var match = /[?&]id=([0-9a-fA-F-]+)/.exec(hash);
         return match ? match[1] : null;
+    }
+
+    // ---- Detail page: the backdrop -----------------------------------------
+    //
+    // jellyfin-web 12 sets the global backdrop of a detail page only from
+    // 1000px up in the desktop layout (renderBackdrop), and the mobile layout
+    // draws it only into its own header band. This puts the same picture into
+    // `.backdropContainer` in those cases, as `.glacier-backdrop`, which
+    // glacier.css shades like Jellyfin's. Not in the TV layout.
+    function backdropApplies() {
+        var root = document.documentElement.classList;
+        return !root.contains("layout-tv") && (root.contains("layout-mobile") || window.innerWidth < 1000);
+    }
+
+    // Same choice as Jellyfin's getItemBackdropImageUrl: the item's own
+    // backdrop, else the one it inherits (an episode's or season's series).
+    function backdropUrl(apiClient, item) {
+        var id = null;
+        var tag = null;
+        if (item.BackdropImageTags && item.BackdropImageTags.length) {
+            id = item.Id;
+            tag = item.BackdropImageTags[0];
+        } else if (item.ParentBackdropItemId && item.ParentBackdropImageTags && item.ParentBackdropImageTags.length) {
+            id = item.ParentBackdropItemId;
+            tag = item.ParentBackdropImageTags[0];
+        }
+        if (!id) {
+            return "";
+        }
+        return apiClient.getScaledImageUrl(id, {
+            type: "Backdrop",
+            index: 0,
+            tag: tag,
+            maxWidth: Math.round(window.screen.width * (window.devicePixelRatio || 1)),
+            quality: 80
+        });
+    }
+
+    function placeBackdrop() {
+        var container = document.querySelector(".backdropContainer");
+        if (!container) {
+            return;
+        }
+        var id = currentItemId();
+        var own = container.querySelector(".glacier-backdrop");
+        // The picture belongs to one item: Jellyfin's clearBackdrop() does
+        // not always take it along.
+        if (own && own.getAttribute("data-item") !== id) {
+            own.remove();
+            own = null;
+        }
+        if (!id || !backdropApplies()) {
+            return;
+        }
+        var item = loadDetailItem(id);
+        if (!item || !item.Id || item.Id.replace(/-/g, "") !== id.replace(/-/g, "")) {
+            return;
+        }
+        var url = backdropUrl(window.ApiClient, item);
+        if (!url) {
+            return;
+        }
+        var css = "url(\"" + url.replace(/"/g, "%22") + "\")";
+        // The mobile layout's backdrop module keeps clearing every
+        // `.backdropImage` it finds, so the picture is an element of its own,
+        // set again whenever it was cleared.
+        if (own) {
+            if (!own.style.backgroundImage || own.style.backgroundImage === "none") {
+                own.style.backgroundImage = css;
+            }
+            return;
+        }
+        var showing = Array.prototype.some.call(container.children, function (child) {
+            return child.style.backgroundImage && child.style.backgroundImage !== "none";
+        });
+        if (showing) {
+            return;
+        }
+        var image = document.createElement("div");
+        image.className = "displayingBackdropImage glacier-backdrop";
+        image.style.backgroundImage = css;
+        image.setAttribute("data-item", id);
+        container.appendChild(image);
     }
 
     // ---- Main detail buttons: start scrolled to the left ------------------
@@ -2272,6 +2358,7 @@
                 titleListPages();
                 markGuideNow();
                 enhanceDetailPage();
+                placeBackdrop();
                 resetMainButtonsScroll();
             });
         }

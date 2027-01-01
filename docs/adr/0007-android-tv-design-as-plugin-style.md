@@ -109,8 +109,8 @@ day with the TV app's stacked header, track chips and a 675px plot).
 ## Amendment 2026-12-31 - after app 0.12
 
 - Backdrops follow the app: the whole picture, fitted to the height and set
-  against the end edge, its start fading out softly. Right to left mirrors
-  it.
+  against the end edge, its start fading out softly. On detail pages it
+  scrolls with the page over a solid ground. Right to left mirrors it.
 - The Spotlight therefore takes the app's shade in place of the lighter one:
   the picture now sits clear of the darkest part.
 - A library's name sits below its tile, as on every other card, no longer
@@ -118,17 +118,17 @@ day with the TV app's stacked header, track chips and a 675px plot).
 - Menus, popovers and action sheets are a dense deep fill, not glass, so the
   artwork behind them does not tint them. Pills on artwork take the app's
   GlassOnImage.
-- A detail page shows one picture, the poster: no backdrop and no logo, on
-  the list pages' ground, its content starting right below the header (user's
-  call, 2026-12-31). This deliberately differs from the app; the arrangement
-  of 2026-10-15 above stays.
+- A detail page shows the backdrop behind the text and the poster beside it,
+  without a logo, its content starting right below the header (user's call,
+  2027-01-01). A page without a backdrop keeps the list pages' ground.
 - The Spotlight is only as tall as its content needs: 490px, its content
   growing up to 1.35 times on windows larger than 1600x900, and 520px on
   narrow screens. A long title costs overview lines, not height.
 
 ## Amendment 2027-01-01 - the detail page's content column
 
-The user's call: beside the poster, which stays, the column follows the app's
+The user's call: the poster stays at the start edge, the backdrop lies behind
+the text, and there is no logo. The column beside the poster follows the app's
 episode page (`EpisodeDetail`, `DetailScreen.kt`) at three quarters. This
 replaces the decisions of 2026-10-15 (title and actions on one line,
 Jellyfin's picker rows, full content width).
@@ -145,4 +145,10 @@ Jellyfin's picker rows, full content width).
   app's chips do.
 - The action row wraps where it does not fit, on phones too (it scrolled
   sideways there since 2026-09-30).
+- The shade over the backdrop is stronger than the app's where the column
+  lies, so that mist type holds over a bright picture; chips take the app's
+  GlassOnImage, as the buttons do. At 860px and below the picture fades out
+  behind the poster.
+- Only a page that is showing a backdrop lies on void, with the header's
+  scrim; CSS reads that from Jellyfin's backdrop layers.
 - `.layout-tv` keeps Jellyfin's arrangement and picker rows.
