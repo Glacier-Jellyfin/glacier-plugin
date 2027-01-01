@@ -39,6 +39,9 @@
  * And the player gets the Android TV app's title block and clock, and its
  * skippable stretches hatched on the timeline, see enhancePlayerOsd.
  *
+ * And the player's playback info becomes the Android TV app's info card, see
+ * enhancePlayerStats.
+ *
  * And ligature icons get their Lucide glyph, see markLigatureIcons.
  *
  * And the Live TV guide gets the Android TV app's line at the current time,
@@ -2298,6 +2301,776 @@
         }
     }
 
+    // ---- Player: the playback info card --------------------------------------
+    //
+    // Jellyfin's "Playback info" (.playerStats) is a short plain list. This
+    // turns it into the Android TV app's info card (InfoPanelFrame,
+    // TechnicalCards, ServerCards): a glass card with text tabs and tiles.
+    // Jellyfin replaces the inner HTML of .playerStats-stats on every
+    // timeupdate, so all nodes of ours are siblings of that list, which stays
+    // as the third tab. The server's facts come from this browser's own
+    // session and the item's media sources, asked for only while the card is
+    // open; the buffer and the dropped frames are read from the video.
+
+    var STATS_STRINGS = {
+        de: {
+            technical: "Technik", server: "Server", all: "Alle Werte", video: "Video", audio: "Ton",
+            subtitles: "Untertitel", display: "Bildschirm", buffer: "Puffer", off: "Aus", direct: "Direkt",
+            copied: "Kopiert", converted: "Umgewandelt", burned: "Vom Server ins Bild gebrannt",
+            drawn: "Im Player gezeichnet", embedded: "In der Datei", external: "Eigene Datei",
+            dropped: "Verworfene Frames", bitrate: "Bitrate", bits: "{0} Bit", decoded: "Dekodiert: {0}",
+            directPlay: "Direkte Wiedergabe", directStream: "Direct Stream", transcode: "Transkodierung",
+            why: "Warum", onServer: "Datei auf dem Server", toDevice: "Stream zum Gerät", file: "Datei",
+            stream: "Stream", container: "Container", rowDirect: "direkt", rowCopied: "kopiert",
+            rowConverted: "umgewandelt", rowRemuxed: "umgepackt", rowSent: "mitgeschickt",
+            rowBurned: "eingebrannt", asIs: "Datei wird unverändert gelesen", unchanged: "unverändert",
+            speed: "Tempo (Echtzeit = 1×)", encoder: "Encoder", software: "Software",
+            progress: "{0} % des Titels umgewandelt", seconds: "{0} s",
+            reasons: {
+                ContainerNotSupported: "Container wird nicht unterstützt",
+                VideoCodecNotSupported: "Video-Codec wird nicht unterstützt",
+                AudioCodecNotSupported: "Audio-Codec wird nicht unterstützt",
+                SubtitleCodecNotSupported: "Untertitelformat wird nicht unterstützt",
+                AudioIsExternal: "Ton liegt in eigener Datei",
+                SecondaryAudioNotSupported: "Zweite Tonspur wird nicht unterstützt",
+                VideoProfileNotSupported: "Videoprofil wird nicht unterstützt",
+                VideoLevelNotSupported: "Video-Level wird nicht unterstützt",
+                VideoResolutionNotSupported: "Auflösung wird nicht unterstützt",
+                VideoBitDepthNotSupported: "Farbtiefe wird nicht unterstützt",
+                VideoFramerateNotSupported: "Bildrate wird nicht unterstützt",
+                RefFramesNotSupported: "Zu viele Referenzbilder",
+                AnamorphicVideoNotSupported: "Anamorphes Video wird nicht unterstützt",
+                InterlacedVideoNotSupported: "Zeilensprungverfahren wird nicht unterstützt",
+                AudioChannelsNotSupported: "Zu viele Audiokanäle",
+                AudioProfileNotSupported: "Audioprofil wird nicht unterstützt",
+                AudioSampleRateNotSupported: "Abtastrate wird nicht unterstützt",
+                AudioBitDepthNotSupported: "Audio-Bittiefe wird nicht unterstützt",
+                ContainerBitrateExceedsLimit: "Bitrate über dem Limit",
+                VideoBitrateNotSupported: "Video-Bitrate zu hoch",
+                AudioBitrateNotSupported: "Audio-Bitrate zu hoch",
+                UnknownVideoStreamInfo: "Videodaten unbekannt",
+                UnknownAudioStreamInfo: "Audiodaten unbekannt",
+                DirectPlayError: "Direkte Wiedergabe fehlgeschlagen",
+                VideoRangeTypeNotSupported: "HDR-Format wird nicht unterstützt",
+                VideoCodecTagNotSupported: "Video-Codec-Kennung wird nicht unterstützt",
+                StreamCountExceedsLimit: "Zu viele Spuren",
+                VideoRotationNotSupported: "Gedrehtes Video wird nicht unterstützt"
+            }
+        },
+        en: {
+            technical: "Technical", server: "Server", all: "All values", video: "Video", audio: "Audio",
+            subtitles: "Subtitles", display: "Display", buffer: "Buffer", off: "Off", direct: "Direct",
+            copied: "Copied", converted: "Converted", burned: "Burned in by the server",
+            drawn: "Drawn by the player", embedded: "In the file", external: "Separate file",
+            dropped: "Dropped frames", bitrate: "Bitrate", bits: "{0} bit", decoded: "Decoded: {0}",
+            directPlay: "Direct play", directStream: "Direct stream", transcode: "Transcoding",
+            why: "Why", onServer: "File on the server", toDevice: "Stream to this device", file: "File",
+            stream: "Stream", container: "Container", rowDirect: "direct", rowCopied: "copied",
+            rowConverted: "converted", rowRemuxed: "repackaged", rowSent: "sent along",
+            rowBurned: "burned in", asIs: "The file is read as it is", unchanged: "unchanged",
+            speed: "Speed (real time = 1×)", encoder: "Encoder", software: "Software",
+            progress: "{0} % of the title converted", seconds: "{0} s",
+            reasons: {
+                ContainerNotSupported: "Container not supported",
+                VideoCodecNotSupported: "Video codec not supported",
+                AudioCodecNotSupported: "Audio codec not supported",
+                SubtitleCodecNotSupported: "Subtitle format not supported",
+                AudioIsExternal: "Audio is a separate file",
+                SecondaryAudioNotSupported: "Second audio track not supported",
+                VideoProfileNotSupported: "Video profile not supported",
+                VideoLevelNotSupported: "Video level not supported",
+                VideoResolutionNotSupported: "Resolution not supported",
+                VideoBitDepthNotSupported: "Colour depth not supported",
+                VideoFramerateNotSupported: "Frame rate not supported",
+                RefFramesNotSupported: "Too many reference frames",
+                AnamorphicVideoNotSupported: "Anamorphic video not supported",
+                InterlacedVideoNotSupported: "Interlaced video not supported",
+                AudioChannelsNotSupported: "Too many audio channels",
+                AudioProfileNotSupported: "Audio profile not supported",
+                AudioSampleRateNotSupported: "Sample rate not supported",
+                AudioBitDepthNotSupported: "Audio bit depth not supported",
+                ContainerBitrateExceedsLimit: "Bitrate above the limit",
+                VideoBitrateNotSupported: "Video bitrate too high",
+                AudioBitrateNotSupported: "Audio bitrate too high",
+                UnknownVideoStreamInfo: "Video details unknown",
+                UnknownAudioStreamInfo: "Audio details unknown",
+                DirectPlayError: "Direct play failed",
+                VideoRangeTypeNotSupported: "HDR format not supported",
+                VideoCodecTagNotSupported: "Video codec tag not supported",
+                StreamCountExceedsLimit: "Too many tracks",
+                VideoRotationNotSupported: "Rotated video not supported"
+            }
+        }
+    };
+
+    var STATS_TABS = ["technical", "server", "all"];
+    // Kept while the page lives.
+    var statsTab = "technical";
+    var statsCard = null;
+
+    function statsStrings() {
+        return /^de\b/i.test(document.documentElement.lang || "") ? STATS_STRINGS.de : STATS_STRINGS.en;
+    }
+
+    function statsNode(parent, tag, className, text) {
+        var node = parent.appendChild(document.createElement(tag));
+        node.className = className;
+        if (text) {
+            node.textContent = text;
+        }
+        return node;
+    }
+
+    // Nodes are updated in place and only when something changed: no
+    // flicker, and no endless loop with the page's MutationObserver. An empty
+    // text hides the node.
+    function statsText(node, text) {
+        var value = text == null ? "" : String(text);
+        if (node.textContent !== value) {
+            node.textContent = value;
+        }
+        statsShow(node, value !== "");
+    }
+
+    function statsShow(node, shown) {
+        if (node.hidden === !!shown) {
+            node.hidden = !shown;
+        }
+    }
+
+    function statsAttribute(node, name, value) {
+        if (node.getAttribute(name) !== value) {
+            node.setAttribute(name, value);
+        }
+    }
+
+    function statsJoin(parts) {
+        return parts.filter(function (part) { return part; }).join(" · ");
+    }
+
+    function statsNumber(value, digits) {
+        return value.toLocaleString(document.documentElement.lang || undefined, { maximumFractionDigits: digits });
+    }
+
+    function statsBitrate(bits) {
+        if (!(bits > 0)) {
+            return "";
+        }
+        return bits >= 1000000 ? statsNumber(bits / 1000000, 1) + " Mbit/s" : statsNumber(Math.round(bits / 1000), 0) + " kbit/s";
+    }
+
+    function statsSize(bytes) {
+        if (!(bytes > 0)) {
+            return "";
+        }
+        return bytes >= 1024 * 1024 * 1024 ? statsNumber(bytes / (1024 * 1024 * 1024), 1) + " GB" : formatSize(bytes);
+    }
+
+    function statsPill(node, text, tone) {
+        statsText(node, text);
+        statsAttribute(node, "data-tone", tone || "plain");
+    }
+
+    // A tile of the technical tab: label and status on top, headline, one
+    // detail line, fact rows.
+    function statsTile(parent, label, rowLabels) {
+        var tile = { node: statsNode(parent, "div", "glacier-stats-tile") };
+        var top = statsNode(tile.node, "div", "glacier-stats-tile-top");
+        statsNode(top, "span", "glacier-stats-label", label);
+        tile.pill = statsNode(top, "span", "glacier-stats-pill");
+        tile.headline = statsNode(tile.node, "div", "glacier-stats-headline");
+        tile.details = statsNode(tile.node, "div", "glacier-stats-details");
+        tile.rows = (rowLabels || []).map(function (rowLabel) {
+            var row = statsNode(tile.node, "div", "glacier-stats-fact");
+            statsNode(row, "span", "glacier-stats-fact-label", rowLabel);
+            return { node: row, value: statsNode(row, "span", "glacier-stats-fact-value") };
+        });
+        return tile;
+    }
+
+    function statsFillTile(tile, data) {
+        statsShow(tile.node, !!data);
+        if (!data) {
+            return;
+        }
+        statsPill(tile.pill, data.pill, data.tone);
+        statsText(tile.headline, data.headline || "–");
+        statsText(tile.details, data.details);
+        (data.rows || []).forEach(function (value, index) {
+            statsText(tile.rows[index].value, value);
+            statsShow(tile.rows[index].node, !!value);
+        });
+    }
+
+    function statsTableRow(table, label) {
+        var strings = statsStrings();
+        var row = { node: statsNode(table, "div", "glacier-stats-row") };
+        row.node.setAttribute("role", "row");
+        statsNode(row.node, "div", "glacier-stats-cell-label", label).setAttribute("role", "rowheader");
+        row.source = statsNode(row.node, "div", "glacier-stats-cell-source");
+        var middle = statsNode(row.node, "div", "glacier-stats-cell-change");
+        row.change = statsNode(middle, "span", "glacier-stats-pill");
+        row.stream = statsNode(row.node, "div", "glacier-stats-cell-stream");
+        [row.source, middle, row.stream].forEach(function (cell) { cell.setAttribute("role", "cell"); });
+        // Stacked on a narrow screen, where the table's head is gone.
+        row.source.setAttribute("data-label", strings.file);
+        row.stream.setAttribute("data-label", strings.stream);
+        return row;
+    }
+
+    function statsFillRow(row, data) {
+        statsShow(row.node, !!data);
+        if (!data) {
+            return;
+        }
+        // The cells keep their column when they have nothing to say.
+        [[row.source, data.source || "–"], [row.stream, data.stream || ""]].forEach(function (cell) {
+            if (cell[0].textContent !== cell[1]) {
+                cell[0].textContent = cell[1];
+            }
+        });
+        statsPill(row.change, data.change, data.tone);
+    }
+
+    function statsSelectTab(card, name, focus) {
+        statsTab = name;
+        renderStats(card);
+        if (focus) {
+            card.tabs[STATS_TABS.indexOf(name)].focus();
+        }
+    }
+
+    function buildStatsCard(host, content, list) {
+        var strings = statsStrings();
+        var card = { host: host, content: content, list: list, timer: 0, ticks: 0, generation: 0 };
+
+        var bar = card.bar = document.createElement("div");
+        bar.className = "glacier-stats-tabs";
+        bar.setAttribute("role", "tablist");
+        content.insertBefore(bar, list);
+        card.tabs = STATS_TABS.map(function (name) {
+            var tab = statsNode(bar, "button", "glacier-stats-tab", strings[name]);
+            tab.type = "button";
+            tab.id = "glacier-stats-tab-" + name;
+            tab.setAttribute("role", "tab");
+            tab.setAttribute("aria-controls", "glacier-stats-" + name);
+            tab.addEventListener("click", function () { statsSelectTab(card, name); });
+            return tab;
+        });
+
+        function panel(name) {
+            var node = document.createElement("div");
+            node.className = "glacier-stats-panel glacier-stats-" + name;
+            node.id = "glacier-stats-" + name;
+            node.setAttribute("role", "tabpanel");
+            node.setAttribute("aria-labelledby", "glacier-stats-tab-" + name);
+            content.insertBefore(node, list);
+            return node;
+        }
+
+        var technical = card.technical = panel("technical");
+        card.video = statsTile(technical, strings.video, [strings.dropped, strings.bitrate]);
+        card.audio = statsTile(technical, strings.audio);
+        card.subtitle = statsTile(technical, strings.subtitles);
+        card.display = statsTile(technical, strings.display);
+        var buffer = card.buffer = { node: statsNode(technical, "div", "glacier-stats-tile glacier-stats-buffer") };
+        statsNode(buffer.node, "span", "glacier-stats-label", strings.buffer);
+        buffer.fill = statsNode(statsNode(buffer.node, "span", "glacier-stats-bar"), "span", "glacier-stats-bar-fill");
+        buffer.seconds = statsNode(buffer.node, "span", "glacier-stats-seconds");
+
+        var server = card.server = panel("server");
+        var delivery = statsNode(server, "div", "glacier-stats-delivery");
+        card.delivery = statsNode(delivery, "span", "glacier-stats-pill glacier-stats-pill-large");
+        card.why = statsNode(delivery, "span", "glacier-stats-label", strings.why);
+        card.reasons = statsNode(delivery, "span", "glacier-stats-reasons");
+
+        var table = card.table = statsNode(server, "div", "glacier-stats-table");
+        table.setAttribute("role", "table");
+        var head = statsNode(table, "div", "glacier-stats-row glacier-stats-row-head");
+        head.setAttribute("role", "row");
+        ["", strings.onServer, "", strings.toDevice].forEach(function (text) {
+            statsNode(head, "div", "glacier-stats-label", text).setAttribute("role", "columnheader");
+        });
+        card.rows = [strings.container, strings.video, strings.audio, strings.subtitles, strings.bitrate]
+            .map(function (label) { return statsTableRow(table, label); });
+
+        var work = card.work = statsNode(server, "div", "glacier-stats-tile glacier-stats-work");
+        function stat(label) {
+            var node = statsNode(work, "div", "glacier-stats-stat");
+            var value = statsNode(node, "div", "glacier-stats-stat-value");
+            statsNode(node, "div", "glacier-stats-stat-label", label);
+            return { node: node, value: value };
+        }
+        card.speed = stat(strings.speed);
+        card.encoder = stat(strings.encoder);
+        var progress = card.progress = { node: statsNode(work, "div", "glacier-stats-progress") };
+        progress.label = statsNode(progress.node, "div", "glacier-stats-label");
+        progress.fill = statsNode(statsNode(progress.node, "div", "glacier-stats-bar"), "div", "glacier-stats-bar-fill");
+
+        list.id = "glacier-stats-all";
+        list.setAttribute("role", "tabpanel");
+        list.setAttribute("aria-labelledby", "glacier-stats-tab-all");
+
+        host.classList.add("glacier-stats-host");
+        // Switching the info off only sets .hide, which the page's
+        // childList observer does not see.
+        card.observer = new MutationObserver(schedule);
+        card.observer.observe(host, { attributes: true, attributeFilter: ["class"] });
+        return card;
+    }
+
+    // The TranscodingInfo of the session counts only while the server says it
+    // does not play the file itself.
+    function statsPlayback(card) {
+        var session = card.session;
+        var playing = session.NowPlayingItem;
+        var state = session.PlayState || {};
+        var item = card.item && card.item.Id === playing.Id ? card.item : null;
+        var sources = (item && item.MediaSources) || [];
+        var source = sources.filter(function (s) { return s.Id === state.MediaSourceId; })[0] || sources[0] || null;
+        var streams = (source && source.MediaStreams && source.MediaStreams.length ? source.MediaStreams : playing.MediaStreams) || [];
+        var method = state.PlayMethod || "DirectPlay";
+        var info = method === "DirectPlay" ? null : session.TranscodingInfo || null;
+        if (method === "Transcode" && info && info.IsVideoDirect && info.IsAudioDirect) {
+            method = "DirectStream";
+        }
+
+        function first(type, index) {
+            var ofType = streams.filter(function (s) { return s.Type === type; });
+            return ofType.filter(function (s) { return s.Index === index; })[0] || null;
+        }
+
+        var video = streams.filter(function (s) { return s.Type === "Video"; })[0] || null;
+        var audio = first("Audio", state.AudioStreamIndex) ||
+            streams.filter(function (s) { return s.Type === "Audio"; })[0] || null;
+        var subtitle = first("Subtitle", state.SubtitleStreamIndex);
+
+        // "copied", "converted" or "direct"; "" while the server has not said.
+        function way(flag) {
+            if (method === "DirectPlay") {
+                return "direct";
+            }
+            if (method === "DirectStream") {
+                return "copied";
+            }
+            return info ? (info[flag] ? "copied" : "converted") : "";
+        }
+
+        var reasons = (info && info.TranscodeReasons) || [];
+        if (typeof reasons === "string") {
+            reasons = reasons.split(",").map(function (r) { return r.trim(); }).filter(function (r) { return r; });
+        }
+        var playback = {
+            source: source, video: video, audio: audio, subtitle: subtitle, method: method, info: info,
+            videoWay: way("IsVideoDirect"), audioWay: way("IsAudioDirect"), reasons: reasons
+        };
+        playback.burned = !!subtitle && statsBurned(playback);
+        return playback;
+    }
+
+    // The session does not say how the subtitle reaches the picture. The
+    // player's own request for the stream does ("SubtitleMethod=Encode");
+    // without it, the server's reason for converting.
+    function statsBurned(playback) {
+        if (playback.videoWay !== "converted") {
+            return false;
+        }
+        var requests = window.performance && performance.getEntriesByType ? performance.getEntriesByType("resource") : [];
+        for (var i = requests.length - 1; i >= 0; i--) {
+            if (requests[i].name.indexOf("master.m3u8") !== -1) {
+                return /[?&]SubtitleMethod=Encode\b/i.test(requests[i].name);
+            }
+        }
+        return playback.reasons.indexOf("SubtitleCodecNotSupported") !== -1;
+    }
+
+    // What the transcoder makes of a stream. The picture with its exact size,
+    // as the app writes it: a step like "480p" for 960x540 reads as wrong.
+    function statsTargetVideo(info) {
+        var codec = (info.VideoCodec || "").toLowerCase();
+        return statsJoin([
+            VIDEO_CODECS[codec] || codec.toUpperCase(),
+            info.Width && info.Height ? info.Width + "×" + info.Height : ""
+        ]);
+    }
+
+    function statsTargetAudio(info) {
+        return info.AudioCodec ? audioText({ Codec: info.AudioCodec, Channels: info.AudioChannels }) : "";
+    }
+
+    function statsVideoElement() {
+        return document.querySelector("video.htmlvideoplayer");
+    }
+
+    function statsFrameRate(stream) {
+        return stream ? stream.RealFrameRate || stream.AverageFrameRate || 0 : 0;
+    }
+
+    function renderTechnical(card, playback) {
+        var strings = statsStrings();
+        var video = playback && playback.video;
+        var audio = playback && playback.audio;
+        var subtitle = playback && playback.subtitle;
+        var info = playback && playback.info;
+        var element = statsVideoElement();
+        var ways = { direct: strings.direct, copied: strings.copied, converted: strings.converted };
+
+        function tone(way) {
+            return way === "converted" ? "warn" : "ok";
+        }
+
+        var converted = video && playback.videoWay === "converted";
+        var quality = element && element.getVideoPlaybackQuality ? element.getVideoPlaybackQuality() : null;
+        var fps = statsFrameRate(video);
+        statsFillTile(card.video, video ? {
+            pill: ways[playback.videoWay],
+            tone: tone(playback.videoWay),
+            headline: converted ? statsTargetVideo(info) : videoText(video) || (video.Codec || "").toUpperCase(),
+            // A conversion's depth and range are not reported.
+            details: statsJoin([
+                fps ? statsNumber(fps, 3) + " fps" : "",
+                !converted && video.BitDepth ? strings.bits.replace("{0}", video.BitDepth) : "",
+                converted ? "" : rangeText(video)
+            ]),
+            rows: [
+                quality ? statsNumber(quality.droppedVideoFrames, 0) : "",
+                converted ? "" : statsBitrate(video.BitRate)
+            ]
+        } : null);
+
+        var audioConverted = audio && playback.audioWay === "converted";
+        statsFillTile(card.audio, audio ? {
+            pill: ways[playback.audioWay],
+            tone: tone(playback.audioWay),
+            headline: statsJoin([
+                localLanguageName(trackLanguage(audio).code, trackLanguage(audio).variant),
+                audioConverted ? statsTargetAudio(info) : audioText(audio)
+            ]),
+            details: audioConverted ? "" : statsJoin([
+                audio.SampleRate ? statsNumber(audio.SampleRate / 1000, 1) + " kHz" : "",
+                statsBitrate(audio.BitRate)
+            ])
+        } : null);
+
+        var parts = subtitle ? trackParts(subtitle) : null;
+        statsFillTile(card.subtitle, video ? {
+            pill: subtitle ? (playback.burned ? strings.burned : strings.drawn) : "",
+            tone: playback.burned ? "warn" : "plain",
+            headline: parts ? statsJoin([parts.name].concat(parts.marks)) : strings.off,
+            details: subtitle ? statsJoin([
+                subtitleText(subtitle),
+                playback.burned ? "" : subtitle.IsExternal ? strings.external : strings.embedded
+            ]) : ""
+        } : null);
+
+        var ratio = window.devicePixelRatio || 1;
+        statsFillTile(card.display, element && element.videoWidth ? {
+            headline: Math.round(element.clientWidth * ratio) + "×" + Math.round(element.clientHeight * ratio),
+            details: strings.decoded.replace("{0}", element.videoWidth + "×" + element.videoHeight)
+        } : null);
+    }
+
+    // How far the video is buffered ahead of where it plays.
+    function renderBuffer(card) {
+        var element = statsVideoElement();
+        // Some files are read without the browser reporting any range; the
+        // row stays out then rather than claim an empty buffer.
+        var known = !!(element && element.buffered && element.buffered.length);
+        var seconds = 0;
+        if (known) {
+            for (var i = 0; i < element.buffered.length; i++) {
+                if (element.buffered.start(i) <= element.currentTime + 0.5 && element.buffered.end(i) >= element.currentTime) {
+                    seconds = Math.max(0, element.buffered.end(i) - element.currentTime);
+                }
+            }
+        }
+        statsShow(card.buffer.node, known);
+        var width = (Math.min(1, seconds / 60) * 100).toFixed(1) + "%";
+        if (card.buffer.fill.style.width !== width) {
+            card.buffer.fill.style.width = width;
+        }
+        statsText(card.buffer.seconds, statsStrings().seconds.replace("{0}", Math.floor(seconds)));
+    }
+
+    function renderServer(card, playback) {
+        var strings = statsStrings();
+        var source = playback.source;
+        var video = playback.video;
+        var audio = playback.audio;
+        var subtitle = playback.subtitle;
+        var info = playback.info;
+        var direct = playback.method === "DirectPlay";
+
+        statsPill(card.delivery, direct ? strings.directPlay :
+            playback.method === "DirectStream" ? strings.directStream : strings.transcode, direct ? "ok" : "warn");
+        var reasons = direct ? [] : playback.reasons;
+        statsShow(card.why, reasons.length > 0);
+        var key = reasons.join(",");
+        if (card.reasons.getAttribute("data-reasons") !== key) {
+            card.reasons.setAttribute("data-reasons", key);
+            card.reasons.textContent = "";
+            reasons.forEach(function (reason) {
+                statsNode(card.reasons, "span", "glacier-stats-pill", strings.reasons[reason] || reason);
+            });
+        }
+
+        var ways = {
+            direct: [strings.rowDirect, "ok"], copied: [strings.rowCopied, "ok"], converted: [strings.rowConverted, "warn"]
+        };
+        function row(way, sourceText, streamText) {
+            var change = ways[way] || ["", "plain"];
+            return {
+                source: sourceText,
+                change: change[0],
+                tone: change[1],
+                stream: direct ? "" : way === "copied" ? strings.unchanged : streamText || "–"
+            };
+        }
+
+        var container = source && source.Container ? source.Container.split(",")[0].toUpperCase() : "";
+        var file = statsJoin([container, statsSize(source && source.Size)]);
+        statsFillRow(card.rows[0], file ? {
+            source: file,
+            change: direct ? strings.rowDirect : strings.rowRemuxed,
+            tone: direct ? "ok" : "plain",
+            stream: direct ? strings.asIs : ((info && info.Container) || "").toUpperCase() || "–"
+        } : null);
+        statsFillRow(card.rows[1], video ? row(playback.videoWay,
+            videoText(video) || (video.Codec || "").toUpperCase(), info ? statsTargetVideo(info) : "") : null);
+        statsFillRow(card.rows[2], audio ? row(playback.audioWay,
+            statsJoin([audioText(audio), localLanguageName(trackLanguage(audio).code, trackLanguage(audio).variant)]),
+            info ? statsTargetAudio(info) : "") : null);
+        var subtitleRow = null;
+        if (subtitle) {
+            var change = playback.burned ? [strings.rowBurned, "warn", strings.burned] :
+                subtitle.IsExternal ? [strings.rowSent, "ok", strings.external] :
+                    [direct ? strings.rowDirect : strings.rowCopied, "ok", strings.drawn];
+            subtitleRow = {
+                source: statsJoin([subtitleText(subtitle),
+                    localLanguageName(trackLanguage(subtitle).code, trackLanguage(subtitle).variant)]),
+                change: change[0],
+                tone: change[1],
+                stream: direct ? "" : change[2]
+            };
+        }
+        statsFillRow(card.rows[3], subtitleRow);
+        var bitrate = statsBitrate(source && source.Bitrate);
+        statsFillRow(card.rows[4], bitrate ? {
+            source: bitrate,
+            stream: direct ? "" : statsBitrate(info && info.Bitrate) || "–"
+        } : null);
+        statsShow(card.table, card.rows.some(function (r) { return !r.node.hidden; }));
+
+        statsShow(card.work, !!info);
+        if (!info) {
+            return;
+        }
+        var fps = statsFrameRate(video);
+        var speed = !info.Framerate ? "" : fps ?
+            statsNumber(info.Framerate / fps, 1) + "×" : statsNumber(info.Framerate, 0) + " fps";
+        statsShow(card.speed.node, !!speed);
+        statsText(card.speed.value, speed);
+        var hardware = info.HardwareAccelerationType;
+        statsText(card.encoder.value, hardware && String(hardware).toLowerCase() !== "none" ?
+            String(hardware).toUpperCase() : strings.software);
+        var done = info.CompletionPercentage;
+        statsShow(card.progress.node, done != null);
+        if (done != null) {
+            statsText(card.progress.label, strings.progress.replace("{0}", Math.round(done)));
+            var width = Math.max(0, Math.min(100, done)).toFixed(1) + "%";
+            if (card.progress.fill.style.width !== width) {
+                card.progress.fill.style.width = width;
+            }
+        }
+    }
+
+    // "Skip intro" stays where it is, over the card's lower corner. While it
+    // is there, the scrolled area gets that much room at its end, so nothing
+    // stays hidden behind it.
+    function statsClearSkip(card) {
+        var button = document.querySelector(".skip-button-container > .skip-button");
+        var skip = button && !button.classList.contains("hide") && !button.classList.contains("skip-button-hidden") &&
+            window.getComputedStyle(button).visibility !== "hidden" ? button.getBoundingClientRect() : null;
+        [card.technical, card.server, card.list].forEach(function (area) {
+            var box = area.getBoundingClientRect();
+            var room = 0;
+            if (skip && skip.width && box.height && skip.left < box.right && skip.right > box.left) {
+                room = Math.max(0, Math.min(box.height - 40, Math.ceil(box.bottom - skip.top) + 8));
+            }
+            var padding = room ? room + "px" : "";
+            if (area.style.paddingBottom !== padding) {
+                area.style.paddingBottom = padding;
+            }
+        });
+    }
+
+    // Without an answer from the server the card shows Jellyfin's own list,
+    // not empty tiles.
+    function renderStats(card) {
+        var tab = card.failed ? "all" : statsTab;
+        statsAttribute(card.content, "data-glacier-tab", tab);
+        statsShow(card.bar, !card.failed);
+        card.tabs.forEach(function (node, index) {
+            var chosen = STATS_TABS[index] === tab;
+            statsAttribute(node, "aria-selected", chosen ? "true" : "false");
+            statsAttribute(node, "tabindex", chosen ? "0" : "-1");
+        });
+        var playback = card.session ? statsPlayback(card) : null;
+        statsShow(card.technical, tab === "technical" && !!playback);
+        statsShow(card.server, tab === "server" && !!playback);
+        if (playback) {
+            renderTechnical(card, playback);
+            renderBuffer(card);
+            renderServer(card, playback);
+        }
+        statsClearSkip(card);
+    }
+
+    function statsOpen(card) {
+        return card.host.isConnected && !card.host.classList.contains("hide");
+    }
+
+    function fetchStats(card) {
+        var apiClient = window.ApiClient;
+        if (!apiClient || typeof apiClient.getSessions !== "function") {
+            card.failed = !card.session;
+            return;
+        }
+        var generation = card.generation;
+        function current() {
+            return card.generation === generation && statsOpen(card);
+        }
+        apiClient.getSessions({ deviceId: apiClient.deviceId() }).then(function (sessions) {
+            if (!current()) {
+                return;
+            }
+            var session = (sessions || []).filter(function (s) { return s.NowPlayingItem; })[0];
+            if (!session) {
+                card.failed = !card.session;
+                renderStats(card);
+                return;
+            }
+            card.session = session;
+            card.failed = false;
+            renderStats(card);
+            var id = session.NowPlayingItem.Id;
+            if (card.itemId !== id) {
+                card.itemId = id;
+                apiClient.getItem(apiClient.getCurrentUserId(), id).then(function (item) {
+                    if (current() && card.itemId === id) {
+                        card.item = item;
+                        renderStats(card);
+                    }
+                }, function () {
+                    // Container, size and bitrate stay out; asked again.
+                    if (current()) {
+                        card.itemId = null;
+                    }
+                });
+            }
+        }, function () {
+            if (current()) {
+                card.failed = !card.session;
+                renderStats(card);
+            }
+        });
+    }
+
+    // Once a second the values of this browser, every other time the server's.
+    function tickStats(card) {
+        if (!statsOpen(card)) {
+            stopStats(card);
+            return;
+        }
+        card.ticks++;
+        if (card.ticks % 2 === 0) {
+            fetchStats(card);
+        }
+        if (!card.session && card.ticks >= 3) {
+            card.failed = true;
+        }
+        renderStats(card);
+    }
+
+    function stopStats(card) {
+        if (card.timer) {
+            window.clearInterval(card.timer);
+            card.timer = 0;
+            card.generation++;
+        }
+    }
+
+    function enhancePlayerStats() {
+        var host = document.querySelector(".playerStats");
+        if (statsCard && statsCard.host !== host) {
+            stopStats(statsCard);
+            statsCard.observer.disconnect();
+            statsCard = null;
+        }
+        if (!host) {
+            return;
+        }
+        if (!statsCard) {
+            var content = host.querySelector(".playerStats-content");
+            var list = content && content.querySelector(":scope > .playerStats-stats");
+            // Only with Glacier's stylesheet: a user may have switched the
+            // server's CSS off.
+            if (!list || !window.getComputedStyle(host).getPropertyValue("--glacier-void-channel")) {
+                return;
+            }
+            statsCard = buildStatsCard(host, content, list);
+        }
+        var card = statsCard;
+        if (!statsOpen(card)) {
+            stopStats(card);
+        } else if (!card.timer) {
+            card.ticks = 0;
+            card.failed = false;
+            card.timer = window.setInterval(function () { tickStats(card); }, 1000);
+            renderStats(card);
+            fetchStats(card);
+        }
+    }
+
+    // While the card's tabs (or its close button) have the keyboard, keys are
+    // the card's: the player would seek with the arrows and pause with space.
+    // Escape, Back and Tab stay the page's, and on TV up and down, which move
+    // the focus out.
+    function statsKeys(event) {
+        var target = event.target;
+        if (!statsCard || !target || !target.closest ||
+            !target.closest(".glacier-stats-tabs, .glacier-stats-host .playerStats-closeButton")) {
+            return;
+        }
+        var key = event.key;
+        if (key === "Tab" || key === "Escape" || key === "BrowserBack" || key === "GoBack" ||
+            (/^Arrow(Up|Down)$/.test(key) && document.documentElement.classList.contains("layout-tv"))) {
+            return;
+        }
+        event.stopImmediatePropagation();
+        var tab = target.closest(".glacier-stats-tab");
+        if (event.type !== "keydown" || !tab || !/^(Arrow|Home$|End$)/.test(key)) {
+            return;
+        }
+        event.preventDefault();
+        var index = statsCard.tabs.indexOf(tab);
+        var step = document.documentElement.dir === "rtl" ? -1 : 1;
+        if (key === "ArrowLeft") {
+            index -= step;
+        } else if (key === "ArrowRight") {
+            index += step;
+        } else if (key === "Home") {
+            index = 0;
+        } else if (key === "End") {
+            index = STATS_TABS.length - 1;
+        }
+        index = Math.max(0, Math.min(STATS_TABS.length - 1, index));
+        statsSelectTab(statsCard, STATS_TABS[index], true);
+    }
+
+    window.addEventListener("keydown", statsKeys, true);
+    window.addEventListener("keyup", statsKeys, true);
+
     // The guide's line at the current time (the Android TV app's GuideGrid
     // and TimeHeader). jellyfin-web 12 draws none. Each programme cell sits
     // at an inline `left` in percent of a row that spans the guide's whole
@@ -2402,6 +3175,7 @@
                 addCancelToUntitledDialogs();
                 enhanceSelectionBar();
                 enhancePlayerOsd();
+                enhancePlayerStats();
                 titleListPages();
                 markGuideNow();
                 enhanceDetailPage();

@@ -216,6 +216,11 @@ html:root {
      Left as they were: cards (the frame of light), text links, sliders,
      inputs, avatars, drop zones, rows of data and the side navigation. */
   --glacier-ground: #05090d;
+
+  /* The app's good news and warnings (InfoOk, InfoWarn): direct play
+     against a conversion in the player's info card. */
+  --glacier-ok: #8fd6b0;
+  --glacier-warn: #e9be74;
   --glacier-hover-ring: 0 0 0 2px rgba(5, 9, 16, 0.65), 0 0 0 4px var(--glacier-accent-light);
 
   /* Elevation (glass thickness) */
@@ -9148,6 +9153,394 @@ body:has(> .selectionCommandsPanel:not(.hide)) .MuiAppBar-root {
   background-color: rgba(var(--glacier-deep-channel) / 0.92);
 }
 
+/* The info card (glacier-details.js, enhancePlayerStats): the Android TV
+   app's InfoPanelFrame at three quarters, bottom centred between the title
+   and the controls. Nothing is dimmed, and only the card takes the
+   pointer. */
+[dir] .playerStats.glacier-stats-host {
+  position: fixed;
+  /* Under the player's title, above its timeline. */
+  top: 118px;
+  bottom: calc(200px + var(--glacier-stats-lift, 0px));
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  margin: 0;
+  padding: 0;
+  transform: none;
+  pointer-events: none;
+}
+
+/* Live TV names its channel in a line above the timeline. */
+:root:has(.videoOsdBottom .osdSecondaryMediaInfo:not(.hide)) {
+  --glacier-stats-lift: 24px;
+}
+
+/* The TV layout's controls reach higher. */
+@media (min-width: 1000px) {
+  [dir] .playerStats.playerStats-tv.glacier-stats-host {
+    bottom: calc(214px + var(--glacier-stats-lift, 0px));
+  }
+}
+
+.glacier-stats-host [hidden] {
+  display: none !important;
+}
+
+.glacier-stats-host .playerStats-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: min(1080px, 100vw - 120px);
+  height: min(585px, 100%);
+  max-height: none;
+  margin: 0;
+  padding: 30px 36px;
+  overflow: hidden;
+  background-color: rgba(var(--glacier-deep-channel) / 0.96);
+  color: var(--glacier-ice);
+  font-family: var(--glacier-font-body);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: start;
+  text-shadow: none;
+  pointer-events: auto;
+}
+
+[dir] .glacier-stats-host .playerStats-closeButton {
+  position: absolute;
+  top: 27px;
+  inset-inline: auto 28px;
+  float: none;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+}
+
+.glacier-stats-tabs {
+  display: flex;
+  flex: none;
+  gap: 27px;
+  margin-inline-end: 40px;
+  border-bottom: 1px solid var(--glacier-glass-border);
+}
+
+.glacier-stats-tab {
+  padding: 4px 6px 9px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: var(--glacier-radius-sm) var(--glacier-radius-sm) 0 0;
+  background: none;
+  color: var(--glacier-mist);
+  font: 500 16px/1.4 var(--glacier-font-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.glacier-stats-tab[aria-selected="true"] {
+  border-bottom-color: var(--glacier-accent);
+  color: var(--glacier-ice);
+  font-weight: 600;
+}
+
+.glacier-stats-tab:is(:hover, :focus-visible) {
+  background-color: var(--glacier-accent);
+  color: var(--glacier-void);
+  outline: none;
+}
+
+.glacier-stats-tab:focus-visible {
+  box-shadow: var(--glacier-hover-ring);
+}
+
+/* Jellyfin's list is the third tab; the others keep it out. */
+.glacier-stats-host .playerStats-content:not([data-glacier-tab="all"]) > .playerStats-stats {
+  display: none;
+}
+
+.glacier-stats-panel,
+.glacier-stats-host .playerStats-stats {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.glacier-stats-label {
+  color: var(--glacier-mist);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.glacier-stats-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 10px;
+  border-radius: var(--glacier-radius-pill);
+  background-color: var(--glacier-glass-fill-2);
+  color: var(--glacier-ice);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.glacier-stats-pill:is([data-tone="ok"], [data-tone="warn"]) {
+  --glacier-stats-tone: var(--glacier-ok);
+  background-color: color-mix(in srgb, var(--glacier-stats-tone) 13%, transparent);
+  color: var(--glacier-stats-tone);
+}
+
+.glacier-stats-pill[data-tone="warn"] {
+  --glacier-stats-tone: var(--glacier-warn);
+}
+
+.glacier-stats-pill:is([data-tone="ok"], [data-tone="warn"])::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.glacier-stats-pill-large {
+  padding: 6px 14px;
+  font-size: 15px;
+}
+
+.glacier-stats-technical {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 15px;
+}
+
+.glacier-stats-tile {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 18px 21px;
+  border: 1px solid var(--glacier-glass-border);
+  border-radius: var(--glacier-radius-md);
+  background-color: var(--glacier-glass-fill);
+}
+
+.glacier-stats-tile-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 24px;
+  margin-bottom: 7px;
+}
+
+.glacier-stats-headline {
+  overflow: hidden;
+  font-size: 21px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.glacier-stats-details {
+  margin-top: 5px;
+  color: color-mix(in srgb, var(--glacier-ice) 72%, transparent);
+  font-size: 13.5px;
+}
+
+.glacier-stats-fact {
+  display: flex;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.glacier-stats-headline + .glacier-stats-details[hidden] + .glacier-stats-fact,
+.glacier-stats-details + .glacier-stats-fact {
+  margin-top: 11px;
+}
+
+.glacier-stats-fact-label {
+  flex: none;
+  width: 128px;
+  color: var(--glacier-mist);
+}
+
+.glacier-stats-fact-value {
+  min-width: 0;
+  font-weight: 500;
+}
+
+.glacier-stats-buffer {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 21px;
+  padding-block: 15px;
+}
+
+.glacier-stats-bar {
+  display: block;
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--glacier-radius-pill);
+  background-color: var(--glacier-glass-fill-2);
+}
+
+.glacier-stats-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--glacier-accent);
+}
+
+.glacier-stats-seconds {
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.glacier-stats-server {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.glacier-stats-server > * {
+  flex: none;
+}
+
+.glacier-stats-delivery,
+.glacier-stats-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.glacier-stats-delivery > .glacier-stats-pill-large {
+  margin-inline-end: 10px;
+}
+
+.glacier-stats-table {
+  border: 1px solid var(--glacier-glass-border);
+  border-radius: var(--glacier-radius-md);
+  overflow: hidden;
+}
+
+.glacier-stats-row {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr) 142px minmax(0, 1fr);
+  align-items: center;
+  padding: 10px 0;
+}
+
+.glacier-stats-row + .glacier-stats-row {
+  border-top: 1px solid var(--glacier-glass-border);
+}
+
+.glacier-stats-row > * {
+  min-width: 0;
+  padding-inline: 16px;
+  overflow-wrap: anywhere;
+}
+
+.glacier-stats-row-head {
+  padding-block: 9px;
+  background-color: var(--glacier-glass-fill-2);
+}
+
+.glacier-stats-cell-label {
+  color: var(--glacier-mist);
+}
+
+.glacier-stats-work {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 42px;
+}
+
+.glacier-stats-stat-value {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.glacier-stats-stat-label {
+  color: var(--glacier-mist);
+  font-size: 11px;
+}
+
+.glacier-stats-progress {
+  flex: 1 1 220px;
+}
+
+.glacier-stats-progress > .glacier-stats-bar {
+  margin-top: 9px;
+}
+
+.glacier-stats-progress > .glacier-stats-bar > .glacier-stats-bar-fill {
+  background-color: var(--glacier-warn);
+}
+
+/* "All values": Jellyfin's rows in two columns over the whole card, its
+   section heads as the card's small labels across both, so none is parted
+   from its rows. Jellyfin caps the list at 650px. */
+.glacier-stats-host .playerStats-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: max-content;
+  align-content: start;
+  column-gap: 36px;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.glacier-stats-host .playerStats-stat {
+  display: flex;
+  gap: 12px;
+  margin: 0 0 6px;
+}
+
+.glacier-stats-host .playerStats-stat-label {
+  flex: 0 0 min(190px, 45%);
+  margin: 0;
+  color: var(--glacier-mist);
+  font-weight: 400;
+}
+
+.glacier-stats-host .playerStats-stat-value {
+  min-width: 0;
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.glacier-stats-host .playerStats-stat-header {
+  grid-column: 1 / -1;
+  padding-top: 6px;
+}
+
+.glacier-stats-host .playerStats-stat-header .playerStats-stat-label {
+  flex-basis: auto;
+  color: var(--glacier-mist);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 /* Lyrics page: coming lines at Jellyfin's 0.3 were hard to read. */
 .lyricPage .futureLyric {
   opacity: 0.5;
@@ -9353,6 +9746,55 @@ body:has(> .selectionCommandsPanel:not(.hide)) .MuiAppBar-root {
   .playerStats-content {
     max-height: calc(100vh - 120px);
   }
+
+  [dir] .playerStats.glacier-stats-host {
+    top: 92px;
+    bottom: calc(160px + var(--glacier-stats-lift, 0px));
+    inset-inline: 0;
+  }
+
+  .glacier-stats-host .playerStats-content {
+    width: calc(100vw - 40px);
+    max-width: 1080px;
+    max-height: none;
+    padding: 20px 22px;
+    gap: 16px;
+  }
+
+  [dir] .glacier-stats-host .playerStats-closeButton {
+    top: 17px;
+    inset-inline-end: 16px;
+  }
+}
+
+/* A low screen has no room to spare around the card or in it. */
+@media (max-height: 760px) {
+  .glacier-stats-host .playerStats-content {
+    gap: 12px;
+    padding-block: 14px;
+  }
+
+  [dir] .glacier-stats-host .playerStats-closeButton {
+    top: 11px;
+  }
+
+  .glacier-stats-technical,
+  .glacier-stats-server {
+    gap: 10px;
+  }
+
+  .glacier-stats-tile {
+    padding-block: 10px;
+  }
+}
+
+@media (max-height: 520px) {
+  [dir] .playerStats.glacier-stats-host {
+    top: 8px;
+    bottom: 8px;
+    /* Over the controls, which have no room beside it. */
+    z-index: 1001;
+  }
 }
 
 @media (max-width: 599px) {
@@ -9403,6 +9845,91 @@ body:has(> .selectionCommandsPanel:not(.hide)) .MuiAppBar-root {
     top: 80px;
     inset-inline: 12px;
   }
+
+  [dir] .playerStats.glacier-stats-host {
+    inset-inline: 0;
+  }
+
+  .glacier-stats-host .playerStats-content {
+    width: calc(100vw - 12px);
+    height: 100%;
+    padding: 16px 14px;
+  }
+
+  [dir] .glacier-stats-host .playerStats-closeButton {
+    top: 13px;
+    inset-inline-end: 8px;
+  }
+
+  .glacier-stats-tabs {
+    gap: 8px;
+  }
+
+  .glacier-stats-tab {
+    font-size: 14px;
+  }
+
+  .glacier-stats-technical {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .glacier-stats-headline {
+    white-space: normal;
+  }
+
+  .glacier-stats-tile {
+    padding: 14px;
+  }
+
+  /* Each stream as a block: its name and what happens to it, below them the
+     file and the stream. */
+  .glacier-stats-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "label change" "source source" "stream stream";
+    row-gap: 4px;
+  }
+
+  .glacier-stats-row > * {
+    padding-inline: 12px;
+  }
+
+  .glacier-stats-row-head {
+    display: none;
+  }
+
+  .glacier-stats-row-head + .glacier-stats-row {
+    border-top: 0;
+  }
+
+  .glacier-stats-cell-label {
+    grid-area: label;
+  }
+
+  .glacier-stats-cell-change {
+    grid-area: change;
+  }
+
+  .glacier-stats-cell-source {
+    grid-area: source;
+  }
+
+  .glacier-stats-cell-stream {
+    grid-area: stream;
+  }
+
+  .glacier-stats-cell-stream:empty {
+    display: none;
+  }
+
+  :is(.glacier-stats-cell-source, .glacier-stats-cell-stream)::before {
+    content: attr(data-label) ": ";
+    color: var(--glacier-mist);
+  }
+
+  .glacier-stats-host .playerStats-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 
   .lyricPage .lyricsContainer {
     padding-inline: 9px;

@@ -40,7 +40,9 @@ push to `main`. A push to `main` that bumps `version:` in `build.yaml` also
 tags `v<version>`, packages the zip, publishes a GitHub release and writes the
 new entry into `manifest.json`, which it commits to `main`. The repository
 URL users add to Jellyfin is that file on `main`. `changelog` in `build.yaml`
-holds **only** the new version's changes. `images/glacier.png` ships in the
+holds **only** the new version's changes. Versions are semantic
+(`MAJOR.MINOR.PATCH`, tag `v1.0.0`); the scripts add the fourth part Jellyfin
+expects. `images/glacier.png` ships in the
 zip; `imageUrl` must end in the same file name (the release fails otherwise).
 
 ## Rules

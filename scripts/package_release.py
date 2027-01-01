@@ -58,7 +58,7 @@ def main() -> None:
             meta = {
                 "guid": build["guid"],
                 "name": build["name"],
-                "version": str(version),
+                "version": build_yaml.jellyfin_version(build),
                 "targetAbi": build["targetAbi"],
                 "autoUpdate": True,
                 "imagePath": image_path.name,
