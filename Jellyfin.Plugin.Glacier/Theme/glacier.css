@@ -199,6 +199,13 @@ html:root {
   --glacier-accent: rgb(var(--glacier-accent-channel));
   --glacier-accent-deep: rgb(var(--glacier-accent-deep-channel));
 
+  /* Buttons at rest, as the TV app's ActionButton and PillButton: the primary
+     one in accent-deep, the other actions on detail surfaces tinted with an
+     accent edge. Solid accent is left to hover and focus. */
+  --glacier-button-primary: var(--glacier-accent-deep);
+  --glacier-button-tint: rgba(var(--glacier-accent-channel) / 0.12);
+  --glacier-button-tint-border: rgba(var(--glacier-accent-channel) / 0.4);
+
   /* The light edge of a focus frame and of the hover ring. Derived instead
      of declared so that an accent file still overrides exactly two tokens
      and the light follows it for free. */
@@ -281,8 +288,8 @@ html:root {
     rgba(var(--glacier-void-channel) / 0.05) 100%);
 
   /* Accent. Jellyfin sets primary and secondary to the same blue; keep them in
-     step. primary-dark is what MUI's contained button hovers to - put back to
-     the rest fill under "Buttons" in layer 3, a hover changes no fill. */
+     step. The contained button's own fills are set under "Buttons" in layer
+     3: accent-deep at rest, accent under the pointer. */
   --jf-palette-primary-main: var(--glacier-accent);
   --jf-palette-primary-mainChannel: var(--glacier-accent-channel);
   --jf-palette-primary-dark: var(--glacier-accent-deep);
@@ -896,20 +903,30 @@ html.glacier-dashboard .MuiAppBar-root .MuiButton-root[href="#/"] > .MuiButton-s
 
 /* Buttons - .emby-button confirmed in src/elements/emby-button/emby-button.js */
 .emby-button.button-submit {
-  background-color: var(--glacier-accent) !important;
+  background-color: var(--glacier-button-primary) !important;
   color: var(--glacier-void) !important;
   border-radius: var(--glacier-radius-pill) !important;
   font-weight: var(--glacier-font-weight-display);
 }
 
+/* :where() keeps the specificity of the rule above, so the save buttons that
+   turn transparent for their floating bar still win. */
+.emby-button.button-submit:where(:not(:disabled):is(:hover, :focus-visible)) {
+  background-color: var(--glacier-accent) !important;
+}
+
 /* Under the pointer or keyboard focus a button gains the frame
-   (--glacier-hover-ring) and 5%, and a glass one turns solid accent with
-   void ink (see there). MUI's contained button would hover to primary-dark,
-   so its fill is put back. */
+   (--glacier-hover-ring) and 5%, and turns solid accent with void ink (see
+   there). The primary ones rest in accent-deep; MUI's contained button takes
+   both fills here, not from its palette, which many non-buttons share. */
 .emby-button.button-submit,
 .emby-button.raised,
 .MuiButton-containedPrimary {
   transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.MuiButton-containedPrimary:not(:disabled, .Mui-disabled) {
+  background-color: var(--glacier-button-primary);
 }
 
 .MuiButton-containedPrimary:hover,
@@ -941,25 +958,28 @@ html.glacier-dashboard .MuiAppBar-root .MuiButton-root[href="#/"] > .MuiButton-s
  * Icons, tabs, loading mark
  * ------------------------------------------------------------------ */
 
-/* Icons in buttons that carry a label are filled (user's call): Lucide's
-   outlines read thin beside bold text. These are filled cuts of the same
-   Lucide glyphs - play, captions, music, film, skip-forward, pause - with
-   the inner lines of the captions and the film strip punched out so they
-   stay recognisable. Only where Glacier's Lucide icons are on (ADR-0003);
-   Jellyfin's own Material glyphs are filled already. The player's
-   play/pause button and the card's play button are the Android TV app's
-   filled ones too, and so are a set favourite's heart and a watched item's
-   check - a filled circle with the check cut out (ActionButton's `on`). */
+/* Icons in buttons that carry a label are filled (user's call): outlines
+   read thin beside bold text. These are the Android TV app's glyphs
+   (GlacierIcons.kt, ADR-0003): play, pause, star and skip-forward are filled
+   there already; captions, speaker and film are filled cuts of its outlines,
+   with the inner lines of the captions and the film strip punched out so
+   they stay recognisable. Only where Glacier's icons are on; Jellyfin's own
+   Material glyphs are filled already. The player's play/pause button and the
+   card's play button are the filled ones too, and so are a set favourite's
+   heart and a watched item's check - a filled circle with the check cut out
+   (ActionButton's `on`). An unwatched item's toggle is the app's outline,
+   a check in a circle. */
 :root {
-  --glacier-icon-play-filled: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z' fill='%23000' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
-  --glacier-icon-pause-filled: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='14' y='3' width='5' height='18' rx='1' fill='%23000' stroke='%23000' stroke-width='2'/%3E%3Crect x='5' y='3' width='5' height='18' rx='1' fill='%23000' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+  --glacier-icon-play-filled: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000' stroke='none'%3E%3Cpath d='M6 3 20 12 6 21z' /%3E%3C/svg%3E");
+  --glacier-icon-pause-filled: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000' stroke='none'%3E%3Cpath d='M7 4h2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM15 4h2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z' /%3E%3C/svg%3E");
   --glacier-icon-star-filled: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z' fill='%23000'/%3E%3C/svg%3E");
-  --glacier-icon-captions-filled: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white'/%3E%3Cpath d='M7 15h4M15 15h2M7 11h2M13 11h4' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/mask%3E%3Crect x='3' y='5' width='18' height='14' rx='2' fill='%23000' stroke='%23000' stroke-width='2' mask='url(%23m)'/%3E%3C/svg%3E");
-  --glacier-icon-music-filled: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 18V5l12-2v13' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='6' cy='18' r='3' fill='%23000' stroke='%23000' stroke-width='2'/%3E%3Ccircle cx='18' cy='16' r='3' fill='%23000' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+  --glacier-icon-captions-filled: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white' /%3E%3Cpath d='M7 13h4M15 13h2M7 9h2M13 9h4' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' /%3E%3C/mask%3E%3Cpath d='M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z' fill='%23000' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' mask='url%28%23m%29' /%3E%3C/svg%3E");
+  --glacier-icon-speaker-filled: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z' fill='%23000' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' /%3E%3Cpath d='M16 9a5 5 0 0 1 0 6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' /%3E%3Cpath d='M19.4 18.4a9 9 0 0 0 0-12.8' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' /%3E%3C/svg%3E");
   --glacier-icon-film-filled: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white'/%3E%3Cpath d='M7 3v18M3 7.5h4M3 12h18M3 16.5h4M17 3v18M17 7.5h4M17 16.5h4' stroke='black' stroke-width='1.6' stroke-linecap='round'/%3E%3C/mask%3E%3Crect x='3' y='3' width='18' height='18' rx='2' fill='%23000' stroke='%23000' stroke-width='2' mask='url(%23m)'/%3E%3C/svg%3E");
-  --glacier-icon-skip-filled: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 4v16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z' fill='%23000' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
-  --glacier-icon-heart-filled: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5' fill='%23000' stroke='%23000' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
-  --glacier-icon-seen-filled: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white'/%3E%3Cpath d='m8.5 12 2.5 2.5 4.5-5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Ccircle cx='12' cy='12' r='10' fill='%23000' mask='url(%23m)'/%3E%3C/svg%3E");
+  --glacier-icon-skip-filled: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4 15 12 5 20z' /%3E%3Cpath d='M19 5v14' /%3E%3C/svg%3E");
+  --glacier-icon-heart-filled: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20.3C10.3 19 3.6 14.4 3.6 9.6 3.6 6.9 5.7 5 8.1 5c1.6 0 3 .8 3.9 2.1C12.9 5.8 14.3 5 15.9 5c2.4 0 4.5 1.9 4.5 4.6 0 4.8-6.7 9.4-8.4 10.7z' /%3E%3C/svg%3E");
+  --glacier-icon-seen-filled: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white' /%3E%3Cpath d='M8.2 12.3l2.5 2.6 5.1-5.4' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round' /%3E%3C/mask%3E%3Cpath d='M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z' fill='%23000' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' mask='url%28%23m%29' /%3E%3C/svg%3E");
+  --glacier-icon-seen: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z' /%3E%3Cpath d='M8.2 12.3l2.5 2.6 5.1-5.4' /%3E%3C/svg%3E");
 }
 
 .itemDetailPage .mainDetailButtons .btnPlay .material-icons.play_arrow::before,
@@ -982,8 +1002,8 @@ html.glacier-dashboard .MuiAppBar-root .MuiButton-root[href="#/"] > .MuiButton-s
 }
 
 .videoOsdBottom .osdControls .buttons .btnAudio .material-icons.audiotrack::before {
-  -webkit-mask-image: var(--glacier-icon-music-filled);
-  mask-image: var(--glacier-icon-music-filled);
+  -webkit-mask-image: var(--glacier-icon-speaker-filled);
+  mask-image: var(--glacier-icon-speaker-filled);
 }
 
 .itemDetailPage .mainDetailButtons .btnPlayTrailer .material-icons.theaters::before {
@@ -1006,6 +1026,13 @@ html:has(link[data-glacier-icons]) .material-icons.playstatebutton-icon-played::
 html:has(link[data-glacier-icons]) .MuiSvgIcon-root.playstatebutton-icon-played {
   -webkit-mask-image: var(--glacier-icon-seen-filled);
   mask-image: var(--glacier-icon-seen-filled);
+}
+
+/* Unwatched: `check` alone would be a bare tick (SeenButton's Seen). */
+html:has(link[data-glacier-icons]) .material-icons.playstatebutton-icon-unplayed::before,
+html:has(link[data-glacier-icons]) .MuiSvgIcon-root.playstatebutton-icon-unplayed {
+  -webkit-mask-image: var(--glacier-icon-seen);
+  mask-image: var(--glacier-icon-seen);
 }
 
 /* Tabs as text with a 3px accent bar under the open one, over a hairline
@@ -1146,8 +1173,11 @@ html:has(link[data-glacier-icons]) .MuiSvgIcon-root.playstatebutton-icon-played 
  *     remember-me row, placed there by anchor positioning (the markup keeps
  *     it outside the form); without support it sits right-aligned below;
  *   - "oder" precedes Quick Connect only while Quick Connect is offered;
- *     manual login, cancel and change server take Quick Connect's glass look;
- *   - the public users' cards are the header avatar's circles. */
+ *     manual login, cancel and change server are pills like sign in;
+ *   - the public users' cards are circles that behave like the app's
+ *     profile tiles (ProfilesScreen.kt).
+ * The form side takes the Android TV app's setup screens (user's call,
+ * 2027-01-01): its ground, its pill buttons and its InputField. */
 
 /* No header on the login screen - the design hides its whole nav there. The
    page is kept in the DOM while hidden, hence :not(.hide). */
@@ -1164,10 +1194,22 @@ body:has(.forgotPasswordPinPage:not(.hide)) .backdropContainer {
 #forgotPasswordPage,
 .forgotPasswordPinPage {
   --glacier-login-visual: 0px;
+  /* The glow's centre: 42% across the form side, not across the window,
+     where the picture would cover it. */
+  --glacier-login-glow: calc(var(--glacier-login-visual) + (100vw - var(--glacier-login-visual)) * 0.42);
   box-sizing: border-box;
   min-height: 100vh;
   padding: 0 !important;
-  background: var(--glacier-void);
+  /* The app's ground for a screen without a picture (GlacierBackground.kt). */
+  background:
+    radial-gradient(ellipse 78vw 93vh at var(--glacier-login-glow) -12%, rgba(var(--glacier-accent-deep-channel) / 0.42), transparent),
+    var(--glacier-ground);
+}
+
+#loginPage:dir(rtl),
+#forgotPasswordPage:dir(rtl),
+.forgotPasswordPinPage:dir(rtl) {
+  --glacier-login-glow: calc((100vw - var(--glacier-login-visual)) * 0.58);
 }
 
 @media (min-width: 760px) {
@@ -1187,12 +1229,22 @@ body:has(.forgotPasswordPinPage:not(.hide)) .backdropContainer {
     position: fixed;
     top: 0;
     bottom: 0;
-    left: 0;
+    inset-inline-start: 0;
     width: var(--glacier-login-visual);
     background:
       linear-gradient(115deg, rgba(var(--glacier-void-channel) / 0.35) 0%, rgba(var(--glacier-void-channel) / 0.9) 100%),
       var(--glacier-void) url("../Glacier/LoginBackdrop") center / cover no-repeat;
+    /* Dissolves into the ground instead of ending on a hard edge. */
+    -webkit-mask-image: linear-gradient(90deg, #000 66%, rgba(0, 0, 0, 0.55) 85%, transparent);
+    mask-image: linear-gradient(90deg, #000 66%, rgba(0, 0, 0, 0.55) 85%, transparent);
     pointer-events: none;
+  }
+
+  #loginPage:dir(rtl)::before,
+  #forgotPasswordPage:dir(rtl)::before,
+  .forgotPasswordPinPage:dir(rtl)::before {
+    -webkit-mask-image: linear-gradient(270deg, #000 66%, rgba(0, 0, 0, 0.55) 85%, transparent);
+    mask-image: linear-gradient(270deg, #000 66%, rgba(0, 0, 0, 0.55) 85%, transparent);
   }
 
   /* The mark: 26px, 48px in from the picture's bottom-left corner. A mask
@@ -1202,7 +1254,7 @@ body:has(.forgotPasswordPinPage:not(.hide)) .backdropContainer {
   .forgotPasswordPinPage > div::before {
     content: "";
     position: fixed;
-    left: 48px;
+    inset-inline-start: 48px;
     bottom: 48px;
     width: 26px;
     height: 26px;
@@ -1218,7 +1270,7 @@ body:has(.forgotPasswordPinPage:not(.hide)) .backdropContainer {
   .forgotPasswordPinPage::after {
     content: "Jellyfin";
     position: fixed;
-    left: calc(48px + 26px + 9px);
+    inset-inline-start: calc(48px + 26px + 9px);
     bottom: 48px;
     font-family: var(--glacier-font-display);
     font-size: 19px;
@@ -1236,7 +1288,8 @@ body:has(.forgotPasswordPinPage:not(.hide)) .backdropContainer {
 .forgotPasswordPinPage > div {
   box-sizing: border-box;
   min-height: 100vh;
-  margin: 0 0 0 var(--glacier-login-visual) !important;
+  margin: 0 !important;
+  margin-inline-start: var(--glacier-login-visual) !important;
   padding: 24px !important;
   display: flex;
   flex-direction: column;
@@ -1253,15 +1306,29 @@ body:has(.forgotPasswordPinPage:not(.hide)) .backdropContainer {
   margin: 0 !important;
 }
 
+/* A grid, so cancel can share sign-in's row without moving any markup. */
 #loginPage .manualLoginForm {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 22px 12px;
+}
+
+#loginPage .manualLoginForm.hide {
+  display: none;
 }
 
 #loginPage .manualLoginForm > * {
+  grid-column: 1 / -1;
   margin: 0 !important;
   padding: 0;
+}
+
+#loginPage .manualLoginForm:has(.btnCancel:not(.hide)) > .button-submit {
+  grid-column: 1;
+}
+
+#loginPage .manualLoginForm > div:has(> .btnCancel:not(.hide)) {
+  grid-column: 2;
 }
 
 /* The cancel button sits in a wrapper div of its own, which would still
@@ -1275,6 +1342,7 @@ body:has(.forgotPasswordPinPage:not(.hide)) .backdropContainer {
    sits flush left. */
 #loginPage .manualLoginForm > div:has(> .sectionTitle) {
   display: block;
+  margin-bottom: 10px !important;
 }
 
 #loginPage .manualLoginForm .sectionTitle,
@@ -1291,9 +1359,9 @@ body:has(.forgotPasswordPinPage:not(.hide)) .backdropContainer {
   content: "Welcome back";
   display: block;
   font-family: var(--glacier-font-display);
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1.25;
+  font-size: clamp(32px, 8vw, 40px);
+  font-weight: var(--glacier-font-weight-display);
+  line-height: 1.15;
   color: var(--glacier-ice);
 }
 
@@ -1301,11 +1369,11 @@ body:has(.forgotPasswordPinPage:not(.hide)) .backdropContainer {
 #loginPage .visualLoginForm > h1::after {
   content: "Sign in to continue watching.";
   display: block;
-  margin-top: 6px;
+  margin-top: 10px;
   font-family: var(--glacier-font-body);
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 400;
-  line-height: 1.4;
+  line-height: 1.5;
   color: var(--glacier-mist);
 }
 
@@ -1319,12 +1387,14 @@ body:has(.forgotPasswordPinPage:not(.hide)) .backdropContainer {
   content: "Melde dich an, um weiterzuschauen.";
 }
 
-/* Fields: label 8px above the box, 13px mist; the box a 6px rectangle of
-   faint glass, 12px 14px, 15px text. The design's literal white alphas are
-   kept - they are its own login values, not a copy of the glass token. */
+/* Fields, as the app's InputField: a tracked capital label 8px above a
+   glass box with an accent icon in front of the value. The label's line and
+   the box's height are fixed because the icon is placed by them. */
 #loginPage .inputContainer,
 #forgotPasswordPage .inputContainer,
-.forgotPasswordPinPage .inputContainer {
+.forgotPasswordPinPage .inputContainer,
+#userProfilePage .updatePasswordForm .inputContainer {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1332,105 +1402,127 @@ body:has(.forgotPasswordPinPage:not(.hide)) .backdropContainer {
 
 #loginPage .inputContainer .inputLabel,
 #forgotPasswordPage .inputContainer .inputLabel,
-.forgotPasswordPinPage .inputContainer .inputLabel {
+.forgotPasswordPinPage .inputContainer .inputLabel,
+#userProfilePage .updatePasswordForm .inputContainer .inputLabel {
   position: static;
   margin: 0;
-  font-size: 13px;
+  padding-inline-start: 4px;
+  font-size: 12px;
   font-weight: 400;
-  letter-spacing: 0;
+  line-height: 18px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--glacier-mist);
   transform: none;
 }
 
 #loginPage .emby-input,
 #forgotPasswordPage .emby-input,
-.forgotPasswordPinPage .emby-input {
+.forgotPasswordPinPage .emby-input,
+#userProfilePage .updatePasswordForm .emby-input {
   box-sizing: border-box;
-  height: auto;
-  padding: 12px 14px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.05);
+  height: 54px;
+  padding: 0 16px;
+  padding-inline-start: 56px;
+  border-radius: var(--glacier-radius-md);
+  border: 2px solid var(--glacier-glass-border);
+  background: var(--glacier-glass-fill);
   color: var(--glacier-ice);
-  font-family: var(--glacier-font-body);
-  font-size: 15px;
+  font-family: var(--glacier-font-mono);
+  font-size: 17px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 #loginPage .emby-input:focus,
 #forgotPasswordPage .emby-input:focus,
-.forgotPasswordPinPage .emby-input:focus {
+.forgotPasswordPinPage .emby-input:focus,
+#userProfilePage .updatePasswordForm .emby-input:focus {
   border-color: var(--glacier-accent);
+  background: rgba(var(--glacier-accent-channel) / 0.1);
+  box-shadow: 0 0 0 4px rgba(var(--glacier-accent-channel) / 0.22);
 }
 
-/* Remember me: a 20px box, 3px corners, 10px before its 13px mist label;
-   filled with the accent and a void check when on. */
+/* Edge's own "show password" eye is black. */
+#loginPage .emby-input::-ms-reveal,
+#userProfilePage .updatePasswordForm .emby-input::-ms-reveal {
+  filter: invert(0.8);
+}
+
+/* The app's User and Password glyphs, masked so the accent file colours them. */
+#loginPage .inputContainer::after,
+#forgotPasswordPage .inputContainer::after,
+.forgotPasswordPinPage .inputContainer::after,
+#userProfilePage .updatePasswordForm .inputContainer::after {
+  content: "";
+  position: absolute;
+  top: calc(18px + 8px + 16px);
+  inset-inline-start: 22px;
+  width: 22px;
+  height: 22px;
+  background-color: var(--glacier-accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8z'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8z'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
+
+#loginPage .inputContainer:has(> input[type="password"], > #txtManualPassword)::after,
+.forgotPasswordPinPage .inputContainer::after,
+#userProfilePage .updatePasswordForm .inputContainer::after {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E");
+}
+
+/* Remember me: the theme's own checkbox, only the label is sized here. */
 #loginPage label.checkboxContainer {
   min-height: 20px;
-  padding-left: 30px;
-  font-size: 13px;
+  padding-inline-start: 30px;
+  font-size: 14px;
   color: var(--glacier-mist);
 }
 
+/* Jellyfin pins the box to the left; it follows the label's padding. */
 #loginPage .checkboxOutline {
-  left: 0;
-  width: 20px;
-  height: 20px;
-  border-radius: 3px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  background: transparent;
+  left: auto;
+  inset-inline-start: 0;
 }
 
-#loginPage input[is="emby-checkbox"]:checked ~ .checkboxOutline {
-  background: var(--glacier-accent) !important;
-  border-color: var(--glacier-accent) !important;
-}
-
-#loginPage .checkboxIcon-checked {
-  color: var(--glacier-void);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-/* Buttons: 6px rectangles, 13px padding, bold - the one place the design
-   keeps rectangles. "Einloggen" is the accent at 15px; every other action is
-   Quick Connect's faint glass at 14px. The ids outrank the pill rules above,
-   and the submit button's !important is matched rather than fought. */
+/* Buttons: the app's pills, 46px. Sign in rests in the primary fill, every
+   other action on glass; both turn accent under the pointer or focus, with
+   the theme's frame and 5% (see "Buttons"). The ids outrank the pill rules
+   above, and the submit button's !important is matched rather than fought. */
 #loginPage .emby-button.raised,
-#loginPage .emby-button.button-submit,
 #forgotPasswordPage .emby-button.raised,
 .forgotPasswordPinPage .emby-button.raised {
   box-sizing: border-box;
   width: 100%;
+  height: 46px;
   margin: 0;
-  padding: 13px;
-  border-radius: 6px !important;
+  padding: 0 26px;
+  justify-content: center;
+  border: 2px solid var(--glacier-glass-border);
+  border-radius: var(--glacier-radius-pill) !important;
+  background: var(--glacier-glass-fill) !important;
+  color: var(--glacier-ice) !important;
   font-family: var(--glacier-font-body);
-  font-weight: 700;
-  font-size: 14px;
+  font-weight: var(--glacier-font-weight-display);
+  font-size: 15px;
   line-height: 1.3;
   text-transform: none;
-  box-shadow: none;
 }
 
-#loginPage .emby-button.button-submit,
+#loginPage .emby-button.raised.button-submit,
 #forgotPasswordPage .emby-button.raised.submit,
 .forgotPasswordPinPage .emby-button.raised.submit {
-  font-size: 15px;
+  border-color: transparent;
+  background: var(--glacier-button-primary) !important;
+  color: var(--glacier-void) !important;
 }
 
-#loginPage .emby-button.raised:not(.button-submit),
-#forgotPasswordPage .emby-button.raised:not(.submit),
-.forgotPasswordPinPage .emby-button.raised:not(.submit) {
-  background: rgba(255, 255, 255, 0.05) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: var(--glacier-ice) !important;
-}
-
-#loginPage .emby-button.raised:not(.button-submit):hover,
-#forgotPasswordPage .emby-button.raised:not(.submit):hover,
-.forgotPasswordPinPage .emby-button.raised:not(.submit):hover {
+#loginPage .emby-button.raised:is(:hover, :focus-visible),
+#forgotPasswordPage .emby-button.raised:is(:hover, :focus-visible),
+.forgotPasswordPinPage .emby-button.raised:is(:hover, :focus-visible) {
+  border-color: transparent;
   background: var(--glacier-accent) !important;
-  border-color: var(--glacier-accent) !important;
   color: var(--glacier-void) !important;
 }
 
@@ -1439,7 +1531,7 @@ body:has(.forgotPasswordPinPage:not(.hide)) .backdropContainer {
 #loginPage .readOnlyContent {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 14px;
   margin-top: 22px !important;
 }
 
@@ -1448,23 +1540,34 @@ body:has(.forgotPasswordPinPage:not(.hide)) .backdropContainer {
   margin: 0 !important;
 }
 
-/* Spelled out to outrank the glass rule above (.raised:not(.button-submit)). */
+/* Spelled out to outrank the pill rules above: a link, not a button. */
 #loginPage .readOnlyContent > .emby-button.raised.btnForgotPassword {
   order: 0;
   width: auto;
+  height: auto;
   align-self: flex-end;
   padding: 0;
   border: 0;
   background: none !important;
   color: var(--glacier-accent) !important;
-  font-size: 13px;
+  border-radius: var(--glacier-radius-sm) !important;
+  font-size: 14px;
   font-weight: 400;
   line-height: 1.4;
 }
 
-#loginPage .readOnlyContent > .emby-button.raised.btnForgotPassword:hover {
+#loginPage .readOnlyContent > .emby-button.raised.btnForgotPassword:is(:hover, :focus-visible) {
   background: none !important;
   color: var(--glacier-accent-light) !important;
+}
+
+/* A link neither rings nor grows under the pointer; focus keeps its ring. */
+#loginPage .readOnlyContent > .emby-button.raised.btnForgotPassword:hover:not(:focus-visible) {
+  box-shadow: none;
+}
+
+#loginPage:not(:has(.manualLoginForm:not(.hide))) .readOnlyContent > .emby-button.raised.btnForgotPassword {
+  transform: none;
 }
 
 /* The design puts the link at the right end of the remember-me row. The
@@ -1480,8 +1583,9 @@ body:has(.forgotPasswordPinPage:not(.hide)) .backdropContainer {
     position: absolute;
     position-anchor: --glacier-remember;
     top: anchor(center);
-    right: anchor(right);
-    transform: translateY(-50%);
+    inset-inline-end: anchor(end);
+    /* Also under the pointer: the pill rules' 5% would drop the offset. */
+    transform: translateY(-50%) !important;
     z-index: 1;
   }
 }
@@ -1495,8 +1599,8 @@ body:has(.forgotPasswordPinPage:not(.hide)) .backdropContainer {
   text-align: center;
   color: var(--glacier-mist);
   background:
-    linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1)) left center / calc(50% - 1.6em) 1px no-repeat,
-    linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1)) right center / calc(50% - 1.6em) 1px no-repeat;
+    linear-gradient(var(--glacier-glass-border), var(--glacier-glass-border)) left center / calc(50% - 1.6em) 1px no-repeat,
+    linear-gradient(var(--glacier-glass-border), var(--glacier-glass-border)) right center / calc(50% - 1.6em) 1px no-repeat;
 }
 
 #loginPage:lang(de) .readOnlyContent:has(> .btnQuick:not(.hide))::before {
@@ -1513,22 +1617,25 @@ body:has(.forgotPasswordPinPage:not(.hide)) .backdropContainer {
   color: var(--glacier-mist);
 }
 
-/* The public users' cards, as the header avatar: a circle in the accent
-   gradient with a white 0.4 ring and a void glyph, the ring turning accent
-   with a 3px halo on hover. A user picture fills the circle instead. */
+/* The public users' cards as the app's profile tiles: a circle with a glass
+   border that gains an accent ring and grows under the pointer or focus, the
+   name below following in the accent. A user without a picture gets the
+   app's accent-deep-to-void surface with an ice person glyph (the app shows
+   the initial, which CSS cannot take from the name). */
 #loginPage #divUsers {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-start;
-  gap: 22px;
-  margin-top: 22px;
+  gap: 24px;
+  margin-top: 32px;
 }
 
 /* contain: Jellyfin's `content` paints nothing outside the button, which is
    exactly as wide as the circle - it cut the hover ring off. */
 #loginPage #divUsers .card {
-  width: 88px;
+  width: 104px;
   margin: 0;
+  padding: 0;
   contain: none;
 }
 
@@ -1542,17 +1649,20 @@ body:has(.forgotPasswordPinPage:not(.hide)) .backdropContainer {
 #loginPage #divUsers .cardScalable {
   border-radius: 50%;
   overflow: hidden;
-  border: 2px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 0 0 2px rgba(var(--glacier-void-channel) / 0.6);
-  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  border: 2px solid var(--glacier-glass-border-2);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 
 #loginPage #divUsers .card:hover .cardScalable,
-#loginPage #divUsers .card:focus-visible .cardScalable {
+#loginPage #divUsers .card:focus-visible .cardScalable,
+#loginPage #divUsers .card:has(:focus-visible) .cardScalable {
   border-color: var(--glacier-accent);
-  box-shadow:
-    0 0 0 3px var(--glacier-void),
-    0 0 0 6px rgba(var(--glacier-accent-channel) / 0.7);
+  box-shadow: 0 0 0 4px rgba(var(--glacier-accent-channel) / 0.4);
+  transform: scale(1.07);
+}
+
+#loginPage #divUsers .card:is(:hover, :focus-visible, :has(:focus-visible)) .cardText {
+  color: var(--glacier-accent);
 }
 
 #loginPage #divUsers .cardPadder,
@@ -1566,11 +1676,12 @@ body:has(.forgotPasswordPinPage:not(.hide)) .backdropContainer {
    defaultCardBackground colours, not a .cardImageContainer. */
 #loginPage #divUsers .cardImage,
 #loginPage #divUsers .cardImageContainer:not([style*="background-image"]) {
-  background: linear-gradient(155deg, var(--glacier-accent), var(--glacier-accent-deep)) !important;
+  background: linear-gradient(155deg, var(--glacier-accent-deep), var(--glacier-void)) !important;
 }
 
 #loginPage #divUsers .cardImageIcon {
-  color: var(--glacier-void);
+  color: var(--glacier-ice);
+  font-size: 52px;
 }
 
 #loginPage #divUsers .cardFooter {
@@ -1581,9 +1692,10 @@ body:has(.forgotPasswordPinPage:not(.hide)) .backdropContainer {
 /* !important: the cards carry .cardTextCentered, which the card rule above
    forces flush left with !important. */
 #loginPage #divUsers .cardText {
-  padding: 8px 0 0;
+  padding: 12px 0 0;
   text-align: center !important;
-  font-size: 13px;
+  font-size: 16px;
+  font-weight: var(--glacier-font-weight-display);
   color: var(--glacier-ice);
 }
 
@@ -1615,17 +1727,18 @@ body:has(.forgotPasswordPinPage:not(.hide)) .backdropContainer {
   margin: 0 !important;
 }
 
-/* Heading as the login's "Willkommen zurück": 26px display, ice. */
+/* Heading as the login's "Willkommen zurück". */
 #forgotPasswordPage form h1,
 .forgotPasswordPinPage form h2 {
   margin: 0;
   padding: 0;
+  margin-bottom: 10px !important;
   font-family: var(--glacier-font-display);
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1.25;
+  font-size: clamp(30px, 7.5vw, 36px);
+  font-weight: var(--glacier-font-weight-display);
+  line-height: 1.15;
   color: var(--glacier-ice);
-  text-align: left;
+  text-align: start;
 }
 
 /* Jellyfin's help text sits under the field: 13px mist, like the login's
@@ -1639,31 +1752,24 @@ body:has(.forgotPasswordPinPage:not(.hide)) .backdropContainer {
   opacity: 1;
 }
 
-/* Submit (the accent) and cancel (faint glass), 12px apart. `.submit`, not
-   `.button-submit`, so the accent is set here. */
+/* Submit and cancel on one row, as the manual login's. */
 #forgotPasswordPage form > div > div:last-child,
 .forgotPasswordPinPage form > div > div:last-child {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: 12px;
 }
 
 #forgotPasswordPage .emby-button.raised.submit,
 .forgotPasswordPinPage .emby-button.raised.submit {
-  margin: 0;
-  background: var(--glacier-accent) !important;
-  color: var(--glacier-void) !important;
-  border: 0;
-}
-
-#forgotPasswordPage .emby-button.raised.submit:hover,
-.forgotPasswordPinPage .emby-button.raised.submit:hover {
-  background: var(--glacier-accent-light) !important;
+  flex: 1;
+  min-width: 0;
 }
 
 #forgotPasswordPage .emby-button.raised.cancel,
 .forgotPasswordPinPage .emby-button.raised.cancel {
-  margin: 0;
+  flex: none;
+  width: auto;
 }
 
 /* ------------------------------------------------------------------ *
@@ -3057,11 +3163,11 @@ html:root .playedIndicator .MuiSvgIcon-root {
   transform: none;
 }
 
-/* The whole pill is accent already, so the frame alone does not say which
-   half is under the pointer: that segment turns a clearly lighter mint
-   (the accent with 45% white). */
+/* The frame goes round the whole pill, so it does not say which half is
+   under the pointer: that segment turns from the resting accent-deep to the
+   accent. */
 .MuiAppBar-root > .MuiToolbar-root + .MuiToolbar-root .MuiButtonGroup-contained > .MuiButton-root.MuiButton-root:is(:hover, .Mui-focusVisible) {
-  background-color: color-mix(in srgb, #fff 45%, var(--glacier-accent));
+  background-color: var(--glacier-accent);
 }
 
 .MuiAppBar-root > .MuiToolbar-root + .MuiToolbar-root .MuiButtonGroup-contained .MuiButton-startIcon {
@@ -3252,16 +3358,23 @@ html:root .playedIndicator .MuiSvgIcon-root {
   font-weight: 600;
 }
 
-.itemsViewSettingsContainer > .paper-icon-button-light {
+/* The icon-only buttons are circles. The view-settings class is in the list
+   so the selector outranks the padding of the pill rule above. */
+.itemsViewSettingsContainer > :is(.paper-icon-button-light, .emby-button.button-flat.btnViewSettings) {
   justify-content: center;
   width: 36px;
   padding: 0;
   font-size: 13.5px;
 }
 
+/* A glyph margin would push it off the circle's centre. */
+.itemsViewSettingsContainer > .emby-button.button-flat.btnViewSettings > .material-icons {
+  margin: 0;
+}
+
 .itemsViewSettingsContainer > .emby-button.button-flat.btnPlay {
   border-color: transparent;
-  background: var(--glacier-accent);
+  background: var(--glacier-button-primary);
   color: var(--glacier-void);
 }
 
@@ -3335,7 +3448,7 @@ html:root .playedIndicator .MuiSvgIcon-root {
     gap: 4px;
   }
 
-  .libraryPage .itemsViewSettingsContainer > .paper-icon-button-light {
+  .libraryPage .itemsViewSettingsContainer > :is(.paper-icon-button-light, .emby-button.button-flat.btnViewSettings) {
     width: 32px;
     min-width: 32px;
     height: 32px;
@@ -4337,9 +4450,9 @@ html:not(:has(link[data-glacier-icons])) .dialog.formDialog:not(:has(#imagesCont
 
 #quickConnectAlert > .formDialogContent > .dialogContentInner {
   box-sizing: border-box;
-  width: min(460px, calc(100vw - 44px));
+  width: min(460px, 100vw);
   margin: 0 auto;
-  padding: 12px 0 22px !important;
+  padding: 12px 22px 22px !important;
   text-align: center !important;
 }
 
@@ -4353,6 +4466,14 @@ html:not(:has(link[data-glacier-icons])) .dialog.formDialog:not(:has(#imagesCont
   font-weight: 600;
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
+}
+
+/* Once the script has split the code into the app's digit boxes, no panel
+   around them - glass never nests. */
+#quickConnectAlert > .formDialogContent .glacier-quick-connect-message {
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
 #quickConnectAlert .glacier-quick-connect-message {
@@ -4384,8 +4505,8 @@ html:not(:has(link[data-glacier-icons])) .dialog.formDialog:not(:has(#imagesCont
   max-width: 54px;
   aspect-ratio: 0.86;
   border: 1px solid var(--glacier-glass-border-2);
-  border-radius: var(--glacier-radius-sm);
-  background: var(--glacier-glass-fill);
+  border-radius: var(--glacier-radius-md);
+  background: var(--glacier-glass-fill-2);
   color: var(--glacier-ice);
   font-family: var(--glacier-font-mono);
   font-size: clamp(22px, 6vw, 32px);
@@ -4471,15 +4592,17 @@ html:not(:has(link[data-glacier-icons])) .dialog.formDialog:not(:has(#imagesCont
   font-size: 16px;
 }
 
-/* The design fills the first group's search with the accent, the second's
+/* The design makes the first group's search the primary button, the second's
    stays glass. */
 .formDialog .first-imageEditor-buttons > .btnBrowseAllImages {
-  border-color: var(--glacier-accent);
-  background: var(--glacier-accent);
+  border-color: var(--glacier-button-primary);
+  background: var(--glacier-button-primary);
   color: var(--glacier-void);
 }
 
-.formDialog .first-imageEditor-buttons > .btnBrowseAllImages:hover {
+.formDialog .first-imageEditor-buttons > .btnBrowseAllImages:is(:hover, :focus-visible) {
+  border-color: var(--glacier-accent);
+  background: var(--glacier-accent);
   box-shadow: var(--glacier-hover-ring);
   transform: scale(1.05);
 }
@@ -4970,7 +5093,7 @@ html:not(:has(link[data-glacier-icons])) .dialog.formDialog:not(:has(#imagesCont
   gap: 8px;
   padding: 0 22px;
   border: 0;
-  background: var(--glacier-accent);
+  background: var(--glacier-button-primary);
   color: var(--glacier-void);
   font-family: var(--glacier-font-body);
   font-size: 14.5px;
@@ -4981,7 +5104,8 @@ html:not(:has(link[data-glacier-icons])) .dialog.formDialog:not(:has(#imagesCont
   content: attr(title);
 }
 
-.subtitleEditorDialog .btnSearchSubtitles:hover {
+.subtitleEditorDialog .btnSearchSubtitles:is(:hover, :focus-visible) {
+  background: var(--glacier-accent);
   box-shadow: var(--glacier-hover-ring);
   transform: scale(1.05);
 }
@@ -5049,7 +5173,7 @@ html:not(:has(link[data-glacier-icons])) .subtitleEditorDialog .btnOpenUploadMen
  * 520px; no second heading in the body; the drop zone as the only surface
  * (dashed hairline, md radius, dark fill, accent border on hover) with a
  * 44px accent-tinted upload square over the instruction; "Durchsuchen" as the
- * accent pill in the footer. Markup: components/imageUploader (release-12.z),
+ * primary pill in the footer. Markup: components/imageUploader (release-12.z),
  * which has no footer - the form is turned into one flex line so that the
  * browse row and, once a file is picked, the upload button wrap to its
  * bottom right. Web/glacier-details.js replaces the picture Jellyfin draws
@@ -5057,7 +5181,7 @@ html:not(:has(link[data-glacier-icons])) .subtitleEditorDialog .btnOpenUploadMen
  * name, pixel size and file size, an x that clears the choice. With a file,
  * Jellyfin adds the image type select and "Hochladen", which the design does
  * not draw: the select as a normal field, "Durchsuchen" turns outlined and
- * "Hochladen" is the accent pill last. The design's format line ("JPG, PNG
+ * "Hochladen" is the primary pill last. The design's format line ("JPG, PNG
  * oder WebP · bis 20 MB") is left out - Jellyfin takes any image and names no
  * limit (user's call).
  */
@@ -5267,7 +5391,7 @@ html:not(:has(link[data-glacier-icons])) .subtitleEditorDialog .btnOpenUploadMen
 }
 
 .uploadItemImageForm .emby-button.btnBrowse {
-  background: var(--glacier-accent);
+  background: var(--glacier-button-primary);
   color: var(--glacier-void);
 }
 
@@ -5275,6 +5399,10 @@ html:not(:has(link[data-glacier-icons])) .subtitleEditorDialog .btnOpenUploadMen
 .uploadItemImageForm #fldUpload > .emby-button.button-submit:hover {
   box-shadow: var(--glacier-hover-ring);
   transform: scale(1.05);
+}
+
+.uploadItemImageForm .emby-button.btnBrowse:is(:hover, :focus-visible) {
+  background: var(--glacier-accent);
 }
 
 .uploadItemImageForm .emby-button.btnBrowse > .material-icons {
@@ -6214,8 +6342,7 @@ html:not(:has(link[data-glacier-icons])) .subtitleEditorDialog .btnOpenUploadMen
 .userPreferencesPage form > .btnSave,
 .userPreferencesPage form > .MuiStack-root > button[type="submit"],
 html.glacier-dashboard main form > .MuiStack-root > button[type="submit"],
-html.glacier-dashboard main form[data-glacier-groups] > div > button.button-submit,
-#userProfilePage .updatePasswordForm button[type="submit"] {
+html.glacier-dashboard main form[data-glacier-groups] > div > button.button-submit {
   position: fixed;
   bottom: 40px;
   left: 0;
@@ -6242,16 +6369,6 @@ html.glacier-dashboard main form:has(> .MuiStack-root > button[type="submit"]) {
   padding-bottom: 112px;
 }
 
-/* The profile page keeps its submit button in a wrapper; the wrapper and the
-   line break before it would leave an empty gap below the password fields. */
-#userProfilePage .updatePasswordForm div:has(> button[type="submit"]) {
-  display: contents;
-}
-
-#userProfilePage .updatePasswordForm br {
-  display: none;
-}
-
 /* The design does not float the bare pill - it floats a glass bar with 12px
    of padding around it (floatingBarStyle: `--glacier-glass-fill-2`, a hair
    border in `--glacier-glass-border-2`, blur-2, the long shadow). Jellyfin
@@ -6266,22 +6383,20 @@ html.glacier-dashboard main form:has(> .MuiStack-root > button[type="submit"]) {
 .userPreferencesPage form > .btnSave,
 .userPreferencesPage form > .MuiStack-root > button[type="submit"],
 html.glacier-dashboard main form > .MuiStack-root > button[type="submit"],
-html.glacier-dashboard main form[data-glacier-groups] > div > button.button-submit,
-#userProfilePage .updatePasswordForm button[type="submit"] {
+html.glacier-dashboard main form[data-glacier-groups] > div > button.button-submit {
   background: transparent !important;
 }
 
 .userPreferencesPage form > .btnSave::after,
 .userPreferencesPage form > .MuiStack-root > button[type="submit"]::after,
 html.glacier-dashboard main form > .MuiStack-root > button[type="submit"]::after,
-html.glacier-dashboard main form[data-glacier-groups] > div > button.button-submit::after,
-#userProfilePage .updatePasswordForm button[type="submit"]::after {
+html.glacier-dashboard main form[data-glacier-groups] > div > button.button-submit::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: var(--glacier-radius-pill);
-  background: var(--glacier-accent);
+  background: var(--glacier-button-primary);
 }
 
 /* The pill is the ::after, so the hover frame goes there; the button
@@ -6289,8 +6404,7 @@ html.glacier-dashboard main form[data-glacier-groups] > div > button.button-subm
 .userPreferencesPage form > .btnSave,
 .userPreferencesPage form > .MuiStack-root > button[type="submit"],
 html.glacier-dashboard main form > .MuiStack-root > button[type="submit"],
-html.glacier-dashboard main form[data-glacier-groups] > div > button.button-submit,
-#userProfilePage .updatePasswordForm button[type="submit"] {
+html.glacier-dashboard main form[data-glacier-groups] > div > button.button-submit {
   box-shadow: none !important;
   transform: none !important;
 }
@@ -6298,16 +6412,21 @@ html.glacier-dashboard main form[data-glacier-groups] > div > button.button-subm
 .userPreferencesPage form > .btnSave:is(:hover, :focus-visible)::after,
 .userPreferencesPage form > .MuiStack-root > button[type="submit"]:is(:hover, :focus-visible)::after,
 html.glacier-dashboard main form > .MuiStack-root > button[type="submit"]:is(:hover, :focus-visible)::after,
-html.glacier-dashboard main form[data-glacier-groups] > div > button.button-submit:is(:hover, :focus-visible)::after,
-#userProfilePage .updatePasswordForm button[type="submit"]:is(:hover, :focus-visible)::after {
+html.glacier-dashboard main form[data-glacier-groups] > div > button.button-submit:is(:hover, :focus-visible)::after {
   box-shadow: var(--glacier-hover-ring);
+}
+
+.userPreferencesPage form > .btnSave:not(:disabled):is(:hover, :focus-visible)::after,
+.userPreferencesPage form > .MuiStack-root > button[type="submit"]:not(:disabled):is(:hover, :focus-visible)::after,
+html.glacier-dashboard main form > .MuiStack-root > button[type="submit"]:not(:disabled):is(:hover, :focus-visible)::after,
+html.glacier-dashboard main form[data-glacier-groups] > div > button.button-submit:not(:disabled):is(:hover, :focus-visible)::after {
+  background: var(--glacier-accent);
 }
 
 .userPreferencesPage form > .btnSave::before,
 .userPreferencesPage form > .MuiStack-root > button[type="submit"]::before,
 html.glacier-dashboard main form > .MuiStack-root > button[type="submit"]::before,
-html.glacier-dashboard main form[data-glacier-groups] > div > button.button-submit::before,
-#userProfilePage .updatePasswordForm button[type="submit"]::before {
+html.glacier-dashboard main form[data-glacier-groups] > div > button.button-submit::before {
   content: "";
   position: absolute;
   inset: -12px;
@@ -6345,8 +6464,7 @@ html .toastContainer {
 
 body:has(
     .userPreferencesPage:not(.hide) form > .btnSave,
-    .userPreferencesPage:not(.hide) form > .MuiStack-root > button[type="submit"],
-    #userProfilePage:not(.hide) .updatePasswordForm button[type="submit"]
+    .userPreferencesPage:not(.hide) form > .MuiStack-root > button[type="submit"]
   ) .toastContainer,
 html.glacier-dashboard body:has(main form > .MuiStack-root > button[type="submit"], main form[data-glacier-groups] > div > button.button-submit) .toastContainer {
   bottom: calc(108px + env(safe-area-inset-bottom, 0px));
@@ -6368,34 +6486,152 @@ html.glacier-dashboard body:has(main form > .MuiStack-root > button[type="submit
   font-size: 14px;
 }
 
-/* Profile header: Jellyfin lays out avatar | (name, "add image") in a row
-   (inline styles, hence !important). The user wants one centred column -
-   name, avatar, button - which the design's Avatar section does not show.
-   The name/button wrapper dissolves so all three are siblings to order. */
+/* Profile (user's call, 2027-01-01): a header block - avatar, beside it the
+   name over the picture button - and below it one glass card for the
+   password, 600px wide. The button saves only the password, so it ends the
+   card instead of floating like the other pages' save bar. Jellyfin sets the
+   header's layout inline, hence !important. */
+#userProfilePage .readOnlyContent,
+#userProfilePage .updatePasswordForm {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 600px;
+  margin-inline: auto !important;
+}
+
 #userProfilePage .readOnlyContent {
-  flex-direction: column !important;
-  justify-content: center;
-  gap: 16px;
-  text-align: center;
+  gap: 24px;
+  margin-block: 0 28px !important;
+  padding: 0 !important;
 }
 
 #userProfilePage .readOnlyContent > div:not(.imagePlaceHolder) {
-  display: contents !important;
+  min-width: 0;
+  margin: 0 !important;
+  align-items: flex-start !important;
+  gap: 12px;
 }
 
 #userProfilePage .readOnlyContent .username {
-  order: -1;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-family: var(--glacier-font-display);
+  font-size: 32px !important;
+  font-weight: var(--glacier-font-weight-display);
+  line-height: 1.2;
+  color: var(--glacier-ice);
 }
 
 #userProfilePage .readOnlyContent br {
   display: none;
 }
 
-/* The whole profile column - header plus password form - is centred
-   vertically below the header, the same way as Quick Connect below (user's
-   call, not in the design). Children keep their stretch, so the form keeps
-   Jellyfin's own width. On a viewport shorter than the column it starts at
-   the top and scrolls as before. */
+#userProfilePage .imagePlaceHolder {
+  flex: none;
+}
+
+/* A glass rim instead of the header avatar's accent ring. */
+#userProfilePage .imagePlaceHolder #image {
+  position: relative;
+  box-sizing: border-box;
+  width: 120px !important;
+  height: 120px !important;
+  border: 2px solid var(--glacier-glass-border-2);
+  box-shadow: none;
+}
+
+/* No picture: Jellyfin's huge white figure gives way to the app's
+   accent-deep surface with an ice person glyph. */
+#userProfilePage .imagePlaceHolder #image[style*="avatar.png"] {
+  background-image: linear-gradient(155deg, var(--glacier-accent-deep), var(--glacier-void)) !important;
+}
+
+#userProfilePage .imagePlaceHolder #image[style*="avatar.png"]::after {
+  content: "";
+  position: absolute;
+  inset: 30px;
+  background-color: var(--glacier-ice);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8z'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8z'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* Add / delete picture: a small glass pill, not a primary action. */
+#userProfilePage .readOnlyContent .emby-button.raised {
+  height: 34px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid var(--glacier-glass-border-2);
+  background: var(--glacier-glass-fill) !important;
+  color: var(--glacier-ice) !important;
+  font-size: 13px;
+}
+
+#userProfilePage .readOnlyContent .emby-button.raised:is(:hover, :focus-visible) {
+  border-color: transparent;
+  background: var(--glacier-accent) !important;
+  color: var(--glacier-void) !important;
+}
+
+#userProfilePage .updatePasswordForm {
+  margin-block: 0 !important;
+  padding: 24px;
+  border: 1px solid var(--glacier-glass-border);
+  border-radius: var(--glacier-radius-lg);
+  background: var(--glacier-glass-fill);
+}
+
+/* The page has no localised heading of its own to borrow. */
+#userProfilePage .updatePasswordForm::before {
+  content: "Password";
+  display: block;
+  margin-bottom: 18px;
+  font-family: var(--glacier-font-display);
+  font-size: 20px;
+  font-weight: var(--glacier-font-weight-display);
+  line-height: 1.3;
+  color: var(--glacier-ice);
+}
+
+#userProfilePage:lang(de) .updatePasswordForm::before {
+  content: "Passwort";
+}
+
+#userProfilePage .updatePasswordForm .detailSection {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+}
+
+#userProfilePage .updatePasswordForm .inputContainer {
+  margin: 0;
+}
+
+#userProfilePage .updatePasswordForm br {
+  display: none;
+}
+
+/* Save and (for another user) reset, at the card's end. */
+#userProfilePage .updatePasswordForm div:has(> button[type="submit"]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+#userProfilePage .updatePasswordForm .emby-button.raised {
+  width: auto;
+  height: 46px;
+  margin: 0;
+  padding: 0 26px;
+  justify-content: center;
+}
+
+/* The whole column is centred vertically below the header, as Quick Connect
+   below (user's call, not in the design). On a viewport shorter than the
+   column it starts at the top and scrolls. */
 #userProfilePage {
   padding-bottom: 0 !important;
 }
@@ -6406,11 +6642,8 @@ html.glacier-dashboard body:has(main form > .MuiStack-root > button[type="submit
   display: flex;
   flex-direction: column;
   justify-content: center;
-  /* 16px each side of the gap to header and save bar: the fixed bar (see
-     above) covers the bottom 96px, so 112px below keeps the column centred
-     between header and bar and lets its last field scroll clear of it. */
-  padding-top: 16px;
-  padding-bottom: 112px !important;
+  padding-top: 24px;
+  padding-bottom: 48px !important;
 }
 
 /* Quick Connect: one short form, centred in the area below the header on
@@ -6867,7 +7100,8 @@ body:has(.itemDetailPage:not(.hide)) .backdropContainer:has(> div[style*="url("]
   padding: 10px !important;
 }
 
-/* Actions. Every one a 38px glass circle with a 16px glyph ... `flex-shrink:
+/* Actions. Every one a 38px accent-tinted circle with a 16px glyph ...
+   `flex-shrink:
    0 !important`: without it, this row's own fixed 38px width is only a
    flex-basis, not a floor - adding the gap above gave the row more content
    to fit than before, and on a narrow row without enough space left
@@ -6885,17 +7119,17 @@ body:has(.itemDetailPage:not(.hide)) .backdropContainer:has(> div[style*="url("]
   height: 38px;
   padding: 0 !important;
   border-radius: 50%;
-  background: var(--glacier-glass-on-image);
-  border: 1px solid var(--glacier-glass-on-image-border);
+  background: var(--glacier-button-tint);
+  border: 1px solid var(--glacier-button-tint-border);
   color: var(--glacier-ice);
   font-family: var(--glacier-font-body);
   font-weight: var(--glacier-font-weight-display);
   transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-/* Under the pointer: the frame and 5% come, and the glass buttons - trailer
-   and circles - fill with the accent and void ink as Play already is (user's
-   call, 2026-10-14), a set favourite's heart and a watched check included. */
+/* Under the pointer: the frame and 5% come, and every button fills with the
+   accent and void ink (user's call, 2026-10-14), a set favourite's heart and
+   a watched check included. */
 .itemDetailPage .mainDetailButtons .detailButton:is(:hover, :focus-visible) {
   box-shadow: var(--glacier-hover-ring);
   transform: scale(1.05);
@@ -6917,7 +7151,7 @@ body:has(.itemDetailPage:not(.hide)) .backdropContainer:has(> div[style*="url("]
   font-size: 16px !important;
 }
 
-/* ... except play, the accent pill, and from start and the trailer, glass
+/* ... except play, the primary pill, and from start and the trailer, tinted
    pills with their label - from start without a glyph, as in the TV app. */
 .itemDetailPage .mainDetailButtons .btnPlay,
 .itemDetailPage .mainDetailButtons .btnReplay,
@@ -6936,10 +7170,14 @@ body:has(.itemDetailPage:not(.hide)) .backdropContainer:has(> div[style*="url("]
 
 .itemDetailPage .mainDetailButtons .btnPlay {
   padding: 11px 26px !important;
-  background: var(--glacier-accent);
+  background: var(--glacier-button-primary);
   border: none;
   color: var(--glacier-void);
   font-size: 15px;
+}
+
+.itemDetailPage .mainDetailButtons .btnPlay:is(:hover, :focus-visible) {
+  background: var(--glacier-accent);
 }
 
 .itemDetailPage .mainDetailButtons .btnReplay {
@@ -7992,6 +8230,18 @@ body:has(.itemDetailPage:not(.hide)) .backdropContainer:has(> div[style*="url("]
   color: var(--glacier-mist);
 }
 
+/* Fixed box: padding around the glyph left them slightly oval. The 44px
+   circles of the detail page's large rows below outrank this. */
+.listItem .listViewUserDataButtons .listItemButton {
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+}
+
 /* A row's heart and menu (track and playlist rows) at the size of the other
    row and card glyphs; at Jellyfin's 1.66em the Lucide strokes read heavy. */
 .listItem .listViewUserDataButtons .listItemButton > .material-icons {
@@ -8559,7 +8809,7 @@ body:has(> .selectionCommandsPanel:not(.hide)) .MuiAppBar-root {
 .glacier-selbar-menu {
   position: absolute;
   top: 44px;
-  right: 0;
+  inset-inline-end: 0;
   z-index: 40;
   box-sizing: border-box;
   width: 262px;
@@ -8617,6 +8867,36 @@ body:has(> .selectionCommandsPanel:not(.hide)) .MuiAppBar-root {
   height: 1px;
   margin: 6px 4px;
   background-color: var(--glacier-glass-border);
+}
+
+/* Phones: one row, so "more" stays at the bar's end and its menu inside the
+   screen. The number says enough; the words stay for screen readers. */
+@media (max-width: 480px) {
+  .glacier-selbar {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .glacier-selbar-actions:not(:has(> :not([hidden]))) {
+    display: none;
+  }
+
+  .glacier-selbar-all {
+    padding: 0 8px;
+  }
+
+  .glacier-selbar-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .glacier-selbar-count {
+    gap: 0;
+    padding-right: 0;
+  }
 }
 
 /* While the bar runs one of Jellyfin's own menu entries it opens that menu
@@ -9541,67 +9821,1002 @@ body:has(> .selectionCommandsPanel:not(.hide)) .MuiAppBar-root {
   text-transform: uppercase;
 }
 
-/* Lyrics page: coming lines at Jellyfin's 0.3 were hard to read. */
-.lyricPage .futureLyric {
-  opacity: 0.5;
+/* ------------------------------------------------------------------ *
+ * Music player
+ * ------------------------------------------------------------------ *
+ *
+ * The Android TV app's player (MusicPlayerScreen.kt, MiniPlayer.kt) at three
+ * quarters: the lyrics of a song's page, the lyrics page, the bottom bar and
+ * the queue page, which is also the remote control. */
+
+/* A song's page: the app's un-synced lyric lines. Jellyfin gives them as one
+   block of text, so there is no current line to mark. */
+.itemDetailPage #lyricsSection .sectionTitle {
+  margin-block-end: 16px;
 }
 
-/* Now playing: the cover touched the header and had square corners. */
+.itemDetailPage .lyricsLineContainer {
+  max-width: 32em;
+  color: var(--glacier-ice);
+  font-family: var(--glacier-font-display);
+  font-size: 25px;
+  font-weight: var(--glacier-font-weight-display);
+  line-height: 1.75;
+  opacity: 0.85;
+}
+
+/* Lyrics page (FullscreenLyrics): big centred lines. The page keeps scrolling
+   as a whole, which is how Jellyfin brings the current line into view, so
+   nothing here may become a scroll container. The room above and below lets
+   the first and last line leave the faded edges. */
+.lyricPage .lyricsContainer {
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  align-items: center;
+  padding: 18vh 24px 45vh !important;
+  text-align: center;
+}
+
+.lyricPage .lyricsLine {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: min(100%, 960px);
+  min-height: 0;
+  margin: 0 0 6px;
+  padding: 3px 18px;
+  border: 0;
+  border-radius: var(--glacier-radius-md);
+  background: none;
+  color: var(--glacier-ice);
+  font-family: var(--glacier-font-display);
+  font-size: 44px;
+  font-weight: var(--glacier-font-weight-display);
+  line-height: 54px;
+  text-align: center;
+  transition: opacity 0.15s, color 0.15s, background-color 0.15s;
+}
+
+.lyricPage .lyricsLine:not(.dynamicLyric) {
+  opacity: 0.92;
+}
+
+/* Brighter than the app's .38 and .6: in a browser the page is read up
+   close, and on a light cover the app's values could not be made out. */
+.lyricPage .lyricsLine.pastLyric {
+  color: var(--glacier-mist);
+  opacity: 0.7;
+}
+
+.lyricPage .lyricsLine.futureLyric {
+  color: var(--glacier-mist);
+  opacity: 0.95;
+}
+
+.lyricPage .lyricsLine.dynamicLyric:is(:hover, :focus-visible) {
+  background: var(--glacier-glass-fill);
+  color: var(--glacier-ice);
+  opacity: 1;
+}
+
+.lyricPage .lyricsLine.dynamicLyric:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--glacier-accent);
+}
+
+/* The playing song's cover, blurred (glacier-details.js). The app shades it
+   with 60 % black; here a light cover then turned the page grey and swallowed
+   the lines, so it is shaded harder and only sets the mood. The second copy
+   lies over the lines and shows only at the top and bottom: the app's fade,
+   without a mask on the scrolling text. */
+.glacier-lyrics-cover {
+  --glacier-lyrics-cover: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--glacier-ground);
+  pointer-events: none;
+}
+
+.glacier-lyrics-cover.glacier-lyrics-fade {
+  z-index: 2;
+  -webkit-mask-image: linear-gradient(#000 64px, transparent calc(64px + 14%), transparent calc(80% - 84px), #000 calc(100% - 84px));
+  mask-image: linear-gradient(#000 64px, transparent calc(64px + 14%), transparent calc(80% - 84px), #000 calc(100% - 84px));
+}
+
+.glacier-lyrics-cover::before {
+  content: "";
+  position: absolute;
+  inset: -96px;
+  background: var(--glacier-lyrics-cover) center / cover no-repeat;
+  filter: blur(48px);
+}
+
+.glacier-lyrics-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--glacier-ground), transparent 35%, transparent 65%, var(--glacier-ground)),
+    color-mix(in srgb, var(--glacier-ground) 84%, transparent);
+}
+
+@media (max-width: 599px) {
+  .itemDetailPage .lyricsLineContainer {
+    font-size: 20px;
+  }
+
+  .lyricPage .lyricsContainer {
+    padding-inline: 9px !important;
+  }
+
+  .lyricPage .lyricsLine {
+    padding-inline: 8px;
+    font-size: 28px;
+    line-height: 36px;
+  }
+}
+
+/* The bottom bar: the app's mini player, floating just off the window's
+   edges, with the player's round buttons. */
+.appfooter {
+  background: transparent;
+}
+
+.nowPlayingBar {
+  margin: 0 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  border: 1px solid var(--glacier-glass-border-2);
+  border-radius: var(--glacier-radius-lg);
+  background: var(--glacier-deep);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+  color: var(--glacier-ice);
+}
+
+/* The gap under the bar has to leave the screen with it. */
+.nowPlayingBar.nowPlayingBar-hidden {
+  transform: translate3d(0, calc(100% + 16px), 0);
+}
+
+/* Room for the taller, floating bar under the page's last row. */
+body:has(.nowPlayingBar:not(.nowPlayingBar-hidden, .hide)) :is(.libraryPage:not(.nowPlayingPage), .padded-bottom-page) {
+  padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+.nowPlayingBar .nowPlayingBarTop {
+  height: 60px;
+  padding-block-start: 12px;
+  padding-inline: 12px 6px;
+}
+
+.nowPlayingBar .nowPlayingBarCenter {
+  top: 12px;
+  height: 60px;
+}
+
+.nowPlayingBar .nowPlayingImage {
+  box-sizing: border-box;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--glacier-glass-border-2);
+  border-radius: var(--glacier-radius-sm);
+  background-size: cover;
+}
+
+.nowPlayingBar .nowPlayingBarText {
+  margin-inline: 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: start;
+}
+
+.nowPlayingBar .nowPlayingBarText > div {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nowPlayingBar .nowPlayingBarText > div:first-child {
+  color: var(--glacier-ice);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.nowPlayingBar .nowPlayingBarSecondaryText {
+  color: var(--glacier-mist);
+}
+
+.nowPlayingBar .nowPlayingBarCurrentTime,
+#nowPlayingPage :is(.positionTime, .runtime) {
+  color: var(--glacier-mist);
+  font-family: var(--glacier-font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The app's MusicButton: a glass circle; accent tint while on; solid accent
+   with void ink under the pointer. No `display` here: Jellyfin hides some of
+   these per layout and width. */
+:is(.nowPlayingBar .mediaButton, #nowPlayingPage .nowPlayingButtonsContainer .paper-icon-button-light) {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--glacier-glass-border);
+  border-radius: 50%;
+  background: var(--glacier-glass-fill);
+  color: var(--glacier-ice);
+  vertical-align: middle;
+}
+
+/* 8px between neighbours. */
+.nowPlayingBar .mediaButton {
+  margin: 0;
+  margin-inline: 4px;
+}
+
+:is(.nowPlayingBar .mediaButton, #nowPlayingPage .nowPlayingButtonsContainer .paper-icon-button-light) > .material-icons {
+  font-size: 17px;
+}
+
+:is(.nowPlayingBar .mediaButton.playPauseButton, #nowPlayingPage .nowPlayingButtonsContainer .paper-icon-button-light.btnPlayPause) {
+  width: 46px;
+  height: 46px;
+  border-color: var(--glacier-glass-border-2);
+  background: var(--glacier-glass-fill-2);
+}
+
+:is(.nowPlayingBar .mediaButton.playPauseButton, #nowPlayingPage .nowPlayingButtonsContainer .paper-icon-button-light.btnPlayPause) > .material-icons {
+  font-size: 22px;
+}
+
+:is(.nowPlayingBar .mediaButton, #nowPlayingPage .nowPlayingButtonsContainer .paper-icon-button-light):is(.buttonActive, [data-isfavorite="true"]) {
+  border-color: var(--glacier-accent);
+  background: rgba(var(--glacier-accent-channel) / 0.26);
+  color: var(--glacier-accent);
+}
+
+:is(.nowPlayingBar .mediaButton, #nowPlayingPage .nowPlayingButtonsContainer .paper-icon-button-light):is(.buttonActive, [data-isfavorite="true"]) > .material-icons {
+  color: var(--glacier-accent) !important;
+}
+
+:is(.nowPlayingBar .mediaButton, #nowPlayingPage .nowPlayingButtonsContainer .paper-icon-button-light):not(:disabled):is(:hover, :focus-visible) {
+  border-color: var(--glacier-accent);
+  background: var(--glacier-accent);
+  box-shadow: var(--glacier-hover-ring);
+  color: var(--glacier-void);
+}
+
+:is(.nowPlayingBar .mediaButton, #nowPlayingPage .nowPlayingButtonsContainer .paper-icon-button-light):not(:disabled):is(:hover, :focus-visible) > .material-icons {
+  color: var(--glacier-void) !important;
+}
+
+.nowPlayingBar .nowPlayingBarVolumeSliderContainer {
+  margin-inline: 6px 12px;
+}
+
+/* Timelines and volume: the app's SeekBar, a thin glass track with the accent
+   up to a small knob. */
+:is(.nowPlayingBar, #nowPlayingPage) .mdl-slider-background-flex {
+  height: 4px;
+  margin-top: -2px;
+  background: var(--glacier-glass-fill-2);
+  box-shadow: none;
+}
+
+:is(.nowPlayingBar, #nowPlayingPage) .mdl-slider-background-upper {
+  background: transparent !important;
+}
+
+:is(.nowPlayingBar, #nowPlayingPage) input[is="emby-slider"].mdl-slider::-webkit-slider-thumb {
+  width: 12px !important;
+  height: 12px !important;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  transform: none;
+}
+
+:is(.nowPlayingBar, #nowPlayingPage) input[is="emby-slider"].mdl-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Inside the bar and clear of its rounded corners, where Jellyfin lets it
+   straddle the top edge. */
+.nowPlayingBar .nowPlayingBarPositionContainer {
+  top: 3px;
+  right: 16px;
+  left: 16px;
+  height: 14px;
+  margin: 0;
+}
+
+.nowPlayingBar .nowPlayingBarPositionSlider {
+  height: 14px;
+  margin: 0;
+}
+
+/* Queue page (NowPlaying, Controls, QueuePanel). The app's cover with the
+   song beside it, timeline and buttons below, the queue in a glass panel. */
+.nowPlayingPage {
+  padding-top: 72px !important;
+}
+
 #nowPlayingPage .remoteControlContent {
-  padding-top: 32px;
+  padding-top: 24px;
+}
+
+#nowPlayingPage .nowPlayingInfoContainer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  column-gap: 32px;
+  height: auto;
+}
+
+#nowPlayingPage .nowPlayingPageImageContainer {
+  grid-area: 1 / 1;
+  width: clamp(220px, 40vh, 360px);
+  min-height: 0;
+  margin: 0;
 }
 
 #nowPlayingPage .nowPlayingPageImage {
+  box-sizing: border-box;
+  position: static;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--glacier-glass-border-2);
   border-radius: var(--glacier-radius-lg);
+  box-shadow: none;
 }
 
-/* The book reader's table of contents: a sheet like the others. */
+#nowPlayingPage .nowPlayingInfoControls {
+  display: contents;
+}
+
+#nowPlayingPage .infoContainer {
+  grid-area: 1 / 2;
+  min-width: 0;
+}
+
+#nowPlayingPage .nowPlayingInfoContainerMedia {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  text-align: start;
+}
+
+#nowPlayingPage .nowPlayingInfoContainerMedia > * {
+  max-width: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+#nowPlayingPage .nowPlayingSongName {
+  order: 1;
+  color: var(--glacier-ice);
+  font-family: var(--glacier-font-display);
+  font-size: 40px;
+  font-weight: var(--glacier-font-weight-display) !important;
+  line-height: 44px;
+}
+
+#nowPlayingPage .nowPlayingArtist {
+  order: 2;
+  color: var(--glacier-ice);
+  font-size: 20px;
+}
+
+#nowPlayingPage .nowPlayingAlbum {
+  order: 3;
+  color: var(--glacier-mist);
+  font-size: 15px;
+}
+
+#nowPlayingPage :is(.nowPlayingArtist, .nowPlayingAlbum) a {
+  margin: 0;
+  padding: 0;
+}
+
+/* The heart in the button row stands in for the one Jellyfin puts by the
+   title on a phone. */
+#nowPlayingPage .nowPlayingPageUserDataButtonsTitle {
+  display: none;
+}
+
+#nowPlayingPage .nowPlayingInfoControls > .sliderContainer {
+  grid-column: 1 / -1;
+  align-items: center;
+  margin-block-start: 28px;
+}
+
+/* Playback keeps its direction in every language. One wrapping row in the
+   app's order; what the app lacks (jumping, stop) comes last. */
+#nowPlayingPage .nowPlayingButtonsContainer {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-flow: row wrap !important;
+  align-items: center;
+  justify-content: flex-start !important;
+  gap: 10px;
+  margin-block-start: 20px;
+  direction: ltr;
+  font-size: 16px;
+}
+
+#nowPlayingPage :is(.nowPlayingInfoButtons, .nowPlayingSecondaryButtons) {
+  display: contents;
+}
+
+#nowPlayingPage .nowPlayingButtonsContainer .paper-icon-button-light {
+  width: 46px;
+  height: 46px;
+  margin: 0;
+  font-size: 16px;
+}
+
+#nowPlayingPage .nowPlayingButtonsContainer .paper-icon-button-light > .material-icons {
+  font-size: 19px;
+}
+
+#nowPlayingPage .nowPlayingButtonsContainer .paper-icon-button-light.btnPlayPause {
+  width: 58px;
+  height: 58px;
+}
+
+#nowPlayingPage .nowPlayingButtonsContainer .paper-icon-button-light.btnPlayPause > .material-icons {
+  font-size: 26px;
+}
+
+/* Jellyfin has shuffle and repeat twice; the pair among the transport
+   buttons is shown on every layout. */
+#nowPlayingPage .nowPlayingInfoButtons :is(.btnShuffleQueue, .btnRepeat):not(.hide) {
+  display: inline-block;
+}
+
+#nowPlayingPage .nowPlayingSecondaryButtons :is(.btnShuffleQueue, .btnRepeat) {
+  display: none;
+}
+
+#nowPlayingPage .nowPlayingPageUserDataButtons {
+  display: flex;
+}
+
+#nowPlayingPage .btnShuffleQueue { order: 1; }
+#nowPlayingPage .btnPreviousTrack { order: 2; }
+#nowPlayingPage .btnPlayPause { order: 3; }
+#nowPlayingPage .btnNextTrack { order: 4; }
+#nowPlayingPage .btnRepeat { order: 5; }
+#nowPlayingPage .btnLyrics { order: 7; }
+#nowPlayingPage .nowPlayingPageUserDataButtons { order: 8; }
+#nowPlayingPage .videoButton { order: 9; }
+#nowPlayingPage .btnRewind { order: 10; }
+#nowPlayingPage .btnStop { order: 11; }
+#nowPlayingPage .btnFastForward { order: 12; }
+#nowPlayingPage .nowPlayingSecondaryButtons .volumecontrol { order: 13; }
+
+/* The queue's rows (QueueRow). */
+html:not(.layout-mobile) #nowPlayingPage .playlist {
+  width: 100%;
+  margin-inline: 0;
+}
+
+#nowPlayingPage .playlist .listItem {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 54px;
+  margin-block-end: 3px;
+  padding-block: 4px;
+  padding-inline: 8px;
+  border: 0;
+  border-radius: var(--glacier-radius-md);
+}
+
+#nowPlayingPage .playlist .listViewDragHandle {
+  margin: 0;
+  padding: 0;
+  color: var(--glacier-mist);
+  font-size: 16px;
+}
+
+#nowPlayingPage .playlist .listItemImage {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  margin-inline: 8px 0;
+  border-radius: var(--glacier-radius-sm);
+  background-size: cover;
+}
+
+#nowPlayingPage .playlist .listItemBody {
+  min-width: 0;
+  padding-block: 0;
+  padding-inline: 12px 8px;
+}
+
+#nowPlayingPage .playlist .listItemBodyText {
+  color: var(--glacier-ice);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#nowPlayingPage .playlist .listItemBodyText.secondary {
+  color: var(--glacier-mist);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+#nowPlayingPage .playlist .listItemMediaInfo {
+  margin-inline-end: 6px;
+  color: var(--glacier-mist);
+  font-family: var(--glacier-font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+#nowPlayingPage .playlist .listItem:has(> .playlistIndexIndicatorImage) {
+  background: rgba(var(--glacier-accent-channel) / 0.14);
+}
+
+#nowPlayingPage .playlist .listItem:has(> .playlistIndexIndicatorImage) .listItemBodyText:not(.secondary) {
+  color: var(--glacier-accent);
+}
+
+/* The app's equalizer in the accent, in place of Jellyfin's white gif: three
+   bars drawn as backgrounds, their heights animated. !important: Jellyfin
+   sets the gif that way. */
+#nowPlayingPage .playlist .playlistIndexIndicatorImage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-image: none !important;
+}
+
+#nowPlayingPage .playlist .playlistIndexIndicatorImage::before {
+  --glacier-bar: linear-gradient(var(--glacier-accent), var(--glacier-accent));
+  content: "";
+  width: 13px;
+  height: 14px;
+  background-image: var(--glacier-bar), var(--glacier-bar), var(--glacier-bar);
+  background-position: left bottom, center bottom, right bottom;
+  background-repeat: no-repeat;
+  background-size: 3px 50%, 3px 100%, 3px 70%;
+  animation: glacier-equalizer 1.4s ease-in-out infinite alternate;
+}
+
+#nowPlayingPage .playlist .playlistIndexIndicatorPausedImage::before {
+  animation: none;
+  background-size: 3px 50%, 3px 50%, 3px 50%;
+}
+
+@keyframes glacier-equalizer {
+  0% { background-size: 3px 25%, 3px 80%, 3px 50%; }
+  33% { background-size: 3px 100%, 3px 35%, 3px 75%; }
+  66% { background-size: 3px 45%, 3px 100%, 3px 25%; }
+  100% { background-size: 3px 80%, 3px 50%, 3px 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #nowPlayingPage .playlist .playlistIndexIndicatorImage::before {
+    animation: none;
+  }
+}
+
+.glacier-queue-title {
+  margin: 0;
+  margin-inline-end: auto;
+  color: var(--glacier-ice);
+  font-size: 21px;
+}
+
+.layout-mobile .glacier-queue-title {
+  display: none;
+}
+
+/* Desktop and TV: the queue as the app's panel. The phone layout keeps
+   Jellyfin's sheet, opened from its bar at the bottom. */
+html:not(.layout-mobile) #nowPlayingPage .playlistSection {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  margin-block-start: 28px;
+  padding: 8px;
+  border: 1px solid var(--glacier-glass-border-2);
+  border-radius: var(--glacier-radius-lg);
+  background: var(--glacier-glass-fill-2);
+}
+
+html:not(.layout-mobile) #nowPlayingPage .playlistSectionButton {
+  align-items: center;
+  gap: 6px;
+  padding-block: 8px;
+  padding-inline: 10px 4px;
+}
+
+/* Save and menu in the heading's line: round glass, like the player's other
+   buttons. The rows' own buttons stay as in every track list. */
+html:not(.layout-mobile) #nowPlayingPage .playlistSectionButton :is(.btnSavePlaylist, .btnToggleContextMenu) {
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--glacier-glass-border);
+  border-radius: 50%;
+  background: var(--glacier-glass-fill);
+  color: var(--glacier-ice);
+}
+
+html:not(.layout-mobile) #nowPlayingPage .playlistSectionButton :is(.btnSavePlaylist, .btnToggleContextMenu) > .material-icons {
+  font-size: 17px;
+}
+
+html:not(.layout-mobile) #nowPlayingPage .playlistSectionButton :is(.btnSavePlaylist, .btnToggleContextMenu):is(:hover, :focus-visible) {
+  border-color: var(--glacier-accent);
+  background: var(--glacier-accent);
+  box-shadow: var(--glacier-hover-ring);
+  color: var(--glacier-void);
+}
+
+@media (min-width: 1100px) {
+  html:not(.layout-mobile) #nowPlayingPage .remoteControlContent {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 450px;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    column-gap: 40px;
+  }
+
+  html:not(.layout-mobile) #nowPlayingPage :is(.nowPlayingInfoContainer, .remoteControlSection) {
+    grid-column: 1;
+  }
+
+  /* The app's left column spans the panel's height, cover near its top and
+     controls near its bottom: as high as the panel, centred, with air
+     between the two. */
+  html:not(.layout-mobile) #nowPlayingPage .nowPlayingInfoContainer {
+    align-content: center;
+    min-height: calc(100vh - 112px);
+  }
+
+  html:not(.layout-mobile) #nowPlayingPage .nowPlayingInfoControls > .sliderContainer {
+    margin-block-start: max(28px, 9vh);
+  }
+
+  /* Full height, with the songs scrolling inside. */
+  html:not(.layout-mobile) #nowPlayingPage .playlistSection {
+    position: sticky;
+    top: 80px;
+    grid-area: 1 / 2 / span 2;
+    height: calc(100vh - 112px);
+    margin: 0;
+  }
+
+  html:not(.layout-mobile) #nowPlayingPage .playlist {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+.layout-mobile #nowPlayingPage .playlistSection .playlist {
+  background: var(--glacier-deep);
+}
+
+/* Jellyfin drops the fill of the queue toggle while the sheet is open, which
+   left the void ink of a focused button on the dark bar. */
+.layout-mobile #nowPlayingPage .playlistSectionButton .btnTogglePlaylist:is(:hover, :focus-visible) {
+  background: var(--glacier-accent) !important;
+}
+
+/* A phone: one column, the cover on top, transport on a line of its own. */
+@media (max-width: 599px) {
+  #nowPlayingPage .remoteControlContent {
+    height: auto;
+    padding-inline: 16px !important;
+    padding-bottom: 96px !important;
+  }
+
+  #nowPlayingPage .nowPlayingInfoContainer {
+    display: flex;
+    flex-direction: column !important;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  #nowPlayingPage .nowPlayingPageImageContainer {
+    flex: none;
+    align-self: center;
+    width: min(72vw, 300px);
+  }
+
+  #nowPlayingPage .infoContainer {
+    margin-block-start: 20px;
+  }
+
+  #nowPlayingPage .nowPlayingInfoContainerMedia {
+    align-items: center;
+    text-align: center !important;
+  }
+
+  #nowPlayingPage .nowPlayingSongName {
+    font-size: 30px;
+    line-height: 36px;
+  }
+
+  #nowPlayingPage .nowPlayingInfoControls > .sliderContainer {
+    width: 100%;
+  }
+
+  /* Transport, lyrics and heart in one row. */
+  #nowPlayingPage .nowPlayingButtonsContainer {
+    justify-content: center !important;
+    gap: 8px;
+  }
+
+  #nowPlayingPage .nowPlayingButtonsContainer .paper-icon-button-light {
+    width: 44px;
+    height: 44px;
+  }
+
+  #nowPlayingPage .nowPlayingButtonsContainer .paper-icon-button-light.btnPlayPause {
+    width: 54px;
+    height: 54px;
+  }
+}
+
+/* The book reader's table of contents: a sheet like the others - the
+   selection list's size, title, tiles and hover (OptionsPanel.kt rows at
+   three quarters). The heading comes from glacier-details.js
+   (enhanceBookContents). */
 /* Centred and as high as its rows: on a phone Jellyfin stretches its
-   fixed-size dialogs with !important. */
+   fixed-size dialogs with !important. Only the list scrolls, so the heading
+   and the close button stay. */
 #dialogToc {
   box-sizing: border-box;
   inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(460px, 90vw);
   height: fit-content !important;
   margin: auto !important;
-  min-width: min(320px, 90vw);
-  max-width: min(480px, 90vw);
-  max-height: min(70vh, 640px);
-  padding: 12px;
-  overflow-y: auto;
+  max-width: min(460px, 90vw);
+  max-height: min(80vh, 640px);
+  padding: 24px 24px 20px;
+  overflow: hidden;
   border: 1px solid var(--glacier-glass-border-2);
   border-radius: var(--glacier-radius-lg);
   background-color: var(--glacier-deep);
 }
 
+/* The scrim of the other dialogs: the page behind is usually black, but
+   comic and PDF pages are not. */
+.dialogBackdrop:has(+ .dialogContainer > #dialogToc) {
+  background-color: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.dialogBackdropOpened:has(+ .dialogContainer > #dialogToc) {
+  opacity: 1;
+}
+
 #dialogToc .topRightActionButtons {
   position: static;
   display: flex;
-  justify-content: flex-end;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+}
+
+.glacier-toc-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--glacier-font-display);
+  font-size: 20px;
+  font-weight: var(--glacier-font-weight-display);
+  letter-spacing: 0.005em;
+  color: var(--glacier-ice);
+}
+
+#dialogToc .btnBookplayerTocClose {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 1.5px solid var(--glacier-glass-border-2);
+  border-radius: var(--glacier-radius-pill);
+  background-color: var(--glacier-glass-fill-2);
+  color: var(--glacier-ice);
+}
+
+#dialogToc .btnBookplayerTocClose:is(:hover, :focus-visible) {
+  border-color: var(--glacier-accent);
+  background-color: var(--glacier-accent);
+  box-shadow: var(--glacier-hover-ring);
+  color: var(--glacier-void);
+}
+
+#dialogToc .btnBookplayerTocClose > .material-icons {
+  font-size: 18px;
 }
 
 /* .toc by name: Jellyfin pads it 30px through the id and the class. */
 #dialogToc ul,
 #dialogToc .toc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* The tiles grow and ring outside their box; the scroller would clip that,
+   so it gets 8px of room that its negative margin takes back. */
+#dialogToc .toc {
+  position: relative;
+  min-height: 0;
+  margin: 0 -8px;
+  padding: 8px;
+  overflow-y: auto;
+}
+
+#dialogToc .toc > li {
+  flex: none;
+}
+
 #dialogToc ul ul {
+  margin-top: 8px;
   padding-inline-start: 16px;
 }
 
+/* !important: Jellyfin writes `color: inherit` inline on every entry. */
 #dialogToc li > a {
-  display: block;
-  padding: 11px 14px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 15px;
+  border: 1.5px solid var(--glacier-glass-border);
   border-radius: var(--glacier-radius-md);
+  background-color: var(--glacier-glass-fill);
+  font-family: var(--glacier-font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--glacier-ice) !important;
   text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* The chapter being read. */
+#dialogToc li > a[aria-current] {
+  border-color: var(--glacier-accent);
+  color: var(--glacier-accent) !important;
 }
 
 #dialogToc li > a:is(:hover, :focus-visible) {
-  background-color: var(--glacier-glass-fill-2);
-  box-shadow: inset 0 0 0 1.5px var(--glacier-accent);
+  border-color: var(--glacier-accent);
+  background-color: var(--glacier-accent);
+  color: var(--glacier-void) !important;
   outline: none;
+  transform: scale(1.02);
+}
+
+/* The readers' bars (book, comic, PDF): the player OSD's round glass buttons
+   at 38px, the title in the display face, and a shade behind each row, as
+   they lie on the page. Jellyfin fades a row through inline opacity and
+   pointer-events, and pads it inline for the safe area - hence !important. */
+.bookOsd > .bookOsdRow {
+  position: relative;
+  z-index: 0;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 24px !important;
+}
+
+/* Only 10px off the top and bottom edge: the rows lie on the book's text
+   and on its first heading. */
+.bookOsd > .bookOsdRow:first-child {
+  gap: 14px;
+  padding-block: calc(10px + env(safe-area-inset-top)) 10px !important;
+}
+
+.bookOsd > .bookOsdRow:last-child {
+  padding-block: 10px calc(10px + env(safe-area-inset-bottom)) !important;
+}
+
+.bookOsd > .bookOsdRow::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -16px;
+  z-index: -1;
+  background: linear-gradient(180deg, var(--glacier-glass-on-image), transparent);
+  pointer-events: none;
+}
+
+.bookOsd > .bookOsdRow:last-child::before {
+  inset: -16px 0 0;
+  background: linear-gradient(0deg, var(--glacier-glass-on-image), transparent);
+}
+
+/* The comic reader's page counter sits where the bottom shade falls; above
+   the bars (.bookOsd is 1002). */
+#comicsPlayer .swiper-pagination {
+  z-index: 1003;
+}
+
+/* The dense fill under the glass keeps the icon clear of the text or the
+   comic page beneath. */
+.bookOsdRow > .paper-icon-button-light {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--glacier-glass-border-2);
+  border-radius: var(--glacier-radius-pill);
+  background: linear-gradient(var(--glacier-glass-fill-2), var(--glacier-glass-fill-2)), var(--glacier-glass-on-image);
+  color: var(--glacier-ice);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.2s ease;
+}
+
+.bookOsdRow > .paper-icon-button-light:is(:hover, :focus-visible) {
+  border-color: var(--glacier-accent);
+  background: var(--glacier-accent);
+  box-shadow: var(--glacier-hover-ring);
+  color: var(--glacier-void);
+  transform: scale(1.07);
+}
+
+.bookOsdRow > .paper-icon-button-light > .material-icons {
+  font-size: 19px;
+}
+
+.bookOsdRow > .bookOsdTitle {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--glacier-font-display);
+  font-size: 20px;
+  font-weight: var(--glacier-font-weight-display);
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--glacier-ice);
+}
+
+@media (max-width: 599px) {
+  .bookOsd > .bookOsdRow {
+    gap: 8px;
+    padding-inline: 16px !important;
+  }
 }
 
 /* Small screens. The TV app has only the one size; the three-quarter sizes
@@ -9928,11 +11143,6 @@ body:has(> .selectionCommandsPanel:not(.hide)) .MuiAppBar-root {
 
   .glacier-stats-host .playerStats-stats {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-  .lyricPage .lyricsContainer {
-    padding-inline: 9px;
   }
 }
 
@@ -10631,7 +11841,7 @@ html .recordingFields .recordingIcon {
 }
 
 /* The hover overview and its request button: the void fade of the library
-   cards' overlay, and the design's pills - accent to request, glass for every
+   cards' overlay, and the design's pills - primary to request, glass for every
    state that only reports, the favourite red for a failure. */
 .jellyseerr-card .jellyseerr-overview {
   background: linear-gradient(180deg, rgba(var(--glacier-void-channel) / 0) 25%, rgba(var(--glacier-void-channel) / 0.8) 70%, rgba(var(--glacier-void-channel) / 0.94) 100%);
@@ -10663,12 +11873,12 @@ html .recordingFields .recordingIcon {
 
 .jellyseerr-request-button.jellyseerr-button-request {
   border-color: transparent !important;
-  background-color: var(--glacier-accent) !important;
+  background-color: var(--glacier-button-primary) !important;
   color: var(--glacier-void) !important;
 }
 
-.jellyseerr-request-button.jellyseerr-button-request:hover:not(:disabled) {
-  background-color: var(--glacier-accent-light) !important;
+.jellyseerr-request-button.jellyseerr-button-request:is(:hover, :focus-visible):not(:disabled) {
+  background-color: var(--glacier-accent) !important;
 }
 
 .jellyseerr-request-button.jellyseerr-button-available,
@@ -11030,8 +12240,8 @@ html #jellyfin-enhanced-panel .shortcut-key {
   font-size: 12px;
 }
 
-/* The pane's actions as the dialogs' pills: the accent for the main one,
-   glass for the link beside it. */
+/* The pane's actions as the dialogs' pills: the primary fill for the main
+   one, glass for the link beside it. */
 html #jellyfin-enhanced-panel #releaseNotesBtn,
 html #jellyfin-enhanced-panel #clearTranslationCacheButton {
   width: auto !important;
@@ -11039,16 +12249,16 @@ html #jellyfin-enhanced-panel #clearTranslationCacheButton {
   padding: 0 20px !important;
   border: none !important;
   border-radius: var(--glacier-radius-pill) !important;
-  background: var(--glacier-accent) !important;
+  background: var(--glacier-button-primary) !important;
   color: var(--glacier-void) !important;
   font-size: 13.5px !important;
   font-weight: 600 !important;
   opacity: 1 !important;
 }
 
-html #jellyfin-enhanced-panel #releaseNotesBtn:hover,
-html #jellyfin-enhanced-panel #clearTranslationCacheButton:hover {
-  background: var(--glacier-accent-light) !important;
+html #jellyfin-enhanced-panel #releaseNotesBtn:is(:hover, :focus-visible),
+html #jellyfin-enhanced-panel #clearTranslationCacheButton:is(:hover, :focus-visible) {
+  background: var(--glacier-accent) !important;
 }
 
 html #jellyfin-enhanced-panel .je-pane a[href*="github.com"] {
@@ -11297,7 +12507,7 @@ html .je-more-info-modal .tagline {
   color: var(--glacier-mist);
 }
 
-/* Request: the page's play button, a 42px accent pill; the status chip
+/* Request: the page's play button, a 42px primary pill; the status chip
    beside it a glass pill, the accent for "available". */
 html .je-more-info-modal .je-more-info-actions {
   margin-top: 20px;
@@ -11315,8 +12525,12 @@ html .je-more-info-modal .jellyseerr-request-button.jellyseerr-request-button {
 
 html .je-more-info-modal .je-more-info-button-group .jellyseerr-split-arrow {
   border-left: 1px solid rgba(var(--glacier-void-channel) / 0.25) !important;
-  background: var(--glacier-accent) !important;
+  background: var(--glacier-button-primary) !important;
   color: var(--glacier-void) !important;
+}
+
+html .je-more-info-modal .je-more-info-button-group .jellyseerr-split-arrow:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--glacier-accent) !important;
 }
 
 html .je-status-chip {
@@ -11670,12 +12884,13 @@ html .jellyseerr-season-modal .jellyseerr-modal-button-secondary {
 html .jellyseerr-season-modal .jellyseerr-modal-button-primary {
   padding: 0 28px;
   border-color: transparent;
-  background: var(--glacier-accent);
+  background: var(--glacier-button-primary);
   color: var(--glacier-void);
 }
 
-html .jellyseerr-season-modal .jellyseerr-modal-button-primary:hover:not(:disabled) {
+html .jellyseerr-season-modal .jellyseerr-modal-button-primary:is(:hover, :focus-visible):not(:disabled) {
   border-color: transparent;
+  background: var(--glacier-accent);
   box-shadow: var(--glacier-hover-ring);
   transform: scale(1.05);
 }
@@ -12475,6 +13690,33 @@ html.glacier-dashboard main .MuiTable-root .MuiTableCell-root::after {
   background-color: transparent !important;
 }
 
+/* A task's triggers are a plain table without a paper: without a card its
+   head was a square bar that read as an input field. The table is the card
+   itself, and its head needs no paint of its own (nothing scrolls under it). */
+html.glacier-dashboard main #scheduledTaskPage .MuiTable-root {
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border: 1px solid var(--glacier-glass-border);
+  border-radius: var(--glacier-radius-lg);
+  background-color: var(--glacier-glass-fill);
+}
+
+html.glacier-dashboard main #scheduledTaskPage .MuiTable-root .MuiTableCell-head {
+  background: transparent;
+}
+
+/* Without a paper to measure, MRT caps the empty note at 360px, off centre. */
+html.glacier-dashboard main #scheduledTaskPage .MuiTableBody-root td[colspan] > .MuiTypography-root {
+  max-width: none;
+  text-align: center;
+}
+
+/* MUI pads a dialog's buttons 8px, its fields 24px: one shared edge. */
+html.glacier-dashboard .MuiDialog-paper .MuiDialogActions-root {
+  padding: 8px 24px 24px;
+}
+
 /*
  * Table template (reference design "Glacier Tables"): toolbar, head, rows and
  * footer. Material React Table paints its own grey on the toolbar and footer
@@ -12514,7 +13756,7 @@ html.glacier-dashboard main .MuiPaper-root:has(> .MuiTableContainer-root) > .Mui
 }
 
 /* Toolbar: 14px 16px, pill buttons - the mass action outlined in danger, a
-   primary one ("new API key") in the accent - and round 44px icon buttons in
+   primary one ("new API key") filled - and round 44px icon buttons in
    ice. A label never wraps; on a phone the row does. */
 html.glacier-dashboard main .MuiPaper-root:has(> .MuiTableContainer-root) > .MuiBox-root:first-child > .MuiBox-root:last-child {
   flex-wrap: wrap;
@@ -12539,11 +13781,11 @@ html.glacier-dashboard main .MuiPaper-root:has(> .MuiTableContainer-root) > .Mui
 
 html.glacier-dashboard main .MuiPaper-root:has(> .MuiTableContainer-root) > .MuiBox-root:first-child .MuiButton-containedPrimary {
   padding-inline: 18px;
-  background: var(--glacier-accent);
+  background: var(--glacier-button-primary);
   color: var(--glacier-void);
 }
 
-html.glacier-dashboard main .MuiPaper-root:has(> .MuiTableContainer-root) > .MuiBox-root:first-child .MuiButton-containedPrimary:hover {
+html.glacier-dashboard main .MuiPaper-root:has(> .MuiTableContainer-root) > .MuiBox-root:first-child .MuiButton-containedPrimary:is(:hover, .Mui-focusVisible) {
   background: var(--glacier-accent);
   box-shadow: var(--glacier-hover-ring);
 }
@@ -13037,7 +14279,7 @@ html.glacier-dashboard #editItemMetadataPage .jstree-anchor.jstree-clicked > .js
 
 /* The editor beside it is the form dialog's content in a page. Its header
    takes the dialog header (title 19px, 44px round icon buttons) and its
-   header save the dialog footer's accent pill. */
+   header save the dialog footer's primary pill. */
 html.glacier-dashboard #editItemMetadataPage .formDialogHeader {
   gap: 12px;
   padding: 16px 14px 10px 24px;
@@ -13081,7 +14323,7 @@ html.glacier-dashboard #editItemMetadataPage .formDialogHeader .btnHeaderSave {
   margin: 0;
   padding: 0 22px;
   border-radius: var(--glacier-radius-pill);
-  background-color: var(--glacier-accent);
+  background-color: var(--glacier-button-primary);
   /* .button-accent-flat's blue ink is !important in Jellyfin's sheet. */
   color: var(--glacier-void) !important;
   font-family: var(--glacier-font-body);
@@ -13089,7 +14331,8 @@ html.glacier-dashboard #editItemMetadataPage .formDialogHeader .btnHeaderSave {
   font-weight: var(--glacier-font-weight-display);
 }
 
-html.glacier-dashboard #editItemMetadataPage .formDialogHeader .btnHeaderSave:hover {
+html.glacier-dashboard #editItemMetadataPage .formDialogHeader .btnHeaderSave:is(:hover, :focus-visible) {
+  background-color: var(--glacier-accent);
   box-shadow: var(--glacier-hover-ring);
   transform: scale(1.05);
 }

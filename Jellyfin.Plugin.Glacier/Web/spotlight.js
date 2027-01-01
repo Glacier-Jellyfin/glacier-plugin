@@ -111,20 +111,22 @@
         ".glacier-spotlight .gs-overview[data-lines=\"1\"]{-webkit-line-clamp:1;}",
         ".glacier-spotlight .gs-overview[data-lines=\"0\"]{display:none;}",
         ".glacier-spotlight .gs-actions{display:flex;gap:" + scaled(12) + ";margin-top:" + scaled(4.5) + ";}",
-        ".glacier-spotlight .gs-button{display:flex;align-items:center;gap:" + scaled(8) + ";margin:0;padding:" + scaled(12) + " " + scaled(24) + ";border-radius:var(--glacier-radius-pill,999px);font-family:var(--glacier-font-body,Manrope,sans-serif);font-weight:var(--glacier-font-weight-display,700);font-size:" + scaled(16) + ";line-height:normal;cursor:pointer;transition:transform 0.15s ease,box-shadow 0.15s ease;}",
+        ".glacier-spotlight .gs-button{display:flex;align-items:center;gap:" + scaled(8) + ";margin:0;padding:" + scaled(12) + " " + scaled(24) + ";border-radius:var(--glacier-radius-pill,999px);font-family:var(--glacier-font-body,Manrope,sans-serif);font-weight:var(--glacier-font-weight-display,700);font-size:" + scaled(16) + ";line-height:normal;cursor:pointer;transition:transform 0.15s ease,box-shadow 0.15s ease,background-color 0.15s ease;}",
         // Under the pointer a button gains a frame - a void gap, then a ring
         // in accent-light - and 5%, as every Glacier button.
         ".glacier-spotlight .gs-button:hover,.glacier-spotlight .gs-button:focus-visible{box-shadow:0 0 0 2px rgba(5,9,16,0.65),0 0 0 4px var(--glacier-accent-light,#a0d5e2);transform:scale(1.05);}",
-        ".glacier-spotlight .gs-play{background-color:var(--glacier-accent,#5ecbec);color:var(--glacier-void,#060a10);border:none;}",
-        ".glacier-spotlight .gs-more{background-color:var(--glacier-glass-fill,rgba(255,255,255,0.08));color:var(--glacier-ice,#eaf3f8);border:1px solid var(--glacier-glass-border,rgba(255,255,255,0.16));-webkit-backdrop-filter:blur(var(--glacier-blur-1,6px));backdrop-filter:blur(var(--glacier-blur-1,6px));transition:transform 0.15s ease,box-shadow 0.15s ease,background-color 0.15s ease,color 0.15s ease,border-color 0.15s ease;}",
+        ".glacier-spotlight .gs-play{background-color:var(--glacier-accent-deep,#4e93a8);color:var(--glacier-void,#060a10);border:none;}",
+        ".glacier-spotlight .gs-more{background-color:rgba(var(--glacier-accent-channel,125 199 217) / 0.12);color:var(--glacier-ice,#eaf3f8);border:1px solid rgba(var(--glacier-accent-channel,125 199 217) / 0.4);-webkit-backdrop-filter:blur(var(--glacier-blur-1,6px));backdrop-filter:blur(var(--glacier-blur-1,6px));transition:transform 0.15s ease,box-shadow 0.15s ease,background-color 0.15s ease,color 0.15s ease,border-color 0.15s ease;}",
         // The round heart beside them, as high as they are; a set favourite
         // is the TV app's ActionButton `on`: tinted, accent edge, heart filled.
         ".glacier-spotlight .gs-favorite{justify-content:center;flex-shrink:0;width:" + scaled(46) + ";height:" + scaled(46) + ";padding:0;}",
         ".glacier-spotlight .gs-play svg{width:" + scaled(14) + ";height:" + scaled(14) + ";}",
         ".glacier-spotlight .gs-favorite svg{width:" + scaled(20) + ";height:" + scaled(20) + ";}",
         ".glacier-spotlight .gs-favorite[aria-pressed=\"true\"]{background-color:rgba(var(--glacier-accent-channel,125 199 217) / 0.26);border-color:var(--glacier-accent,#5ecbec);}",
-        // The glass button alone fills with the accent under the pointer, as
-        // Play already is (user's call, 2026-10-14).
+        // As the TV app's ActionButton: Play rests in accent-deep, the others
+        // tinted; all fill with the accent under the pointer (user's call,
+        // 2026-10-14).
+        ".glacier-spotlight .gs-play:hover,.glacier-spotlight .gs-play:focus-visible{background-color:var(--glacier-accent,#5ecbec);}",
         ".glacier-spotlight .gs-more:hover,.glacier-spotlight .gs-more:focus-visible{background-color:var(--glacier-accent,#5ecbec);border-color:var(--glacier-accent,#5ecbec);color:var(--glacier-void,#060a10);}",
         ".glacier-spotlight .gs-controls{display:flex;gap:16px;align-items:center;}",
         ".glacier-spotlight .gs-controls-absolute{position:absolute;inset-inline-end:3.3%;bottom:" + scaled(50) + ";}",
@@ -182,11 +184,11 @@
         return root;
     }
 
-    // Lucide's paths and stroke (ADR-0003), so the Spotlight's own icons match
-    // the icon stylesheet that replaces Jellyfin's - at the rows' scroll
-    // arrows' 24px, so every chevron in the client is the same.
-    function chevron(d) {
-        return svg(24, { fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" }, "path", { d: d });
+    // The TV app's chevrons (GlacierIcons.ChevronLeft/Right, ADR-0003), so the
+    // Spotlight's own icons match the icon stylesheet that replaces Jellyfin's -
+    // at the rows' scroll arrows' 24px, so every chevron in the client is the same.
+    function chevron(d, width) {
+        return svg(24, { fill: "none", stroke: "currentColor", "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round" }, "path", { d: d });
     }
 
     function element(name, className, text) {
@@ -512,7 +514,7 @@
         var previous = element("button", "gs-chevron");
         previous.type = "button";
         previous.setAttribute("aria-label", text.previous);
-        previous.appendChild(chevron("m15 18-6-6 6-6"));
+        previous.appendChild(chevron("m15 18-6-6 6-6", "2.4"));
         previous.addEventListener("click", function () { view.go(view.index - 1, true); });
 
         var dots = element("div", "gs-dots");
@@ -527,7 +529,7 @@
         var next = element("button", "gs-chevron");
         next.type = "button";
         next.setAttribute("aria-label", text.next);
-        next.appendChild(chevron("m9 18 6-6-6-6"));
+        next.appendChild(chevron("m9 18 6-6-6-6", "2"));
         next.addEventListener("click", function () { view.go(view.index + 1, true); });
 
         group.appendChild(previous);
@@ -644,9 +646,10 @@
         });
     }
 
-    // Lucide's heart, filled once the title is a favourite.
+    // The TV app's heart, filled once the title is a favourite
+    // (GlacierIcons.Heart, HeartFilled).
     function heart(filled) {
-        return svg(20, { fill: filled ? "currentColor" : "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" }, "path", { d: "M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" });
+        return svg(20, { fill: filled ? "currentColor" : "none", stroke: "currentColor", "stroke-width": "1.8", "stroke-linecap": "round", "stroke-linejoin": "round" }, "path", { d: "M12 20.3C10.3 19 3.6 14.4 3.6 9.6 3.6 6.9 5.7 5 8.1 5c1.6 0 3 .8 3.9 2.1C12.9 5.8 14.3 5 15.9 5c2.4 0 4.5 1.9 4.5 4.6 0 4.8-6.7 9.4-8.4 10.7z" });
     }
 
     function Spotlight(root) {
@@ -798,8 +801,8 @@
 
         var content = element("div", "gs-content");
         this.badge = element("span", "gs-badge");
-        // Lucide's play, stroked, as the design's badge draws it.
-        this.badge.appendChild(svg(12, { fill: "none", stroke: "currentColor", "stroke-width": "2.5", "stroke-linecap": "round", "stroke-linejoin": "round" }, "path", { d: "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" }));
+        // The TV app's play (GlacierIcons.Play), as on its badge.
+        this.badge.appendChild(svg(12, { fill: "currentColor" }, "path", { d: "M6 3 20 12 6 21z" }));
         this.badge.appendChild(document.createTextNode(text.continuing));
         var heading = element("div", "gs-heading");
         this.title = element("div", "gs-title");
@@ -819,8 +822,8 @@
         var actions = element("div", "gs-actions");
         var playButton = element("button", "gs-button gs-play");
         playButton.type = "button";
-        // Lucide's play, filled as the design's primary button draws it.
-        playButton.appendChild(svg(14, { fill: "currentColor", stroke: "currentColor", "stroke-width": "2", "stroke-linejoin": "round" }, "path", { d: "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" }));
+        // The TV app's play (GlacierIcons.Play), as on its primary button.
+        playButton.appendChild(svg(14, { fill: "currentColor" }, "path", { d: "M6 3 20 12 6 21z" }));
         this.playLabel = document.createTextNode(" " + text.play);
         playButton.appendChild(this.playLabel);
         var moreButton = element("button", "gs-button gs-more", text.more);

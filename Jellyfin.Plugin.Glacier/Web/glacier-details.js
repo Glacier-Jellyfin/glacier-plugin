@@ -52,6 +52,13 @@
  *
  * And a picture-less item's tile gets its type's icon, see
  * placeTypeIcon.
+ *
+ * And the lyrics page gets the playing song's cover behind it, and the queue
+ * page a heading and a sharp cover, see placeLyricsCover and
+ * enhanceQueuePage.
+ *
+ * And the book reader's table of contents gets a heading and the chapter
+ * being read is marked, see enhanceBookContents.
  */
 (function () {
     "use strict";
@@ -986,8 +993,8 @@
     }
 
     var DETAIL_STRINGS = {
-        de: { resumeLeft: "Fortsetzen · noch {0} Min.", fromStart: "Von Anfang", hours: "{0} Std. {1} Min.", minutes: "{0} Min.", forced: "Erzwungen", hearingImpaired: "Hörgeschädigt", closedCaptions: "CC", singAlong: "Sing-Along", commentary: "Kommentar", audioDescription: "Audiodeskription", standard: "Standard", external: "Extern" },
-        en: { resumeLeft: "Resume · {0} min left", fromStart: "From start", hours: "{0} h {1} min", minutes: "{0} min", forced: "Forced", hearingImpaired: "SDH", closedCaptions: "CC", singAlong: "Sing-along", commentary: "Commentary", audioDescription: "Audio description", standard: "Default", external: "External" }
+        de: { resumeLeft: "Fortsetzen · noch {0} Min.", fromStart: "Von Anfang", hours: "{0} Std. {1} Min.", minutes: "{0} Min.", forced: "Erzwungen", hearingImpaired: "Hörgeschädigt", closedCaptions: "CC", singAlong: "Sing-Along", commentary: "Kommentar", audioDescription: "Audiodeskription", standard: "Standard", external: "Extern", queue: "Warteschlange" },
+        en: { resumeLeft: "Resume · {0} min left", fromStart: "From start", hours: "{0} h {1} min", minutes: "{0} min", forced: "Forced", hearingImpaired: "SDH", closedCaptions: "CC", singAlong: "Sing-along", commentary: "Commentary", audioDescription: "Audio description", standard: "Default", external: "External", queue: "Queue" }
     };
 
     function detailStrings() {
@@ -1662,17 +1669,17 @@
         }
     };
 
-    // The design's own glyphs.
+    // The TV app's glyphs where it has one (GlacierIcons.kt), else the design's.
     var SELECTION_ICONS = {
-        played: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
-        collection: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
-        more: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>',
+        played: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z"/><path d="M8.2 12.3l2.5 2.6 5.1-5.4"/></svg>',
+        collection: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>',
+        more: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>',
         unplayed: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 10.7a2 2 0 0 0 2.8 2.8M9.4 5.3A9.6 9.6 0 0 1 12 5c5 0 9 4.5 9 7 0 .9-.6 2.1-1.6 3.3M6.3 6.7C3.9 8.2 3 10.2 3 11c0 1.7 1.8 4.2 4.6 5.8A9.7 9.7 0 0 0 12 18c1 0 2-.2 2.9-.5"/></svg>',
-        playlist: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h11M4 12h11M4 18h7M18 9v9M15 15h6"/></svg>',
+        playlist: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 6H3M11 12H3M16 18H3M18 9v6M21 12h-6"/></svg>',
         refresh: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.8 9.8 0 0 0-6.7 2.7L3 8M3 3v5h5M3 12a9 9 0 0 0 9 9 9.8 9.8 0 0 0 6.7-2.7L21 16M16 16h5v5"/></svg>',
         group: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v5l4 4v9M16 3v5l-4 4"/></svg>',
         invert: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4M3 6h18M7 22l-4-4 4-4M21 18H3"/></svg>',
-        remove: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>'
+        remove: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></svg>'
     };
 
     // multiSelect.js: GroupVersions is offered for these types of the first
@@ -2031,6 +2038,16 @@
         }
         if (!panel.glacierBar) {
             buildSelectionBar(panel);
+            panel.glacierRoute = window.location.hash;
+        }
+        // Jellyfin keeps the bar when the view is left (the back button), with
+        // the header still hidden behind it; its own close button ends the mode.
+        if (panel.glacierRoute !== window.location.hash) {
+            var close = panel.querySelector(".btnCloseSelectionPanel");
+            if (close) {
+                close.click();
+            }
+            return;
         }
         reflowSelectionBar(panel);
         var text = selectionText();
@@ -3140,6 +3157,47 @@
         }
     }
 
+    // A contents entry's or a section's path inside the book, without anchor.
+    function bookPath(href) {
+        return new URL((href || "").split("#")[0].replace(/^\/+/, ""), "http://book/").pathname;
+    }
+
+    // jellyfin-web's contents dialog has no heading and does not say where the
+    // reader is. The heading is the reader's own button title, so it is
+    // localized. The current chapter is read from the rendered section's
+    // canonical link (epub.js writes it), and marked only if exactly one entry
+    // points at that file - several anchors in one file, or a file without an
+    // entry of its own, stay unmarked rather than wrong.
+    function enhanceBookContents() {
+        var dialog = document.getElementById("dialogToc");
+        var bar = dialog && dialog.querySelector(".topRightActionButtons");
+        if (!bar || bar.querySelector(".glacier-toc-title")
+            || !window.getComputedStyle(dialog).getPropertyValue("--glacier-void-channel")) {
+            return;
+        }
+        var icon = document.querySelector("#bookPlayer button > .material-icons.toc");
+        var title = document.createElement("h2");
+        title.className = "glacier-toc-title";
+        title.textContent = (icon && icon.parentNode.title) || "";
+        bar.insertBefore(title, bar.firstChild);
+
+        var frames = document.querySelectorAll("#bookPlayerContainer iframe");
+        var page = frames.length === 1 && frames[0].contentDocument;
+        var canonical = page && page.querySelector('link[rel="canonical"]');
+        if (!canonical) {
+            return;
+        }
+        var path = bookPath(canonical.getAttribute("href"));
+        var matches = Array.prototype.filter.call(dialog.querySelectorAll(".toc a[href]"), function (link) {
+            return bookPath(link.getAttribute("href")) === path;
+        });
+        if (matches.length === 1) {
+            matches[0].setAttribute("aria-current", "location");
+            var list = dialog.querySelector(".toc");
+            list.scrollTop = matches[0].offsetTop - (list.clientHeight - matches[0].offsetHeight) / 2;
+        }
+    }
+
     function markGuideNow() {
         var guide = document.querySelector(".page:not(.hide) .tvguide");
         var grid = guide ? guide.querySelector(".programGrid") : null;
@@ -3157,6 +3215,74 @@
         placeGuideMark(guide.querySelector(".timeslotHeadersInner"), "glacier-guide-now-tick", shown ? percent.toFixed(3) + "%" : null);
         if (!guideNowTimer) {
             guideNowTimer = window.setInterval(schedule, 30000);
+        }
+    }
+
+    // ---- Music player ------------------------------------------------------
+    //
+    // The lyrics page lies on the playing song's blurred cover, as the Android
+    // TV app's full screen. The bar is the one place in the DOM that says what
+    // plays, so its picture is asked for again, larger. Two copies: glacier.css
+    // puts the second over the lines as the fade at top and bottom.
+    var watchedBarImage = null;
+
+    function placeLyricsCover() {
+        var page = (window.location.hash || "").indexOf("#/lyrics") === 0 ?
+            document.querySelector("#lyricPage:not(.hide)") : null;
+        Array.prototype.forEach.call(document.querySelectorAll(".glacier-lyrics-cover"), function (cover) {
+            if (cover.parentNode !== page) {
+                cover.remove();
+            }
+        });
+        if (!page) {
+            return;
+        }
+        var image = document.querySelector(".nowPlayingBar .nowPlayingImage");
+        // A new song changes only the style, which the page-wide observer
+        // does not report.
+        if (image && image !== watchedBarImage) {
+            watchedBarImage = image;
+            new MutationObserver(schedule).observe(image, { attributes: true, attributeFilter: ["style"] });
+        }
+        var match = image && /url\("?([^")]+)"?\)/.exec(image.style.backgroundImage);
+        var css = "none";
+        if (match) {
+            var url = new URL(match[1], window.location.href);
+            url.searchParams.delete("height");
+            url.searchParams.set("maxWidth", "600");
+            css = "url(\"" + url.href + "\")";
+        }
+        if (!page.querySelector(":scope > .glacier-lyrics-cover")) {
+            ["glacier-lyrics-cover", "glacier-lyrics-cover glacier-lyrics-fade"].forEach(function (className) {
+                var cover = page.appendChild(document.createElement("div"));
+                cover.className = className;
+                cover.setAttribute("aria-hidden", "true");
+            });
+        }
+        Array.prototype.forEach.call(page.querySelectorAll(":scope > .glacier-lyrics-cover"), function (cover) {
+            if (cover.style.getPropertyValue("--glacier-lyrics-cover") !== css) {
+                cover.style.setProperty("--glacier-lyrics-cover", css);
+            }
+        });
+    }
+
+    // The queue has no heading of its own, and Jellyfin asks for a 300px cover
+    // where glacier.css shows it larger.
+    function enhanceQueuePage() {
+        var page = document.querySelector("#nowPlayingPage:not(.hide)");
+        if (!page) {
+            return;
+        }
+        var bar = page.querySelector(".playlistSectionButton");
+        if (bar && !bar.querySelector(".glacier-queue-title")) {
+            var title = document.createElement("h2");
+            title.className = "glacier-queue-title";
+            title.textContent = detailStrings().queue;
+            bar.insertBefore(title, bar.firstChild);
+        }
+        var cover = page.querySelector("img.nowPlayingPageImage[src*=\"maxHeight=300&\"]");
+        if (cover) {
+            cover.src = cover.getAttribute("src").replace("maxHeight=300&", "maxHeight=720&");
         }
     }
 
@@ -3178,6 +3304,9 @@
                 enhancePlayerStats();
                 titleListPages();
                 markGuideNow();
+                enhanceBookContents();
+                placeLyricsCover();
+                enhanceQueuePage();
                 enhanceDetailPage();
                 placeBackdrop();
                 resetMainButtonsScroll();

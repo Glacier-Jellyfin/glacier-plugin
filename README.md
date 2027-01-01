@@ -86,7 +86,8 @@ Glacier is licensed under the [GNU General Public License v3.0 or later](LICENSE
 Third-party parts keep their own licences, listed in [REUSE.toml](REUSE.toml)
 with the texts in [LICENSES/](LICENSES/):
 
-- Icons from [Lucide](https://lucide.dev) (ISC; some derived from Feather, MIT)
+- Icons: the Glacier TV app's glyphs, and [Lucide](https://lucide.dev) (ISC;
+  some derived from Feather, MIT) where it has none
 - Language flags from [flag-icons](https://github.com/lipis/flag-icons) (MIT)
 - Login picture by Rick Waalders on
   [Unsplash](https://unsplash.com/photos/3HlgJNdnD7I) (Unsplash License)
