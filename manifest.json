@@ -1,7 +1,16 @@
 [
     {
         "guid": "9d4d7112-2a50-4edb-b19d-8c1476bfc9c9",
-        "versions": [],
+        "versions": [
+            {
+                "version": "1.0.0.0",
+                "changelog": "- First release in this repository, for Jellyfin 12. Version numbers start\n  over at 1.0.0. If an older version (1.51.0.0 or lower) is installed,\n  uninstall it first, because Jellyfin does not offer a lower number as an\n  update.\n- The web client and the dashboard look like the Glacier app for Android TV,\n  on large screens and on phones.\n- The home page opens with a Spotlight that shows the whole picture, with\n  buttons to play, to open the details and to mark a favourite.\n- Detail pages show the backdrop behind the text, with chips for version,\n  audio and subtitles next to the play button.\n- The player shows playback info as a card like the app's, with tabs for\n  the technical data, the server and all values.\n- Several accent colours to choose from, for the server or per user.",
+                "targetAbi": "12.0.0.0",
+                "sourceUrl": "https://github.com/Glacier-Jellyfin/glacier-plugin/releases/download/v1.0.0/Jellyfin.Plugin.Glacier_1.0.0.zip",
+                "checksum": "7935E4AD217E270EA6876EB69B1C0486",
+                "timestamp": "2027-01-01T20:37:17Z"
+            }
+        ],
         "name": "Glacier",
         "description": "Applies the Glacier theme (glassmorphism, icy accents) to the web client automatically via the Branding custom CSS field, without touching any custom CSS you already have.",
         "overview": "A cool, translucent design system and theme for the Jellyfin web client",
