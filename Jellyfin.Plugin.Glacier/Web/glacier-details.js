@@ -529,6 +529,12 @@
         }
         detailItemId = id;
         detailItem = null;
+        fetchDetailItem(id);
+        return null;
+    }
+
+    function fetchDetailItem(id) {
+        var apiClient = window.ApiClient;
         apiClient.getItem(apiClient.getCurrentUserId(), id).then(function (item) {
             if (detailItemId === id) {
                 detailItem = item;
@@ -537,7 +543,6 @@
         }, function () {
             // Jellyfin's own text stays.
         });
-        return null;
     }
 
     // Jellyfin's own steps (MediaStream.GetResolutionText), by width first:
@@ -889,8 +894,8 @@
     }
 
     var DETAIL_STRINGS = {
-        de: { overview: "Handlung", details: "Details", forced: "Erzwungen", hearingImpaired: "Hörgeschädigt", closedCaptions: "CC", singAlong: "Sing-Along", commentary: "Kommentar", audioDescription: "Audiodeskription", standard: "Standard", external: "Extern" },
-        en: { overview: "Overview", details: "Details", forced: "Forced", hearingImpaired: "SDH", closedCaptions: "CC", singAlong: "Sing-along", commentary: "Commentary", audioDescription: "Audio description", standard: "Default", external: "External" }
+        de: { resumeLeft: "Fortsetzen · noch {0} Min.", fromStart: "Von Anfang", hours: "{0} Std. {1} Min.", minutes: "{0} Min.", forced: "Erzwungen", hearingImpaired: "Hörgeschädigt", closedCaptions: "CC", singAlong: "Sing-Along", commentary: "Kommentar", audioDescription: "Audiodeskription", standard: "Standard", external: "Extern" },
+        en: { resumeLeft: "Resume · {0} min left", fromStart: "From start", hours: "{0} h {1} min", minutes: "{0} min", forced: "Forced", hearingImpaired: "SDH", closedCaptions: "CC", singAlong: "Sing-along", commentary: "Commentary", audioDescription: "Audio description", standard: "Default", external: "External" }
     };
 
     function detailStrings() {
@@ -981,55 +986,61 @@
         }
     }
 
-    function sectionHeading(text) {
-        var heading = document.createElement("h2");
-        heading.className = "glacier-detail-heading";
-        heading.textContent = text;
-        return heading;
+    function childBlock(content, className) {
+        var block = content.querySelector(":scope > ." + className);
+        if (!block) {
+            block = document.createElement("div");
+            block.className = className;
+        }
+        return block;
     }
 
-    // Two blocks of the content column: the plot (tagline, overview and its
-    // toggle - Jellyfin finds the toggle through the overview's parent, so
-    // the three move together) under a heading, and a glass card holding
-    // credits, tags and links (Jellyfin finds each by class within the
-    // page). glacier.css sets the two side by side on a wide column.
-    function groupDetailSections(page) {
+    function moveInto(page, target, selectors) {
+        selectors.forEach(function (selector) {
+            var part = page.querySelector(selector);
+            if (part && part.parentNode !== target) {
+                target.appendChild(part);
+            }
+        });
+    }
+
+    // The content column in the TV app's order: the plot (tagline, overview
+    // and its toggle - Jellyfin finds the toggle through the overview's
+    // parent, so the three move together), then one row of actions and track
+    // chips (not in the TV layout), then credits, tags, links and a person's
+    // facts. Jellyfin finds each of these by class or id within the page.
+    function arrangeDetailPage(page) {
         var content = page.querySelector(".detailSectionContent");
         if (!content) {
             return;
         }
-        var strings = detailStrings();
-        var block = content.querySelector(".glacier-overview-block");
+        var block = content.querySelector(":scope > .glacier-overview-block");
         if (!block) {
             var anchor = content.querySelector(":scope > .tagline, :scope > .overview");
             if (!anchor) {
                 return;
             }
-            block = document.createElement("div");
-            block.className = "glacier-overview-block";
-            block.appendChild(sectionHeading(strings.overview));
+            block = childBlock(content, "glacier-overview-block");
             content.insertBefore(block, anchor);
         }
-        [".tagline", ".overview", ".overview-controls"].forEach(function (selector) {
-            var part = content.querySelector(":scope > " + selector);
-            if (part) {
-                block.appendChild(part);
-            }
-        });
+        moveInto(content, block, [":scope > .tagline", ":scope > .overview", ":scope > .overview-controls"]);
 
-        var card = content.querySelector(".glacier-details-card");
-        if (!card) {
-            card = document.createElement("div");
-            card.className = "glacier-details-card";
-            card.appendChild(sectionHeading(strings.details));
-            block.insertAdjacentElement("afterend", card);
+        var details = childBlock(content, "glacier-details");
+        if (!details.parentNode) {
+            block.insertAdjacentElement("afterend", details);
         }
-        [".itemDetailsGroup", ".itemTags", ".itemExternalLinks"].forEach(function (selector) {
-            var part = page.querySelector(selector);
-            if (part && part.parentNode !== card) {
-                card.appendChild(part);
+        moveInto(page, details, [".itemDetailsGroup", ".itemTags", ".itemExternalLinks",
+            "#itemBirthday", "#itemBirthLocation", "#itemDeathDate", "#seriesAirTime"]);
+
+        if (!document.documentElement.classList.contains("layout-tv")) {
+            var actions = childBlock(content, "glacier-actions");
+            if (!actions.parentNode) {
+                block.insertAdjacentElement("afterend", actions);
             }
-        });
+            moveInto(page, actions, [".mainDetailButtons", ".trackSelections"]);
+        }
+        orderButtons(page);
+
         // Jellyfin decides once, while rendering, whether the overview is cut
         // off and shows "Mehr anzeigen" only then - at that moment the page
         // may still be hidden or clamped differently, and the toggle stayed
@@ -1044,12 +1055,130 @@
                 expand.classList.toggle("hide", !clipped);
             }
         }
-        if (block.firstChild.textContent !== strings.overview) {
-            block.firstChild.textContent = strings.overview;
+    }
+
+    // Play, from start, favourite, watched, then Jellyfin's others. Moved in
+    // the document, not by CSS order, so the keyboard follows what is seen.
+    function orderButtons(page) {
+        var row = page.querySelector(".mainDetailButtons");
+        if (!row || row.hasAttribute("data-glacier-ordered")) {
+            return;
         }
-        if (card.firstChild.textContent !== strings.details) {
-            card.firstChild.textContent = strings.details;
+        row.setAttribute("data-glacier-ordered", "");
+        // Jellyfin also rewrites a button's title or shows one without
+        // touching the tree, possibly after the rest of the page.
+        new MutationObserver(schedule).observe(row, { subtree: true, attributes: true, attributeFilter: ["title", "class"] });
+        var after = row.querySelector(".btnReplay") || row.querySelector(".btnPlay");
+        [".btnUserRating", ".btnPlaystate"].forEach(function (selector) {
+            var button = row.querySelector(selector);
+            if (after && button) {
+                after.insertAdjacentElement("afterend", button);
+                after = button;
+            }
+        });
+    }
+
+    function setText(node, property, value) {
+        if (node[property] !== value) {
+            node[property] = value;
         }
+    }
+
+    function fill(text) {
+        var values = arguments;
+        return text.replace(/\{(\d)\}/g, function (_, index) { return values[Number(index) + 1]; });
+    }
+
+    // Jellyfin's "1h 52m", age rating and community rating as the TV app's
+    // facts line writes them ("1 Std. 52 Min.", "12+", "6,9"). Only the text
+    // changes: Jellyfin renders the line again and others append to it.
+    function formatFacts(page) {
+        var strings = detailStrings();
+        var facts = page.querySelectorAll(".itemMiscInfo > .mediaInfoItem");
+        Array.prototype.forEach.call(facts, function (fact) {
+            var node = fact.lastChild;
+            if (!node || node.nodeType !== Node.TEXT_NODE) {
+                return;
+            }
+            var value = node.nodeValue.trim();
+            if (fact.className === "mediaInfoItem" && !fact.children.length) {
+                var runtime = /^(?:(\d+)h)?\s*(?:(\d+)m)?$/.exec(value);
+                if (value && runtime) {
+                    var minutes = Number(runtime[1] || 0) * 60 + Number(runtime[2] || 0);
+                    // Isolated: the English fallback in a right-to-left line.
+                    setText(node, "nodeValue", "\u2068" + (minutes >= 60
+                        ? fill(strings.hours, Math.floor(minutes / 60), minutes % 60)
+                        : fill(strings.minutes, minutes)) + "\u2069");
+                }
+            } else if (fact.classList.contains("mediaInfoOfficialRating")) {
+                var german = /^(?:FSK|DE)[\s-]*(\d{1,2})$/i.exec(value);
+                if (german) {
+                    setText(node, "nodeValue", german[1] + "+");
+                }
+            } else if (fact.classList.contains("starRatingContainer") && /^\d+(\.\d+)?$/.test(value)) {
+                try {
+                    setText(node, "nodeValue", Number(value).toLocaleString((document.documentElement.lang || "en").replace("_", "-"),
+                        { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+                } catch (e) {
+                    // Jellyfin's own number stays.
+                }
+            }
+        });
+    }
+
+    // With a position to resume from (Jellyfin then shows its replay button),
+    // that button is "From start", and a film's or episode's play button says
+    // what is left. Jellyfin's titles stay everywhere else.
+    function labelButtons(page, item) {
+        var replay = page.querySelector(".btnReplay");
+        if (!replay || replay.classList.contains("hide")) {
+            return;
+        }
+        var strings = detailStrings();
+        setText(replay, "title", strings.fromStart);
+        var play = page.querySelector(".btnPlay");
+        if (!play || !item || (item.Type !== "Movie" && item.Type !== "Episode")) {
+            return;
+        }
+        var mediaSource = selectedMediaSource(page, item);
+        var length = (mediaSource && mediaSource.RunTimeTicks) || item.RunTimeTicks;
+        var position = item.UserData && item.UserData.PlaybackPositionTicks;
+        if (position && length > position) {
+            setText(play, "title", fill(strings.resumeLeft, Math.max(1, Math.round((length - position) / 600000000))));
+        }
+    }
+
+    // The track chips show no label; it still names each chip's button.
+    var chipCount = 0;
+
+    function nameTrackChips(page) {
+        var containers = page.querySelectorAll(".trackSelections .selectContainer");
+        Array.prototype.forEach.call(containers, function (container) {
+            var label = container.querySelector(".selectLabel");
+            var trigger = container.querySelector(".glacier-select-trigger");
+            if (!label || !trigger || trigger.hasAttribute("aria-labelledby")) {
+                return;
+            }
+            chipCount += 1;
+            label.id = label.id || "glacier-chip-label-" + chipCount;
+            trigger.id = trigger.id || "glacier-chip-" + chipCount;
+            trigger.setAttribute("aria-labelledby", label.id + " " + trigger.id);
+        });
+    }
+
+    // Jellyfin rendered the facts line again (watched state, back from the
+    // player): the item's resume position may have changed with it.
+    function watchForRerender(page, id) {
+        var misc = page.querySelector(".itemMiscInfo-primary");
+        var first = misc && misc.firstElementChild;
+        if (!first || first.hasAttribute("data-glacier-seen")) {
+            return;
+        }
+        first.setAttribute("data-glacier-seen", "");
+        if (misc.getAttribute("data-glacier-item") === id && detailItemId === id) {
+            fetchDetailItem(id);
+        }
+        misc.setAttribute("data-glacier-item", id);
     }
 
     // Jellyfin Enhanced's audio languages: its own flag picture, the English
@@ -1112,12 +1241,18 @@
         }
         restyleAudioLanguages(page);
         labelTags(page);
-        groupDetailSections(page);
+        arrangeDetailPage(page);
+        formatFacts(page);
+        nameTrackChips(page);
         var item = loadDetailItem(id);
+        watchForRerender(page, id);
         if (item && item.Id && item.Id.replace(/-/g, "") === id.replace(/-/g, "")) {
             relabelTracks(page, item);
             placeTechBadge(page, item);
+        } else {
+            item = null;
         }
+        labelButtons(page, item);
     }
 
     function splitSheetTracks() {

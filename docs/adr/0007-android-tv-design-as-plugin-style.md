@@ -125,3 +125,24 @@ day with the TV app's stacked header, track chips and a 675px plot).
 - The Spotlight is only as tall as its content needs: 490px, its content
   growing up to 1.35 times on windows larger than 1600x900, and 520px on
   narrow screens. A long title costs overview lines, not height.
+
+## Amendment 2027-01-01 - the detail page's content column
+
+The user's call: beside the poster, which stays, the column follows the app's
+episode page (`EpisodeDetail`, `DetailScreen.kt`) at three quarters. This
+replaces the decisions of 2026-10-15 (title and actions on one line,
+Jellyfin's picker rows, full content width).
+
+- Desktop and mobile layout, all at the column's start edge: title (48px);
+  facts (rating, age rating, dot-separated rest, video badge); tagline and
+  plot, 675px wide at most, without a heading; one row of actions, a divider
+  and the version, audio and subtitle chips; credits, tags and links as plain
+  rows without a box; Jellyfin's lists.
+- With a position to resume from, play reads "Resume · {n} min left" (films
+  and episodes) and Jellyfin's replay button is a "From start" pill.
+- The chips are Jellyfin's selects with their menus; their labels are kept
+  for screen readers. On hover and focus they fill with the accent, as the
+  app's chips do.
+- The action row wraps where it does not fit, on phones too (it scrolled
+  sideways there since 2026-09-30).
+- `.layout-tv` keeps Jellyfin's arrangement and picker rows.

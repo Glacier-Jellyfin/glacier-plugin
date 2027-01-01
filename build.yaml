@@ -39,6 +39,8 @@ changelog: |-
   - The Spotlight shows the whole picture and has a heart button for favourites.
   - The Spotlight has less empty space.
   - Detail pages show only the poster, without a backdrop, and start higher up.
+  - Detail pages lay out title, facts, plot and buttons as the app does, with
+    chips for version, audio and subtitles.
   - Four new accent colours.
   - Menus are easier to read.
   - List pages look like the library pages.
