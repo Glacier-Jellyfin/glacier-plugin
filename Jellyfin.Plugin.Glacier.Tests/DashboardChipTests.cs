@@ -89,4 +89,23 @@ public class DashboardChipTests
         Assert.True(rule.Success);
         Assert.Contains("0 0;", rule.Groups["declarations"].Value, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void OnlyAnErrorButtonInATableToolbar_IsRed()
+    {
+        // The whole toolbar was painted as a mass delete, so "new API key"
+        // looked like a danger button.
+        using var stream = typeof(Plugin).Assembly.GetManifestResourceStream("Jellyfin.Plugin.Glacier.Theme.glacier.css")!;
+        using var reader = new StreamReader(stream);
+        var css = reader.ReadToEnd();
+
+        var shared = Regex.Match(css, @":first-child \.MuiButton-root\s*\{(?<declarations>[^}]*)\}");
+        var error = Regex.Match(css, @":first-child \.MuiButton-colorError\s*\{(?<declarations>[^}]*)\}");
+
+        Assert.True(shared.Success);
+        Assert.Contains("white-space: nowrap;", shared.Groups["declarations"].Value, StringComparison.Ordinal);
+        Assert.DoesNotContain("#e86e6e", shared.Groups["declarations"].Value, StringComparison.Ordinal);
+        Assert.True(error.Success);
+        Assert.Contains("color: #e86e6e;", error.Groups["declarations"].Value, StringComparison.Ordinal);
+    }
 }

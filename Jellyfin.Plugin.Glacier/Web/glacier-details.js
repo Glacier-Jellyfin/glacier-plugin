@@ -46,6 +46,9 @@
  *
  * And the classic list pages get the library's name as a title, see
  * titleListPages.
+ *
+ * And a picture-less item's tile gets its type's icon, see
+ * placeTypeIcon.
  */
 (function () {
     "use strict";
@@ -1212,11 +1215,54 @@
         });
     }
 
+    // Jellyfin leaves the tile of a picture-less item empty (data-src="").
+    // It takes the type's icon, as the library's placeholder cards do.
+    var TYPE_ICONS = {
+        Movie: "movie", Video: "videocam", MusicVideo: "music_video", Trailer: "movie",
+        Series: "tv", Season: "tv", Episode: "tv",
+        Program: "live_tv", TvChannel: "live_tv", LiveTvChannel: "live_tv", Recording: "live_tv",
+        Book: "book", AudioBook: "audiotrack", Audio: "audiotrack", MusicAlbum: "album",
+        MusicArtist: "person", Person: "person",
+        Photo: "photo", PhotoAlbum: "photo_album", Playlist: "queue_music"
+    };
+
+    function placeTypeIcon(page, item) {
+        var box = page.querySelector(".detailImageContainer .cardImageContainer");
+        if (!box) {
+            return;
+        }
+        var icon = box.querySelector(":scope > .glacier-type-icon");
+        var empty = item && !box.getAttribute("data-src") && !box.style.backgroundImage;
+        if (!empty) {
+            if (icon) {
+                icon.remove();
+            }
+            return;
+        }
+        var name = TYPE_ICONS[item.Type] || "folder";
+        var className = "material-icons cardImageIcon glacier-type-icon " + name;
+        if (!icon) {
+            icon = document.createElement("span");
+            icon.setAttribute("aria-hidden", "true");
+            box.appendChild(icon);
+        }
+        setText(icon, "className", className);
+    }
+
     // With a position to resume from (Jellyfin then shows its replay button),
     // that button is "From start", and a film's or episode's play button says
     // what is left. Jellyfin's titles stay everywhere else.
     function labelButtons(page, item) {
         var replay = page.querySelector(".btnReplay");
+        // Live TV cannot be resumed, yet Jellyfin calls an airing programme's
+        // button "Resume": it takes the replay button's "Play".
+        if (replay && item && item.Type === "Program") {
+            var live = page.querySelector(".btnPlay");
+            if (live && replay.title) {
+                setText(live, "title", replay.title);
+            }
+            return;
+        }
         if (!replay || replay.classList.contains("hide")) {
             return;
         }
@@ -1339,6 +1385,7 @@
             item = null;
         }
         labelButtons(page, item);
+        placeTypeIcon(page, item);
     }
 
     function splitSheetTracks() {

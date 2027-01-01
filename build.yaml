@@ -45,4 +45,7 @@ changelog: |-
   - Menus are easier to read.
   - List pages look like the library pages.
   - Library names sit below their tiles.
-  - The dashboard uses the accent colour.
+  - The dashboard uses the accent colour and has fewer cramped forms and tables.
+  - The player's skip button and playback info no longer cover other controls.
+  - Titles without a picture show an icon for their type.
+  - Many small fixes on rarely used pages, above all on phones.
