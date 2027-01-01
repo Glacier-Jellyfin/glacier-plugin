@@ -1,21 +1,14 @@
 /*
- * Glacier item details - the backdrop below 1000px and in the mobile layout.
- *
- * The detail page keeps the item's backdrop behind the whole page at every
- * width. jellyfin-web 12 does not: renderBackdrop (apps/legacy/controllers/
- * itemDetails/index.js) sets it only from 1000px up in the desktop layout,
- * and the mobile layout draws it only into its own undimmed header band.
- * This puts the same image into Jellyfin's own `.backdropContainer` in those
- * cases, as `.glacier-backdrop`, so glacier.css darkens it exactly like
- * Jellyfin's.
+ * Glacier item details - what glacier.css's detail page, a few dialogs and
+ * the player need a script for.
  *
  * Loaded by the <script data-glacier-details> tag Glacier inserts into
- * index.html (ADR-0001) while the theme is on. It never removes what
- * Jellyfin put there: it only adds its picture when none is showing, and
- * Jellyfin's own clearBackdrop() empties the container again on the next
- * route. Not in the TV layout.
+ * index.html (ADR-0001) while the theme is on.
  *
- * It also splits the subtitle editor's track names (components/subtitleeditor):
+ * It puts the detail page's backdrop where jellyfin-web loads none, see
+ * placeBackdrop.
+ *
+ * It splits the subtitle editor's track names (components/subtitleeditor):
  * Jellyfin writes each track as one line, "German - Standard - Erzwungen -
  * SUBRIP", with the file path below it for external tracks. The design
  * (Glacier Modals.dc.html, "Untertitel verwalten") shows the language as the
@@ -46,10 +39,26 @@
  * And the player gets the Android TV app's title block and clock, and its
  * skippable stretches hatched on the timeline, see enhancePlayerOsd.
  *
+ * And the player's playback info becomes the Android TV app's info card, see
+ * enhancePlayerStats.
+ *
  * And ligature icons get their Lucide glyph, see markLigatureIcons.
  *
  * And the Live TV guide gets the Android TV app's line at the current time,
  * see markGuideNow.
+ *
+ * And the classic list pages get the library's name as a title, see
+ * titleListPages.
+ *
+ * And a picture-less item's tile gets its type's icon, see
+ * placeTypeIcon.
+ *
+ * And the lyrics page gets the playing song's cover behind it, and the queue
+ * page a heading and a sharp cover, see placeLyricsCover and
+ * enhanceQueuePage.
+ *
+ * And the book reader's table of contents gets a heading and the chapter
+ * being read is marked, see enhanceBookContents.
  */
 (function () {
     "use strict";
@@ -58,14 +67,6 @@
         return;
     }
     window.__glacierDetails = true;
-
-    // Jellyfin's own threshold in renderBackdrop.
-    var JELLYFIN_BACKDROP_MIN_WIDTH = 1000;
-
-    // The item whose backdrop is wanted, and its URL once known (null while
-    // loading, "" when the item has none).
-    var wantedId = null;
-    var wantedUrl = null;
 
     function currentItemId() {
         var hash = window.location.hash || "";
@@ -76,16 +77,16 @@
         return match ? match[1] : null;
     }
 
-    // The mobile layout draws the backdrop only into its own hero band
-    // (`.itemBackdrop`) at any width; it takes the desktop's darkened,
-    // page-filling backdrop as well (user's call, 2026-10-15), glacier.css
-    // leaves the band as a spacer.
-    function applies() {
+    // ---- Detail page: the backdrop -----------------------------------------
+    //
+    // jellyfin-web 12 sets the global backdrop of a detail page only from
+    // 1000px up in the desktop layout (renderBackdrop), and the mobile layout
+    // draws it only into its own header band. This puts the same picture into
+    // `.backdropContainer` in those cases, as `.glacier-backdrop`, which
+    // glacier.css shades like Jellyfin's. Not in the TV layout.
+    function backdropApplies() {
         var root = document.documentElement.classList;
-        if (root.contains("layout-tv")) {
-            return false;
-        }
-        return root.contains("layout-mobile") || window.innerWidth < JELLYFIN_BACKDROP_MIN_WIDTH;
+        return !root.contains("layout-tv") && (root.contains("layout-mobile") || window.innerWidth < 1000);
     }
 
     // Same choice as Jellyfin's getItemBackdropImageUrl: the item's own
@@ -112,24 +113,37 @@
         });
     }
 
-    function place() {
-        if (!wantedUrl || currentItemId() !== wantedId || !applies()) {
-            return;
-        }
+    function placeBackdrop() {
         var container = document.querySelector(".backdropContainer");
         if (!container) {
             return;
         }
-        var css = "url(\"" + wantedUrl.replace(/"/g, "%22") + "\")";
-        // The mobile layout's backdrop module keeps clearing every
-        // `.backdropImage` it finds (and leaves them behind, emptied), so the
-        // picture is an element of its own, sized by glacier.css, and set
-        // again whenever it was cleared or belongs to another item.
+        var id = currentItemId();
         var own = container.querySelector(".glacier-backdrop");
+        // The picture belongs to one item: Jellyfin's clearBackdrop() does
+        // not always take it along.
+        if (own && own.getAttribute("data-item") !== id) {
+            own.remove();
+            own = null;
+        }
+        if (!id || !backdropApplies()) {
+            return;
+        }
+        var item = loadDetailItem(id);
+        if (!item || !item.Id || item.Id.replace(/-/g, "") !== id.replace(/-/g, "")) {
+            return;
+        }
+        var url = backdropUrl(window.ApiClient, item);
+        if (!url) {
+            return;
+        }
+        var css = "url(\"" + url.replace(/"/g, "%22") + "\")";
+        // The mobile layout's backdrop module keeps clearing every
+        // `.backdropImage` it finds, so the picture is an element of its own,
+        // set again whenever it was cleared.
         if (own) {
-            if (own.getAttribute("data-url") !== wantedUrl || !own.style.backgroundImage || own.style.backgroundImage === "none") {
+            if (!own.style.backgroundImage || own.style.backgroundImage === "none") {
                 own.style.backgroundImage = css;
-                own.setAttribute("data-url", wantedUrl);
             }
             return;
         }
@@ -142,7 +156,7 @@
         var image = document.createElement("div");
         image.className = "displayingBackdropImage glacier-backdrop";
         image.style.backgroundImage = css;
-        image.setAttribute("data-url", wantedUrl);
+        image.setAttribute("data-item", id);
         container.appendChild(image);
     }
 
@@ -176,36 +190,6 @@
                 stillRow.scrollLeft = 0;
             }
         }, 400);
-    }
-
-    function update() {
-        var id = currentItemId();
-        resetMainButtonsScroll();
-        if (!id || !applies()) {
-            return;
-        }
-        if (id === wantedId) {
-            place();
-            return;
-        }
-
-        var apiClient = window.ApiClient;
-        if (!apiClient || typeof apiClient.getItem !== "function") {
-            return;
-        }
-        wantedId = id;
-        wantedUrl = null;
-        apiClient.getItem(apiClient.getCurrentUserId(), id).then(function (item) {
-            if (wantedId !== id) {
-                return;
-            }
-            wantedUrl = backdropUrl(apiClient, item);
-            place();
-        }, function () {
-            if (wantedId === id) {
-                wantedUrl = "";
-            }
-        });
     }
 
     // Jellyfin rebuilds the list's innerHTML after every change, so a row
@@ -644,6 +628,12 @@
         }
         detailItemId = id;
         detailItem = null;
+        fetchDetailItem(id);
+        return null;
+    }
+
+    function fetchDetailItem(id) {
+        var apiClient = window.ApiClient;
         apiClient.getItem(apiClient.getCurrentUserId(), id).then(function (item) {
             if (detailItemId === id) {
                 detailItem = item;
@@ -652,7 +642,6 @@
         }, function () {
             // Jellyfin's own text stays.
         });
-        return null;
     }
 
     // Jellyfin's own steps (MediaStream.GetResolutionText), by width first:
@@ -1004,8 +993,8 @@
     }
 
     var DETAIL_STRINGS = {
-        de: { overview: "Handlung", details: "Details", forced: "Erzwungen", hearingImpaired: "Hörgeschädigt", closedCaptions: "CC", singAlong: "Sing-Along", commentary: "Kommentar", audioDescription: "Audiodeskription", standard: "Standard", external: "Extern" },
-        en: { overview: "Overview", details: "Details", forced: "Forced", hearingImpaired: "SDH", closedCaptions: "CC", singAlong: "Sing-along", commentary: "Commentary", audioDescription: "Audio description", standard: "Default", external: "External" }
+        de: { resumeLeft: "Fortsetzen · noch {0} Min.", fromStart: "Von Anfang", hours: "{0} Std. {1} Min.", minutes: "{0} Min.", forced: "Erzwungen", hearingImpaired: "Hörgeschädigt", closedCaptions: "CC", singAlong: "Sing-Along", commentary: "Kommentar", audioDescription: "Audiodeskription", standard: "Standard", external: "Extern", queue: "Warteschlange" },
+        en: { resumeLeft: "Resume · {0} min left", fromStart: "From start", hours: "{0} h {1} min", minutes: "{0} min", forced: "Forced", hearingImpaired: "SDH", closedCaptions: "CC", singAlong: "Sing-along", commentary: "Commentary", audioDescription: "Audio description", standard: "Default", external: "External", queue: "Queue" }
     };
 
     function detailStrings() {
@@ -1096,55 +1085,61 @@
         }
     }
 
-    function sectionHeading(text) {
-        var heading = document.createElement("h2");
-        heading.className = "glacier-detail-heading";
-        heading.textContent = text;
-        return heading;
+    function childBlock(content, className) {
+        var block = content.querySelector(":scope > ." + className);
+        if (!block) {
+            block = document.createElement("div");
+            block.className = className;
+        }
+        return block;
     }
 
-    // Two blocks of the content column: the plot (tagline, overview and its
-    // toggle - Jellyfin finds the toggle through the overview's parent, so
-    // the three move together) under a heading, and a glass card holding
-    // credits, tags and links (Jellyfin finds each by class within the
-    // page). glacier.css sets the two side by side on a wide column.
-    function groupDetailSections(page) {
+    function moveInto(page, target, selectors) {
+        selectors.forEach(function (selector) {
+            var part = page.querySelector(selector);
+            if (part && part.parentNode !== target) {
+                target.appendChild(part);
+            }
+        });
+    }
+
+    // The content column in the TV app's order: the plot (tagline, overview
+    // and its toggle - Jellyfin finds the toggle through the overview's
+    // parent, so the three move together), then one row of actions and track
+    // chips (not in the TV layout), then credits, tags, links and a person's
+    // facts. Jellyfin finds each of these by class or id within the page.
+    function arrangeDetailPage(page) {
         var content = page.querySelector(".detailSectionContent");
         if (!content) {
             return;
         }
-        var strings = detailStrings();
-        var block = content.querySelector(".glacier-overview-block");
+        var block = content.querySelector(":scope > .glacier-overview-block");
         if (!block) {
             var anchor = content.querySelector(":scope > .tagline, :scope > .overview");
             if (!anchor) {
                 return;
             }
-            block = document.createElement("div");
-            block.className = "glacier-overview-block";
-            block.appendChild(sectionHeading(strings.overview));
+            block = childBlock(content, "glacier-overview-block");
             content.insertBefore(block, anchor);
         }
-        [".tagline", ".overview", ".overview-controls"].forEach(function (selector) {
-            var part = content.querySelector(":scope > " + selector);
-            if (part) {
-                block.appendChild(part);
-            }
-        });
+        moveInto(content, block, [":scope > .tagline", ":scope > .overview", ":scope > .overview-controls"]);
 
-        var card = content.querySelector(".glacier-details-card");
-        if (!card) {
-            card = document.createElement("div");
-            card.className = "glacier-details-card";
-            card.appendChild(sectionHeading(strings.details));
-            block.insertAdjacentElement("afterend", card);
+        var details = childBlock(content, "glacier-details");
+        if (!details.parentNode) {
+            block.insertAdjacentElement("afterend", details);
         }
-        [".itemDetailsGroup", ".itemTags", ".itemExternalLinks"].forEach(function (selector) {
-            var part = page.querySelector(selector);
-            if (part && part.parentNode !== card) {
-                card.appendChild(part);
+        moveInto(page, details, [".itemDetailsGroup", ".itemTags", ".itemExternalLinks",
+            "#itemBirthday", "#itemBirthLocation", "#itemDeathDate", "#seriesAirTime"]);
+
+        if (!document.documentElement.classList.contains("layout-tv")) {
+            var actions = childBlock(content, "glacier-actions");
+            if (!actions.parentNode) {
+                block.insertAdjacentElement("afterend", actions);
             }
-        });
+            moveInto(page, actions, [".mainDetailButtons", ".trackSelections"]);
+        }
+        orderButtons(page);
+
         // Jellyfin decides once, while rendering, whether the overview is cut
         // off and shows "Mehr anzeigen" only then - at that moment the page
         // may still be hidden or clamped differently, and the toggle stayed
@@ -1159,12 +1154,173 @@
                 expand.classList.toggle("hide", !clipped);
             }
         }
-        if (block.firstChild.textContent !== strings.overview) {
-            block.firstChild.textContent = strings.overview;
+    }
+
+    // Play, from start, favourite, watched, then Jellyfin's others. Moved in
+    // the document, not by CSS order, so the keyboard follows what is seen.
+    function orderButtons(page) {
+        var row = page.querySelector(".mainDetailButtons");
+        if (!row || row.hasAttribute("data-glacier-ordered")) {
+            return;
         }
-        if (card.firstChild.textContent !== strings.details) {
-            card.firstChild.textContent = strings.details;
+        row.setAttribute("data-glacier-ordered", "");
+        // Jellyfin also rewrites a button's title or shows one without
+        // touching the tree, possibly after the rest of the page.
+        new MutationObserver(schedule).observe(row, { subtree: true, attributes: true, attributeFilter: ["title", "class"] });
+        var after = row.querySelector(".btnReplay") || row.querySelector(".btnPlay");
+        [".btnUserRating", ".btnPlaystate"].forEach(function (selector) {
+            var button = row.querySelector(selector);
+            if (after && button) {
+                after.insertAdjacentElement("afterend", button);
+                after = button;
+            }
+        });
+    }
+
+    function setText(node, property, value) {
+        if (node[property] !== value) {
+            node[property] = value;
         }
+    }
+
+    function fill(text) {
+        var values = arguments;
+        return text.replace(/\{(\d)\}/g, function (_, index) { return values[Number(index) + 1]; });
+    }
+
+    // Jellyfin's "1h 52m", age rating and community rating as the TV app's
+    // facts line writes them ("1 Std. 52 Min.", "12+", "6,9"). Only the text
+    // changes: Jellyfin renders the line again and others append to it.
+    function formatFacts(page) {
+        var strings = detailStrings();
+        var facts = page.querySelectorAll(".itemMiscInfo > .mediaInfoItem");
+        Array.prototype.forEach.call(facts, function (fact) {
+            var node = fact.lastChild;
+            if (!node || node.nodeType !== Node.TEXT_NODE) {
+                return;
+            }
+            var value = node.nodeValue.trim();
+            if (fact.className === "mediaInfoItem" && !fact.children.length) {
+                var runtime = /^(?:(\d+)h)?\s*(?:(\d+)m)?$/.exec(value);
+                if (value && runtime) {
+                    var minutes = Number(runtime[1] || 0) * 60 + Number(runtime[2] || 0);
+                    // Isolated: the English fallback in a right-to-left line.
+                    setText(node, "nodeValue", "\u2068" + (minutes >= 60
+                        ? fill(strings.hours, Math.floor(minutes / 60), minutes % 60)
+                        : fill(strings.minutes, minutes)) + "\u2069");
+                }
+            } else if (fact.classList.contains("mediaInfoOfficialRating")) {
+                var german = /^(?:FSK|DE)[\s-]*(\d{1,2})$/i.exec(value);
+                if (german) {
+                    setText(node, "nodeValue", german[1] + "+");
+                }
+            } else if (fact.classList.contains("starRatingContainer") && /^\d+(\.\d+)?$/.test(value)) {
+                try {
+                    setText(node, "nodeValue", Number(value).toLocaleString((document.documentElement.lang || "en").replace("_", "-"),
+                        { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+                } catch (e) {
+                    // Jellyfin's own number stays.
+                }
+            }
+        });
+    }
+
+    // Jellyfin leaves the tile of a picture-less item empty (data-src="").
+    // It takes the type's icon, as the library's placeholder cards do.
+    var TYPE_ICONS = {
+        Movie: "movie", Video: "videocam", MusicVideo: "music_video", Trailer: "movie",
+        Series: "tv", Season: "tv", Episode: "tv",
+        Program: "live_tv", TvChannel: "live_tv", LiveTvChannel: "live_tv", Recording: "live_tv",
+        Book: "book", AudioBook: "audiotrack", Audio: "audiotrack", MusicAlbum: "album",
+        MusicArtist: "person", Person: "person",
+        Photo: "photo", PhotoAlbum: "photo_album", Playlist: "queue_music"
+    };
+
+    function placeTypeIcon(page, item) {
+        var box = page.querySelector(".detailImageContainer .cardImageContainer");
+        if (!box) {
+            return;
+        }
+        var icon = box.querySelector(":scope > .glacier-type-icon");
+        var empty = item && !box.getAttribute("data-src") && !box.style.backgroundImage;
+        if (!empty) {
+            if (icon) {
+                icon.remove();
+            }
+            return;
+        }
+        var name = TYPE_ICONS[item.Type] || "folder";
+        var className = "material-icons cardImageIcon glacier-type-icon " + name;
+        if (!icon) {
+            icon = document.createElement("span");
+            icon.setAttribute("aria-hidden", "true");
+            box.appendChild(icon);
+        }
+        setText(icon, "className", className);
+    }
+
+    // With a position to resume from (Jellyfin then shows its replay button),
+    // that button is "From start", and a film's or episode's play button says
+    // what is left. Jellyfin's titles stay everywhere else.
+    function labelButtons(page, item) {
+        var replay = page.querySelector(".btnReplay");
+        // Live TV cannot be resumed, yet Jellyfin calls an airing programme's
+        // button "Resume": it takes the replay button's "Play".
+        if (replay && item && item.Type === "Program") {
+            var live = page.querySelector(".btnPlay");
+            if (live && replay.title) {
+                setText(live, "title", replay.title);
+            }
+            return;
+        }
+        if (!replay || replay.classList.contains("hide")) {
+            return;
+        }
+        var strings = detailStrings();
+        setText(replay, "title", strings.fromStart);
+        var play = page.querySelector(".btnPlay");
+        if (!play || !item || (item.Type !== "Movie" && item.Type !== "Episode")) {
+            return;
+        }
+        var mediaSource = selectedMediaSource(page, item);
+        var length = (mediaSource && mediaSource.RunTimeTicks) || item.RunTimeTicks;
+        var position = item.UserData && item.UserData.PlaybackPositionTicks;
+        if (position && length > position) {
+            setText(play, "title", fill(strings.resumeLeft, Math.max(1, Math.round((length - position) / 600000000))));
+        }
+    }
+
+    // The track chips show no label; it still names each chip's button.
+    var chipCount = 0;
+
+    function nameTrackChips(page) {
+        var containers = page.querySelectorAll(".trackSelections .selectContainer");
+        Array.prototype.forEach.call(containers, function (container) {
+            var label = container.querySelector(".selectLabel");
+            var trigger = container.querySelector(".glacier-select-trigger");
+            if (!label || !trigger || trigger.hasAttribute("aria-labelledby")) {
+                return;
+            }
+            chipCount += 1;
+            label.id = label.id || "glacier-chip-label-" + chipCount;
+            trigger.id = trigger.id || "glacier-chip-" + chipCount;
+            trigger.setAttribute("aria-labelledby", label.id + " " + trigger.id);
+        });
+    }
+
+    // Jellyfin rendered the facts line again (watched state, back from the
+    // player): the item's resume position may have changed with it.
+    function watchForRerender(page, id) {
+        var misc = page.querySelector(".itemMiscInfo-primary");
+        var first = misc && misc.firstElementChild;
+        if (!first || first.hasAttribute("data-glacier-seen")) {
+            return;
+        }
+        first.setAttribute("data-glacier-seen", "");
+        if (misc.getAttribute("data-glacier-item") === id && detailItemId === id) {
+            fetchDetailItem(id);
+        }
+        misc.setAttribute("data-glacier-item", id);
     }
 
     // Jellyfin Enhanced's audio languages: its own flag picture, the English
@@ -1227,12 +1383,19 @@
         }
         restyleAudioLanguages(page);
         labelTags(page);
-        groupDetailSections(page);
+        arrangeDetailPage(page);
+        formatFacts(page);
+        nameTrackChips(page);
         var item = loadDetailItem(id);
+        watchForRerender(page, id);
         if (item && item.Id && item.Id.replace(/-/g, "") === id.replace(/-/g, "")) {
             relabelTracks(page, item);
             placeTechBadge(page, item);
+        } else {
+            item = null;
         }
+        labelButtons(page, item);
+        placeTypeIcon(page, item);
     }
 
     function splitSheetTracks() {
@@ -1506,17 +1669,17 @@
         }
     };
 
-    // The design's own glyphs.
+    // The TV app's glyphs where it has one (GlacierIcons.kt), else the design's.
     var SELECTION_ICONS = {
-        played: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
-        collection: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
-        more: '<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>',
+        played: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z"/><path d="M8.2 12.3l2.5 2.6 5.1-5.4"/></svg>',
+        collection: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>',
+        more: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>',
         unplayed: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 10.7a2 2 0 0 0 2.8 2.8M9.4 5.3A9.6 9.6 0 0 1 12 5c5 0 9 4.5 9 7 0 .9-.6 2.1-1.6 3.3M6.3 6.7C3.9 8.2 3 10.2 3 11c0 1.7 1.8 4.2 4.6 5.8A9.7 9.7 0 0 0 12 18c1 0 2-.2 2.9-.5"/></svg>',
-        playlist: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h11M4 12h11M4 18h7M18 9v9M15 15h6"/></svg>',
+        playlist: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 6H3M11 12H3M16 18H3M18 9v6M21 12h-6"/></svg>',
         refresh: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.8 9.8 0 0 0-6.7 2.7L3 8M3 3v5h5M3 12a9 9 0 0 0 9 9 9.8 9.8 0 0 0 6.7-2.7L21 16M16 16h5v5"/></svg>',
         group: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v5l4 4v9M16 3v5l-4 4"/></svg>',
         invert: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4M3 6h18M7 22l-4-4 4-4M21 18H3"/></svg>',
-        remove: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>'
+        remove: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></svg>'
     };
 
     // multiSelect.js: GroupVersions is offered for these types of the first
@@ -1875,6 +2038,16 @@
         }
         if (!panel.glacierBar) {
             buildSelectionBar(panel);
+            panel.glacierRoute = window.location.hash;
+        }
+        // Jellyfin keeps the bar when the view is left (the back button), with
+        // the header still hidden behind it; its own close button ends the mode.
+        if (panel.glacierRoute !== window.location.hash) {
+            var close = panel.querySelector(".btnCloseSelectionPanel");
+            if (close) {
+                close.click();
+            }
+            return;
         }
         reflowSelectionBar(panel);
         var text = selectionText();
@@ -2145,6 +2318,776 @@
         }
     }
 
+    // ---- Player: the playback info card --------------------------------------
+    //
+    // Jellyfin's "Playback info" (.playerStats) is a short plain list. This
+    // turns it into the Android TV app's info card (InfoPanelFrame,
+    // TechnicalCards, ServerCards): a glass card with text tabs and tiles.
+    // Jellyfin replaces the inner HTML of .playerStats-stats on every
+    // timeupdate, so all nodes of ours are siblings of that list, which stays
+    // as the third tab. The server's facts come from this browser's own
+    // session and the item's media sources, asked for only while the card is
+    // open; the buffer and the dropped frames are read from the video.
+
+    var STATS_STRINGS = {
+        de: {
+            technical: "Technik", server: "Server", all: "Alle Werte", video: "Video", audio: "Ton",
+            subtitles: "Untertitel", display: "Bildschirm", buffer: "Puffer", off: "Aus", direct: "Direkt",
+            copied: "Kopiert", converted: "Umgewandelt", burned: "Vom Server ins Bild gebrannt",
+            drawn: "Im Player gezeichnet", embedded: "In der Datei", external: "Eigene Datei",
+            dropped: "Verworfene Frames", bitrate: "Bitrate", bits: "{0} Bit", decoded: "Dekodiert: {0}",
+            directPlay: "Direkte Wiedergabe", directStream: "Direct Stream", transcode: "Transkodierung",
+            why: "Warum", onServer: "Datei auf dem Server", toDevice: "Stream zum Gerät", file: "Datei",
+            stream: "Stream", container: "Container", rowDirect: "direkt", rowCopied: "kopiert",
+            rowConverted: "umgewandelt", rowRemuxed: "umgepackt", rowSent: "mitgeschickt",
+            rowBurned: "eingebrannt", asIs: "Datei wird unverändert gelesen", unchanged: "unverändert",
+            speed: "Tempo (Echtzeit = 1×)", encoder: "Encoder", software: "Software",
+            progress: "{0} % des Titels umgewandelt", seconds: "{0} s",
+            reasons: {
+                ContainerNotSupported: "Container wird nicht unterstützt",
+                VideoCodecNotSupported: "Video-Codec wird nicht unterstützt",
+                AudioCodecNotSupported: "Audio-Codec wird nicht unterstützt",
+                SubtitleCodecNotSupported: "Untertitelformat wird nicht unterstützt",
+                AudioIsExternal: "Ton liegt in eigener Datei",
+                SecondaryAudioNotSupported: "Zweite Tonspur wird nicht unterstützt",
+                VideoProfileNotSupported: "Videoprofil wird nicht unterstützt",
+                VideoLevelNotSupported: "Video-Level wird nicht unterstützt",
+                VideoResolutionNotSupported: "Auflösung wird nicht unterstützt",
+                VideoBitDepthNotSupported: "Farbtiefe wird nicht unterstützt",
+                VideoFramerateNotSupported: "Bildrate wird nicht unterstützt",
+                RefFramesNotSupported: "Zu viele Referenzbilder",
+                AnamorphicVideoNotSupported: "Anamorphes Video wird nicht unterstützt",
+                InterlacedVideoNotSupported: "Zeilensprungverfahren wird nicht unterstützt",
+                AudioChannelsNotSupported: "Zu viele Audiokanäle",
+                AudioProfileNotSupported: "Audioprofil wird nicht unterstützt",
+                AudioSampleRateNotSupported: "Abtastrate wird nicht unterstützt",
+                AudioBitDepthNotSupported: "Audio-Bittiefe wird nicht unterstützt",
+                ContainerBitrateExceedsLimit: "Bitrate über dem Limit",
+                VideoBitrateNotSupported: "Video-Bitrate zu hoch",
+                AudioBitrateNotSupported: "Audio-Bitrate zu hoch",
+                UnknownVideoStreamInfo: "Videodaten unbekannt",
+                UnknownAudioStreamInfo: "Audiodaten unbekannt",
+                DirectPlayError: "Direkte Wiedergabe fehlgeschlagen",
+                VideoRangeTypeNotSupported: "HDR-Format wird nicht unterstützt",
+                VideoCodecTagNotSupported: "Video-Codec-Kennung wird nicht unterstützt",
+                StreamCountExceedsLimit: "Zu viele Spuren",
+                VideoRotationNotSupported: "Gedrehtes Video wird nicht unterstützt"
+            }
+        },
+        en: {
+            technical: "Technical", server: "Server", all: "All values", video: "Video", audio: "Audio",
+            subtitles: "Subtitles", display: "Display", buffer: "Buffer", off: "Off", direct: "Direct",
+            copied: "Copied", converted: "Converted", burned: "Burned in by the server",
+            drawn: "Drawn by the player", embedded: "In the file", external: "Separate file",
+            dropped: "Dropped frames", bitrate: "Bitrate", bits: "{0} bit", decoded: "Decoded: {0}",
+            directPlay: "Direct play", directStream: "Direct stream", transcode: "Transcoding",
+            why: "Why", onServer: "File on the server", toDevice: "Stream to this device", file: "File",
+            stream: "Stream", container: "Container", rowDirect: "direct", rowCopied: "copied",
+            rowConverted: "converted", rowRemuxed: "repackaged", rowSent: "sent along",
+            rowBurned: "burned in", asIs: "The file is read as it is", unchanged: "unchanged",
+            speed: "Speed (real time = 1×)", encoder: "Encoder", software: "Software",
+            progress: "{0} % of the title converted", seconds: "{0} s",
+            reasons: {
+                ContainerNotSupported: "Container not supported",
+                VideoCodecNotSupported: "Video codec not supported",
+                AudioCodecNotSupported: "Audio codec not supported",
+                SubtitleCodecNotSupported: "Subtitle format not supported",
+                AudioIsExternal: "Audio is a separate file",
+                SecondaryAudioNotSupported: "Second audio track not supported",
+                VideoProfileNotSupported: "Video profile not supported",
+                VideoLevelNotSupported: "Video level not supported",
+                VideoResolutionNotSupported: "Resolution not supported",
+                VideoBitDepthNotSupported: "Colour depth not supported",
+                VideoFramerateNotSupported: "Frame rate not supported",
+                RefFramesNotSupported: "Too many reference frames",
+                AnamorphicVideoNotSupported: "Anamorphic video not supported",
+                InterlacedVideoNotSupported: "Interlaced video not supported",
+                AudioChannelsNotSupported: "Too many audio channels",
+                AudioProfileNotSupported: "Audio profile not supported",
+                AudioSampleRateNotSupported: "Sample rate not supported",
+                AudioBitDepthNotSupported: "Audio bit depth not supported",
+                ContainerBitrateExceedsLimit: "Bitrate above the limit",
+                VideoBitrateNotSupported: "Video bitrate too high",
+                AudioBitrateNotSupported: "Audio bitrate too high",
+                UnknownVideoStreamInfo: "Video details unknown",
+                UnknownAudioStreamInfo: "Audio details unknown",
+                DirectPlayError: "Direct play failed",
+                VideoRangeTypeNotSupported: "HDR format not supported",
+                VideoCodecTagNotSupported: "Video codec tag not supported",
+                StreamCountExceedsLimit: "Too many tracks",
+                VideoRotationNotSupported: "Rotated video not supported"
+            }
+        }
+    };
+
+    var STATS_TABS = ["technical", "server", "all"];
+    // Kept while the page lives.
+    var statsTab = "technical";
+    var statsCard = null;
+
+    function statsStrings() {
+        return /^de\b/i.test(document.documentElement.lang || "") ? STATS_STRINGS.de : STATS_STRINGS.en;
+    }
+
+    function statsNode(parent, tag, className, text) {
+        var node = parent.appendChild(document.createElement(tag));
+        node.className = className;
+        if (text) {
+            node.textContent = text;
+        }
+        return node;
+    }
+
+    // Nodes are updated in place and only when something changed: no
+    // flicker, and no endless loop with the page's MutationObserver. An empty
+    // text hides the node.
+    function statsText(node, text) {
+        var value = text == null ? "" : String(text);
+        if (node.textContent !== value) {
+            node.textContent = value;
+        }
+        statsShow(node, value !== "");
+    }
+
+    function statsShow(node, shown) {
+        if (node.hidden === !!shown) {
+            node.hidden = !shown;
+        }
+    }
+
+    function statsAttribute(node, name, value) {
+        if (node.getAttribute(name) !== value) {
+            node.setAttribute(name, value);
+        }
+    }
+
+    function statsJoin(parts) {
+        return parts.filter(function (part) { return part; }).join(" · ");
+    }
+
+    function statsNumber(value, digits) {
+        return value.toLocaleString(document.documentElement.lang || undefined, { maximumFractionDigits: digits });
+    }
+
+    function statsBitrate(bits) {
+        if (!(bits > 0)) {
+            return "";
+        }
+        return bits >= 1000000 ? statsNumber(bits / 1000000, 1) + " Mbit/s" : statsNumber(Math.round(bits / 1000), 0) + " kbit/s";
+    }
+
+    function statsSize(bytes) {
+        if (!(bytes > 0)) {
+            return "";
+        }
+        return bytes >= 1024 * 1024 * 1024 ? statsNumber(bytes / (1024 * 1024 * 1024), 1) + " GB" : formatSize(bytes);
+    }
+
+    function statsPill(node, text, tone) {
+        statsText(node, text);
+        statsAttribute(node, "data-tone", tone || "plain");
+    }
+
+    // A tile of the technical tab: label and status on top, headline, one
+    // detail line, fact rows.
+    function statsTile(parent, label, rowLabels) {
+        var tile = { node: statsNode(parent, "div", "glacier-stats-tile") };
+        var top = statsNode(tile.node, "div", "glacier-stats-tile-top");
+        statsNode(top, "span", "glacier-stats-label", label);
+        tile.pill = statsNode(top, "span", "glacier-stats-pill");
+        tile.headline = statsNode(tile.node, "div", "glacier-stats-headline");
+        tile.details = statsNode(tile.node, "div", "glacier-stats-details");
+        tile.rows = (rowLabels || []).map(function (rowLabel) {
+            var row = statsNode(tile.node, "div", "glacier-stats-fact");
+            statsNode(row, "span", "glacier-stats-fact-label", rowLabel);
+            return { node: row, value: statsNode(row, "span", "glacier-stats-fact-value") };
+        });
+        return tile;
+    }
+
+    function statsFillTile(tile, data) {
+        statsShow(tile.node, !!data);
+        if (!data) {
+            return;
+        }
+        statsPill(tile.pill, data.pill, data.tone);
+        statsText(tile.headline, data.headline || "–");
+        statsText(tile.details, data.details);
+        (data.rows || []).forEach(function (value, index) {
+            statsText(tile.rows[index].value, value);
+            statsShow(tile.rows[index].node, !!value);
+        });
+    }
+
+    function statsTableRow(table, label) {
+        var strings = statsStrings();
+        var row = { node: statsNode(table, "div", "glacier-stats-row") };
+        row.node.setAttribute("role", "row");
+        statsNode(row.node, "div", "glacier-stats-cell-label", label).setAttribute("role", "rowheader");
+        row.source = statsNode(row.node, "div", "glacier-stats-cell-source");
+        var middle = statsNode(row.node, "div", "glacier-stats-cell-change");
+        row.change = statsNode(middle, "span", "glacier-stats-pill");
+        row.stream = statsNode(row.node, "div", "glacier-stats-cell-stream");
+        [row.source, middle, row.stream].forEach(function (cell) { cell.setAttribute("role", "cell"); });
+        // Stacked on a narrow screen, where the table's head is gone.
+        row.source.setAttribute("data-label", strings.file);
+        row.stream.setAttribute("data-label", strings.stream);
+        return row;
+    }
+
+    function statsFillRow(row, data) {
+        statsShow(row.node, !!data);
+        if (!data) {
+            return;
+        }
+        // The cells keep their column when they have nothing to say.
+        [[row.source, data.source || "–"], [row.stream, data.stream || ""]].forEach(function (cell) {
+            if (cell[0].textContent !== cell[1]) {
+                cell[0].textContent = cell[1];
+            }
+        });
+        statsPill(row.change, data.change, data.tone);
+    }
+
+    function statsSelectTab(card, name, focus) {
+        statsTab = name;
+        renderStats(card);
+        if (focus) {
+            card.tabs[STATS_TABS.indexOf(name)].focus();
+        }
+    }
+
+    function buildStatsCard(host, content, list) {
+        var strings = statsStrings();
+        var card = { host: host, content: content, list: list, timer: 0, ticks: 0, generation: 0 };
+
+        var bar = card.bar = document.createElement("div");
+        bar.className = "glacier-stats-tabs";
+        bar.setAttribute("role", "tablist");
+        content.insertBefore(bar, list);
+        card.tabs = STATS_TABS.map(function (name) {
+            var tab = statsNode(bar, "button", "glacier-stats-tab", strings[name]);
+            tab.type = "button";
+            tab.id = "glacier-stats-tab-" + name;
+            tab.setAttribute("role", "tab");
+            tab.setAttribute("aria-controls", "glacier-stats-" + name);
+            tab.addEventListener("click", function () { statsSelectTab(card, name); });
+            return tab;
+        });
+
+        function panel(name) {
+            var node = document.createElement("div");
+            node.className = "glacier-stats-panel glacier-stats-" + name;
+            node.id = "glacier-stats-" + name;
+            node.setAttribute("role", "tabpanel");
+            node.setAttribute("aria-labelledby", "glacier-stats-tab-" + name);
+            content.insertBefore(node, list);
+            return node;
+        }
+
+        var technical = card.technical = panel("technical");
+        card.video = statsTile(technical, strings.video, [strings.dropped, strings.bitrate]);
+        card.audio = statsTile(technical, strings.audio);
+        card.subtitle = statsTile(technical, strings.subtitles);
+        card.display = statsTile(technical, strings.display);
+        var buffer = card.buffer = { node: statsNode(technical, "div", "glacier-stats-tile glacier-stats-buffer") };
+        statsNode(buffer.node, "span", "glacier-stats-label", strings.buffer);
+        buffer.fill = statsNode(statsNode(buffer.node, "span", "glacier-stats-bar"), "span", "glacier-stats-bar-fill");
+        buffer.seconds = statsNode(buffer.node, "span", "glacier-stats-seconds");
+
+        var server = card.server = panel("server");
+        var delivery = statsNode(server, "div", "glacier-stats-delivery");
+        card.delivery = statsNode(delivery, "span", "glacier-stats-pill glacier-stats-pill-large");
+        card.why = statsNode(delivery, "span", "glacier-stats-label", strings.why);
+        card.reasons = statsNode(delivery, "span", "glacier-stats-reasons");
+
+        var table = card.table = statsNode(server, "div", "glacier-stats-table");
+        table.setAttribute("role", "table");
+        var head = statsNode(table, "div", "glacier-stats-row glacier-stats-row-head");
+        head.setAttribute("role", "row");
+        ["", strings.onServer, "", strings.toDevice].forEach(function (text) {
+            statsNode(head, "div", "glacier-stats-label", text).setAttribute("role", "columnheader");
+        });
+        card.rows = [strings.container, strings.video, strings.audio, strings.subtitles, strings.bitrate]
+            .map(function (label) { return statsTableRow(table, label); });
+
+        var work = card.work = statsNode(server, "div", "glacier-stats-tile glacier-stats-work");
+        function stat(label) {
+            var node = statsNode(work, "div", "glacier-stats-stat");
+            var value = statsNode(node, "div", "glacier-stats-stat-value");
+            statsNode(node, "div", "glacier-stats-stat-label", label);
+            return { node: node, value: value };
+        }
+        card.speed = stat(strings.speed);
+        card.encoder = stat(strings.encoder);
+        var progress = card.progress = { node: statsNode(work, "div", "glacier-stats-progress") };
+        progress.label = statsNode(progress.node, "div", "glacier-stats-label");
+        progress.fill = statsNode(statsNode(progress.node, "div", "glacier-stats-bar"), "div", "glacier-stats-bar-fill");
+
+        list.id = "glacier-stats-all";
+        list.setAttribute("role", "tabpanel");
+        list.setAttribute("aria-labelledby", "glacier-stats-tab-all");
+
+        host.classList.add("glacier-stats-host");
+        // Switching the info off only sets .hide, which the page's
+        // childList observer does not see.
+        card.observer = new MutationObserver(schedule);
+        card.observer.observe(host, { attributes: true, attributeFilter: ["class"] });
+        return card;
+    }
+
+    // The TranscodingInfo of the session counts only while the server says it
+    // does not play the file itself.
+    function statsPlayback(card) {
+        var session = card.session;
+        var playing = session.NowPlayingItem;
+        var state = session.PlayState || {};
+        var item = card.item && card.item.Id === playing.Id ? card.item : null;
+        var sources = (item && item.MediaSources) || [];
+        var source = sources.filter(function (s) { return s.Id === state.MediaSourceId; })[0] || sources[0] || null;
+        var streams = (source && source.MediaStreams && source.MediaStreams.length ? source.MediaStreams : playing.MediaStreams) || [];
+        var method = state.PlayMethod || "DirectPlay";
+        var info = method === "DirectPlay" ? null : session.TranscodingInfo || null;
+        if (method === "Transcode" && info && info.IsVideoDirect && info.IsAudioDirect) {
+            method = "DirectStream";
+        }
+
+        function first(type, index) {
+            var ofType = streams.filter(function (s) { return s.Type === type; });
+            return ofType.filter(function (s) { return s.Index === index; })[0] || null;
+        }
+
+        var video = streams.filter(function (s) { return s.Type === "Video"; })[0] || null;
+        var audio = first("Audio", state.AudioStreamIndex) ||
+            streams.filter(function (s) { return s.Type === "Audio"; })[0] || null;
+        var subtitle = first("Subtitle", state.SubtitleStreamIndex);
+
+        // "copied", "converted" or "direct"; "" while the server has not said.
+        function way(flag) {
+            if (method === "DirectPlay") {
+                return "direct";
+            }
+            if (method === "DirectStream") {
+                return "copied";
+            }
+            return info ? (info[flag] ? "copied" : "converted") : "";
+        }
+
+        var reasons = (info && info.TranscodeReasons) || [];
+        if (typeof reasons === "string") {
+            reasons = reasons.split(",").map(function (r) { return r.trim(); }).filter(function (r) { return r; });
+        }
+        var playback = {
+            source: source, video: video, audio: audio, subtitle: subtitle, method: method, info: info,
+            videoWay: way("IsVideoDirect"), audioWay: way("IsAudioDirect"), reasons: reasons
+        };
+        playback.burned = !!subtitle && statsBurned(playback);
+        return playback;
+    }
+
+    // The session does not say how the subtitle reaches the picture. The
+    // player's own request for the stream does ("SubtitleMethod=Encode");
+    // without it, the server's reason for converting.
+    function statsBurned(playback) {
+        if (playback.videoWay !== "converted") {
+            return false;
+        }
+        var requests = window.performance && performance.getEntriesByType ? performance.getEntriesByType("resource") : [];
+        for (var i = requests.length - 1; i >= 0; i--) {
+            if (requests[i].name.indexOf("master.m3u8") !== -1) {
+                return /[?&]SubtitleMethod=Encode\b/i.test(requests[i].name);
+            }
+        }
+        return playback.reasons.indexOf("SubtitleCodecNotSupported") !== -1;
+    }
+
+    // What the transcoder makes of a stream. The picture with its exact size,
+    // as the app writes it: a step like "480p" for 960x540 reads as wrong.
+    function statsTargetVideo(info) {
+        var codec = (info.VideoCodec || "").toLowerCase();
+        return statsJoin([
+            VIDEO_CODECS[codec] || codec.toUpperCase(),
+            info.Width && info.Height ? info.Width + "×" + info.Height : ""
+        ]);
+    }
+
+    function statsTargetAudio(info) {
+        return info.AudioCodec ? audioText({ Codec: info.AudioCodec, Channels: info.AudioChannels }) : "";
+    }
+
+    function statsVideoElement() {
+        return document.querySelector("video.htmlvideoplayer");
+    }
+
+    function statsFrameRate(stream) {
+        return stream ? stream.RealFrameRate || stream.AverageFrameRate || 0 : 0;
+    }
+
+    function renderTechnical(card, playback) {
+        var strings = statsStrings();
+        var video = playback && playback.video;
+        var audio = playback && playback.audio;
+        var subtitle = playback && playback.subtitle;
+        var info = playback && playback.info;
+        var element = statsVideoElement();
+        var ways = { direct: strings.direct, copied: strings.copied, converted: strings.converted };
+
+        function tone(way) {
+            return way === "converted" ? "warn" : "ok";
+        }
+
+        var converted = video && playback.videoWay === "converted";
+        var quality = element && element.getVideoPlaybackQuality ? element.getVideoPlaybackQuality() : null;
+        var fps = statsFrameRate(video);
+        statsFillTile(card.video, video ? {
+            pill: ways[playback.videoWay],
+            tone: tone(playback.videoWay),
+            headline: converted ? statsTargetVideo(info) : videoText(video) || (video.Codec || "").toUpperCase(),
+            // A conversion's depth and range are not reported.
+            details: statsJoin([
+                fps ? statsNumber(fps, 3) + " fps" : "",
+                !converted && video.BitDepth ? strings.bits.replace("{0}", video.BitDepth) : "",
+                converted ? "" : rangeText(video)
+            ]),
+            rows: [
+                quality ? statsNumber(quality.droppedVideoFrames, 0) : "",
+                converted ? "" : statsBitrate(video.BitRate)
+            ]
+        } : null);
+
+        var audioConverted = audio && playback.audioWay === "converted";
+        statsFillTile(card.audio, audio ? {
+            pill: ways[playback.audioWay],
+            tone: tone(playback.audioWay),
+            headline: statsJoin([
+                localLanguageName(trackLanguage(audio).code, trackLanguage(audio).variant),
+                audioConverted ? statsTargetAudio(info) : audioText(audio)
+            ]),
+            details: audioConverted ? "" : statsJoin([
+                audio.SampleRate ? statsNumber(audio.SampleRate / 1000, 1) + " kHz" : "",
+                statsBitrate(audio.BitRate)
+            ])
+        } : null);
+
+        var parts = subtitle ? trackParts(subtitle) : null;
+        statsFillTile(card.subtitle, video ? {
+            pill: subtitle ? (playback.burned ? strings.burned : strings.drawn) : "",
+            tone: playback.burned ? "warn" : "plain",
+            headline: parts ? statsJoin([parts.name].concat(parts.marks)) : strings.off,
+            details: subtitle ? statsJoin([
+                subtitleText(subtitle),
+                playback.burned ? "" : subtitle.IsExternal ? strings.external : strings.embedded
+            ]) : ""
+        } : null);
+
+        var ratio = window.devicePixelRatio || 1;
+        statsFillTile(card.display, element && element.videoWidth ? {
+            headline: Math.round(element.clientWidth * ratio) + "×" + Math.round(element.clientHeight * ratio),
+            details: strings.decoded.replace("{0}", element.videoWidth + "×" + element.videoHeight)
+        } : null);
+    }
+
+    // How far the video is buffered ahead of where it plays.
+    function renderBuffer(card) {
+        var element = statsVideoElement();
+        // Some files are read without the browser reporting any range; the
+        // row stays out then rather than claim an empty buffer.
+        var known = !!(element && element.buffered && element.buffered.length);
+        var seconds = 0;
+        if (known) {
+            for (var i = 0; i < element.buffered.length; i++) {
+                if (element.buffered.start(i) <= element.currentTime + 0.5 && element.buffered.end(i) >= element.currentTime) {
+                    seconds = Math.max(0, element.buffered.end(i) - element.currentTime);
+                }
+            }
+        }
+        statsShow(card.buffer.node, known);
+        var width = (Math.min(1, seconds / 60) * 100).toFixed(1) + "%";
+        if (card.buffer.fill.style.width !== width) {
+            card.buffer.fill.style.width = width;
+        }
+        statsText(card.buffer.seconds, statsStrings().seconds.replace("{0}", Math.floor(seconds)));
+    }
+
+    function renderServer(card, playback) {
+        var strings = statsStrings();
+        var source = playback.source;
+        var video = playback.video;
+        var audio = playback.audio;
+        var subtitle = playback.subtitle;
+        var info = playback.info;
+        var direct = playback.method === "DirectPlay";
+
+        statsPill(card.delivery, direct ? strings.directPlay :
+            playback.method === "DirectStream" ? strings.directStream : strings.transcode, direct ? "ok" : "warn");
+        var reasons = direct ? [] : playback.reasons;
+        statsShow(card.why, reasons.length > 0);
+        var key = reasons.join(",");
+        if (card.reasons.getAttribute("data-reasons") !== key) {
+            card.reasons.setAttribute("data-reasons", key);
+            card.reasons.textContent = "";
+            reasons.forEach(function (reason) {
+                statsNode(card.reasons, "span", "glacier-stats-pill", strings.reasons[reason] || reason);
+            });
+        }
+
+        var ways = {
+            direct: [strings.rowDirect, "ok"], copied: [strings.rowCopied, "ok"], converted: [strings.rowConverted, "warn"]
+        };
+        function row(way, sourceText, streamText) {
+            var change = ways[way] || ["", "plain"];
+            return {
+                source: sourceText,
+                change: change[0],
+                tone: change[1],
+                stream: direct ? "" : way === "copied" ? strings.unchanged : streamText || "–"
+            };
+        }
+
+        var container = source && source.Container ? source.Container.split(",")[0].toUpperCase() : "";
+        var file = statsJoin([container, statsSize(source && source.Size)]);
+        statsFillRow(card.rows[0], file ? {
+            source: file,
+            change: direct ? strings.rowDirect : strings.rowRemuxed,
+            tone: direct ? "ok" : "plain",
+            stream: direct ? strings.asIs : ((info && info.Container) || "").toUpperCase() || "–"
+        } : null);
+        statsFillRow(card.rows[1], video ? row(playback.videoWay,
+            videoText(video) || (video.Codec || "").toUpperCase(), info ? statsTargetVideo(info) : "") : null);
+        statsFillRow(card.rows[2], audio ? row(playback.audioWay,
+            statsJoin([audioText(audio), localLanguageName(trackLanguage(audio).code, trackLanguage(audio).variant)]),
+            info ? statsTargetAudio(info) : "") : null);
+        var subtitleRow = null;
+        if (subtitle) {
+            var change = playback.burned ? [strings.rowBurned, "warn", strings.burned] :
+                subtitle.IsExternal ? [strings.rowSent, "ok", strings.external] :
+                    [direct ? strings.rowDirect : strings.rowCopied, "ok", strings.drawn];
+            subtitleRow = {
+                source: statsJoin([subtitleText(subtitle),
+                    localLanguageName(trackLanguage(subtitle).code, trackLanguage(subtitle).variant)]),
+                change: change[0],
+                tone: change[1],
+                stream: direct ? "" : change[2]
+            };
+        }
+        statsFillRow(card.rows[3], subtitleRow);
+        var bitrate = statsBitrate(source && source.Bitrate);
+        statsFillRow(card.rows[4], bitrate ? {
+            source: bitrate,
+            stream: direct ? "" : statsBitrate(info && info.Bitrate) || "–"
+        } : null);
+        statsShow(card.table, card.rows.some(function (r) { return !r.node.hidden; }));
+
+        statsShow(card.work, !!info);
+        if (!info) {
+            return;
+        }
+        var fps = statsFrameRate(video);
+        var speed = !info.Framerate ? "" : fps ?
+            statsNumber(info.Framerate / fps, 1) + "×" : statsNumber(info.Framerate, 0) + " fps";
+        statsShow(card.speed.node, !!speed);
+        statsText(card.speed.value, speed);
+        var hardware = info.HardwareAccelerationType;
+        statsText(card.encoder.value, hardware && String(hardware).toLowerCase() !== "none" ?
+            String(hardware).toUpperCase() : strings.software);
+        var done = info.CompletionPercentage;
+        statsShow(card.progress.node, done != null);
+        if (done != null) {
+            statsText(card.progress.label, strings.progress.replace("{0}", Math.round(done)));
+            var width = Math.max(0, Math.min(100, done)).toFixed(1) + "%";
+            if (card.progress.fill.style.width !== width) {
+                card.progress.fill.style.width = width;
+            }
+        }
+    }
+
+    // "Skip intro" stays where it is, over the card's lower corner. While it
+    // is there, the scrolled area gets that much room at its end, so nothing
+    // stays hidden behind it.
+    function statsClearSkip(card) {
+        var button = document.querySelector(".skip-button-container > .skip-button");
+        var skip = button && !button.classList.contains("hide") && !button.classList.contains("skip-button-hidden") &&
+            window.getComputedStyle(button).visibility !== "hidden" ? button.getBoundingClientRect() : null;
+        [card.technical, card.server, card.list].forEach(function (area) {
+            var box = area.getBoundingClientRect();
+            var room = 0;
+            if (skip && skip.width && box.height && skip.left < box.right && skip.right > box.left) {
+                room = Math.max(0, Math.min(box.height - 40, Math.ceil(box.bottom - skip.top) + 8));
+            }
+            var padding = room ? room + "px" : "";
+            if (area.style.paddingBottom !== padding) {
+                area.style.paddingBottom = padding;
+            }
+        });
+    }
+
+    // Without an answer from the server the card shows Jellyfin's own list,
+    // not empty tiles.
+    function renderStats(card) {
+        var tab = card.failed ? "all" : statsTab;
+        statsAttribute(card.content, "data-glacier-tab", tab);
+        statsShow(card.bar, !card.failed);
+        card.tabs.forEach(function (node, index) {
+            var chosen = STATS_TABS[index] === tab;
+            statsAttribute(node, "aria-selected", chosen ? "true" : "false");
+            statsAttribute(node, "tabindex", chosen ? "0" : "-1");
+        });
+        var playback = card.session ? statsPlayback(card) : null;
+        statsShow(card.technical, tab === "technical" && !!playback);
+        statsShow(card.server, tab === "server" && !!playback);
+        if (playback) {
+            renderTechnical(card, playback);
+            renderBuffer(card);
+            renderServer(card, playback);
+        }
+        statsClearSkip(card);
+    }
+
+    function statsOpen(card) {
+        return card.host.isConnected && !card.host.classList.contains("hide");
+    }
+
+    function fetchStats(card) {
+        var apiClient = window.ApiClient;
+        if (!apiClient || typeof apiClient.getSessions !== "function") {
+            card.failed = !card.session;
+            return;
+        }
+        var generation = card.generation;
+        function current() {
+            return card.generation === generation && statsOpen(card);
+        }
+        apiClient.getSessions({ deviceId: apiClient.deviceId() }).then(function (sessions) {
+            if (!current()) {
+                return;
+            }
+            var session = (sessions || []).filter(function (s) { return s.NowPlayingItem; })[0];
+            if (!session) {
+                card.failed = !card.session;
+                renderStats(card);
+                return;
+            }
+            card.session = session;
+            card.failed = false;
+            renderStats(card);
+            var id = session.NowPlayingItem.Id;
+            if (card.itemId !== id) {
+                card.itemId = id;
+                apiClient.getItem(apiClient.getCurrentUserId(), id).then(function (item) {
+                    if (current() && card.itemId === id) {
+                        card.item = item;
+                        renderStats(card);
+                    }
+                }, function () {
+                    // Container, size and bitrate stay out; asked again.
+                    if (current()) {
+                        card.itemId = null;
+                    }
+                });
+            }
+        }, function () {
+            if (current()) {
+                card.failed = !card.session;
+                renderStats(card);
+            }
+        });
+    }
+
+    // Once a second the values of this browser, every other time the server's.
+    function tickStats(card) {
+        if (!statsOpen(card)) {
+            stopStats(card);
+            return;
+        }
+        card.ticks++;
+        if (card.ticks % 2 === 0) {
+            fetchStats(card);
+        }
+        if (!card.session && card.ticks >= 3) {
+            card.failed = true;
+        }
+        renderStats(card);
+    }
+
+    function stopStats(card) {
+        if (card.timer) {
+            window.clearInterval(card.timer);
+            card.timer = 0;
+            card.generation++;
+        }
+    }
+
+    function enhancePlayerStats() {
+        var host = document.querySelector(".playerStats");
+        if (statsCard && statsCard.host !== host) {
+            stopStats(statsCard);
+            statsCard.observer.disconnect();
+            statsCard = null;
+        }
+        if (!host) {
+            return;
+        }
+        if (!statsCard) {
+            var content = host.querySelector(".playerStats-content");
+            var list = content && content.querySelector(":scope > .playerStats-stats");
+            // Only with Glacier's stylesheet: a user may have switched the
+            // server's CSS off.
+            if (!list || !window.getComputedStyle(host).getPropertyValue("--glacier-void-channel")) {
+                return;
+            }
+            statsCard = buildStatsCard(host, content, list);
+        }
+        var card = statsCard;
+        if (!statsOpen(card)) {
+            stopStats(card);
+        } else if (!card.timer) {
+            card.ticks = 0;
+            card.failed = false;
+            card.timer = window.setInterval(function () { tickStats(card); }, 1000);
+            renderStats(card);
+            fetchStats(card);
+        }
+    }
+
+    // While the card's tabs (or its close button) have the keyboard, keys are
+    // the card's: the player would seek with the arrows and pause with space.
+    // Escape, Back and Tab stay the page's, and on TV up and down, which move
+    // the focus out.
+    function statsKeys(event) {
+        var target = event.target;
+        if (!statsCard || !target || !target.closest ||
+            !target.closest(".glacier-stats-tabs, .glacier-stats-host .playerStats-closeButton")) {
+            return;
+        }
+        var key = event.key;
+        if (key === "Tab" || key === "Escape" || key === "BrowserBack" || key === "GoBack" ||
+            (/^Arrow(Up|Down)$/.test(key) && document.documentElement.classList.contains("layout-tv"))) {
+            return;
+        }
+        event.stopImmediatePropagation();
+        var tab = target.closest(".glacier-stats-tab");
+        if (event.type !== "keydown" || !tab || !/^(Arrow|Home$|End$)/.test(key)) {
+            return;
+        }
+        event.preventDefault();
+        var index = statsCard.tabs.indexOf(tab);
+        var step = document.documentElement.dir === "rtl" ? -1 : 1;
+        if (key === "ArrowLeft") {
+            index -= step;
+        } else if (key === "ArrowRight") {
+            index += step;
+        } else if (key === "Home") {
+            index = 0;
+        } else if (key === "End") {
+            index = STATS_TABS.length - 1;
+        }
+        index = Math.max(0, Math.min(STATS_TABS.length - 1, index));
+        statsSelectTab(statsCard, STATS_TABS[index], true);
+    }
+
+    window.addEventListener("keydown", statsKeys, true);
+    window.addEventListener("keyup", statsKeys, true);
+
     // The guide's line at the current time (the Android TV app's GuideGrid
     // and TimeHeader). jellyfin-web 12 draws none. Each programme cell sits
     // at an inline `left` in percent of a row that spans the guide's whole
@@ -2192,6 +3135,69 @@
         }
     }
 
+    // The classic list pages (#/list) carry the library's name nowhere in the
+    // modern layout, only in the document title; put it at the start of their
+    // toolbar, where the modern library pages have theirs.
+    function titleListPages() {
+        if ((window.location.hash || "").indexOf("#/list") !== 0) {
+            return;
+        }
+        var bar = document.querySelector(".libraryPage:not(.hide) .itemsViewSettingsContainer");
+        if (!bar) {
+            return;
+        }
+        var title = bar.querySelector(".glacier-list-title");
+        if (!title) {
+            title = document.createElement("h1");
+            title.className = "glacier-list-title";
+            bar.insertBefore(title, bar.firstChild);
+        }
+        if (title.textContent !== document.title) {
+            title.textContent = document.title;
+        }
+    }
+
+    // A contents entry's or a section's path inside the book, without anchor.
+    function bookPath(href) {
+        return new URL((href || "").split("#")[0].replace(/^\/+/, ""), "http://book/").pathname;
+    }
+
+    // jellyfin-web's contents dialog has no heading and does not say where the
+    // reader is. The heading is the reader's own button title, so it is
+    // localized. The current chapter is read from the rendered section's
+    // canonical link (epub.js writes it), and marked only if exactly one entry
+    // points at that file - several anchors in one file, or a file without an
+    // entry of its own, stay unmarked rather than wrong.
+    function enhanceBookContents() {
+        var dialog = document.getElementById("dialogToc");
+        var bar = dialog && dialog.querySelector(".topRightActionButtons");
+        if (!bar || bar.querySelector(".glacier-toc-title")
+            || !window.getComputedStyle(dialog).getPropertyValue("--glacier-void-channel")) {
+            return;
+        }
+        var icon = document.querySelector("#bookPlayer button > .material-icons.toc");
+        var title = document.createElement("h2");
+        title.className = "glacier-toc-title";
+        title.textContent = (icon && icon.parentNode.title) || "";
+        bar.insertBefore(title, bar.firstChild);
+
+        var frames = document.querySelectorAll("#bookPlayerContainer iframe");
+        var page = frames.length === 1 && frames[0].contentDocument;
+        var canonical = page && page.querySelector('link[rel="canonical"]');
+        if (!canonical) {
+            return;
+        }
+        var path = bookPath(canonical.getAttribute("href"));
+        var matches = Array.prototype.filter.call(dialog.querySelectorAll(".toc a[href]"), function (link) {
+            return bookPath(link.getAttribute("href")) === path;
+        });
+        if (matches.length === 1) {
+            matches[0].setAttribute("aria-current", "location");
+            var list = dialog.querySelector(".toc");
+            list.scrollTop = matches[0].offsetTop - (list.clientHeight - matches[0].offsetHeight) / 2;
+        }
+    }
+
     function markGuideNow() {
         var guide = document.querySelector(".page:not(.hide) .tvguide");
         var grid = guide ? guide.querySelector(".programGrid") : null;
@@ -2212,6 +3218,74 @@
         }
     }
 
+    // ---- Music player ------------------------------------------------------
+    //
+    // The lyrics page lies on the playing song's blurred cover, as the Android
+    // TV app's full screen. The bar is the one place in the DOM that says what
+    // plays, so its picture is asked for again, larger. Two copies: glacier.css
+    // puts the second over the lines as the fade at top and bottom.
+    var watchedBarImage = null;
+
+    function placeLyricsCover() {
+        var page = (window.location.hash || "").indexOf("#/lyrics") === 0 ?
+            document.querySelector("#lyricPage:not(.hide)") : null;
+        Array.prototype.forEach.call(document.querySelectorAll(".glacier-lyrics-cover"), function (cover) {
+            if (cover.parentNode !== page) {
+                cover.remove();
+            }
+        });
+        if (!page) {
+            return;
+        }
+        var image = document.querySelector(".nowPlayingBar .nowPlayingImage");
+        // A new song changes only the style, which the page-wide observer
+        // does not report.
+        if (image && image !== watchedBarImage) {
+            watchedBarImage = image;
+            new MutationObserver(schedule).observe(image, { attributes: true, attributeFilter: ["style"] });
+        }
+        var match = image && /url\("?([^")]+)"?\)/.exec(image.style.backgroundImage);
+        var css = "none";
+        if (match) {
+            var url = new URL(match[1], window.location.href);
+            url.searchParams.delete("height");
+            url.searchParams.set("maxWidth", "600");
+            css = "url(\"" + url.href + "\")";
+        }
+        if (!page.querySelector(":scope > .glacier-lyrics-cover")) {
+            ["glacier-lyrics-cover", "glacier-lyrics-cover glacier-lyrics-fade"].forEach(function (className) {
+                var cover = page.appendChild(document.createElement("div"));
+                cover.className = className;
+                cover.setAttribute("aria-hidden", "true");
+            });
+        }
+        Array.prototype.forEach.call(page.querySelectorAll(":scope > .glacier-lyrics-cover"), function (cover) {
+            if (cover.style.getPropertyValue("--glacier-lyrics-cover") !== css) {
+                cover.style.setProperty("--glacier-lyrics-cover", css);
+            }
+        });
+    }
+
+    // The queue has no heading of its own, and Jellyfin asks for a 300px cover
+    // where glacier.css shows it larger.
+    function enhanceQueuePage() {
+        var page = document.querySelector("#nowPlayingPage:not(.hide)");
+        if (!page) {
+            return;
+        }
+        var bar = page.querySelector(".playlistSectionButton");
+        if (bar && !bar.querySelector(".glacier-queue-title")) {
+            var title = document.createElement("h2");
+            title.className = "glacier-queue-title";
+            title.textContent = detailStrings().queue;
+            bar.insertBefore(title, bar.firstChild);
+        }
+        var cover = page.querySelector("img.nowPlayingPageImage[src*=\"maxHeight=300&\"]");
+        if (cover) {
+            cover.src = cover.getAttribute("src").replace("maxHeight=300&", "maxHeight=720&");
+        }
+    }
+
     var scheduled = false;
     function schedule() {
         if (!scheduled) {
@@ -2227,16 +3301,19 @@
                 addCancelToUntitledDialogs();
                 enhanceSelectionBar();
                 enhancePlayerOsd();
+                enhancePlayerStats();
+                titleListPages();
                 markGuideNow();
+                enhanceBookContents();
+                placeLyricsCover();
+                enhanceQueuePage();
                 enhanceDetailPage();
-                update();
+                placeBackdrop();
+                resetMainButtonsScroll();
             });
         }
     }
 
-    // Jellyfin clears the container after its own item request returns,
-    // which may be after ours - so an emptied container is filled again as
-    // long as the same detail page is still showing.
     new MutationObserver(schedule).observe(document.documentElement, {
         childList: true,
         subtree: true

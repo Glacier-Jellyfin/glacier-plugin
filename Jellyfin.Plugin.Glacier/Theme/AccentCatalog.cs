@@ -31,11 +31,11 @@ internal static class AccentCatalog
     /// <remarks>
     /// Held separately from the lookup because <see cref="Dictionary{TKey,
     /// TValue}"/> does not guarantee enumeration order, and this is the order
-    /// the accents are offered in: the default first, then from the most
-    /// literal reading of "glacier" to the least.
+    /// the accents are offered in: the default first, then the order the
+    /// Android TV app offers them in.
     /// </remarks>
     private static readonly string[] _order =
-        [DefaultId, "firn", "blueice", "aurora", "polarnight"];
+        [DefaultId, "alpenglow", "dawn", "midnightsun", "aurora", "blueice", "polarnight", "twilight", "firn"];
 
     /// <summary>
     /// Gets the accent identifiers, in the order they should be offered.

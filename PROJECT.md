@@ -40,7 +40,9 @@ push to `main`. A push to `main` that bumps `version:` in `build.yaml` also
 tags `v<version>`, packages the zip, publishes a GitHub release and writes the
 new entry into `manifest.json`, which it commits to `main`. The repository
 URL users add to Jellyfin is that file on `main`. `changelog` in `build.yaml`
-holds **only** the new version's changes. `images/glacier.png` ships in the
+holds **only** the new version's changes. Versions are semantic
+(`MAJOR.MINOR.PATCH`, tag `v1.0.0`); the scripts add the fourth part Jellyfin
+expects. `images/glacier.png` ships in the
 zip; `imageUrl` must end in the same file name (the release fails otherwise).
 
 ## Rules
@@ -48,7 +50,8 @@ zip; `imageUrl` must end in the same file name (the release fails otherwise).
 - **The look follows the Android TV app** (ADR-0007). Where the web has more,
   derive from its parts, not from own taste. **Ask before deviating** or when
   deriving needs a real design choice. Hover = solid accent with void ink,
-  buttons also frame + 5%. Icons are Lucide (ADR-0003).
+  buttons also frame + 5%. Icons are the app's own glyphs, Lucide where it has
+  none (ADR-0003).
 - **Never overwrite `BrandingOptions.CustomCss` wholesale.** Merge only the
   delimited block `/* >>> Glacier Theme >>> */ … /* <<< Glacier Theme <<< */`;
   disabling removes exactly that block. Save only when the string changed.
@@ -57,7 +60,8 @@ zip; `imageUrl` must end in the same file name (the release fails otherwise).
   (`data-glacier`, `-icons`, `-selects`, `-details`, `-preferences`,
   `-dashboard`) before the last `</body>`, original bytes on any error, other
   plugins' tags untouched.
-- `Web/glacier-icons.css` is generated — edit `scripts/lucide-icons.map.json`,
+- `Web/glacier-icons.css` is generated — edit `scripts/lucide-icons.map.json`
+  (`glacier:<name>` = app glyph in `scripts/glacier-icons.json`),
   run `python scripts/build_lucide_icons.py`.
 - Enumerated settings are string ids with a catalog and fallback, never C#
   enums (`XmlSerializer` throws on unknown values).

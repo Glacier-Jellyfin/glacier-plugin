@@ -21,7 +21,7 @@
  * needs 4.5:
  *
  *   accent as text on the page   7.88
- *   button label on hover fill   4.65
+ *   button label on hover fill   4.50
  */
 html:root {
   --glacier-accent-channel: 56 182 224;      /* #38b6e0 */

@@ -3,9 +3,8 @@
  *
  * Loaded by the <script data-glacier> tag Glacier inserts into index.html
  * (ADR-0001); its settings are that tag's data-* attributes (ADR-0002). The
- * look is transcribed from the reference prototype ("Jellyfin Theme Abyss
- * Glacier", Claude Design c31f9989), home screen hero: values below are its
- * literals, not a reinterpretation.
+ * look follows the Android TV app's home hero (home/Spotlight.kt,
+ * ui/Backdrop.kt), sizes at three quarters of its 1920 layout (ADR-0007).
  *
  * Runs against jellyfin-web's legacy home page (#indexPage > #homeTab >
  * .sections), which 12.0 still renders inside the modern layout. Everything
@@ -46,8 +45,8 @@
     };
 
     var STRINGS = {
-        en: { region: "Spotlight", play: "Play", resume: "Resume", continuing: "Continue watching", left: "{0} min left · Resume where you left off", more: "More info", previous: "Previous title", next: "Next title", show: "Show title {0}" },
-        de: { region: "Spotlight", play: "Abspielen", resume: "Fortsetzen", continuing: "Weiterschauen", left: "Noch {0} Min. · Fortsetzen an der letzten Stelle", more: "Mehr Info", previous: "Vorheriger Titel", next: "Nächster Titel", show: "Titel {0} anzeigen" }
+        en: { region: "Spotlight", play: "Play", resume: "Resume", continuing: "Continue watching", left: "{0} min left", more: "More info", favorite: "Favorite", resumeEpisode: "Resume · S{0} E{1}", episode: "S{0} · E{1}", special: "Specials · E{0}", hours: "{0} h {1} min", minutes: "{0} min", previous: "Previous title", next: "Next title", show: "Show title {0}" },
+        de: { region: "Spotlight", play: "Abspielen", resume: "Fortsetzen", continuing: "Weiterschauen", left: "Noch {0} Min.", more: "Mehr Info", favorite: "Favorit", resumeEpisode: "Fortsetzen · S{0} F{1}", episode: "S{0} · F{1}", special: "Specials · F{0}", hours: "{0} Std. {1} Min.", minutes: "{0} Min.", previous: "Vorheriger Titel", next: "Nächster Titel", show: "Titel {0} anzeigen" }
     };
 
     // Resolved on each render, not at load: jellyfin-web sets <html lang>
@@ -60,43 +59,77 @@
     var FIELDS = "Overview,Genres,OfficialRating,CommunityRating,RunTimeTicks,ProductionYear,UserData,ParentBackdropImageTags,SeriesId,PremiereDate,DateCreated";
     var TICKS_PER_MINUTE = 600000000;
     var NARROW = "(max-width: 860px)";
+    var MAX_SCALE = 1.35;
+
+    // A length of the wide layout, grown on large windows (see scaleToWindow).
+    function scaled(pixels) {
+        return "calc(" + pixels + "px * var(--gs-scale, 1))";
+    }
 
     var CSS = [
-        ".glacier-spotlight{position:relative;height:70vh;height:min(max(70vh,420px),100vh);overflow:hidden;margin-bottom:32px;color:var(--glacier-ice,#eaf3f8);font-family:var(--glacier-font-body,Manrope,sans-serif);}",
+        // No taller than the content needs (user's call, 2026-12-31): 490px at
+        // scale 1, of which the content's 397px grow with the scale while the
+        // room for the header above does not.
+        ".glacier-spotlight{position:relative;height:calc(93px + 397px * var(--gs-scale, 1));overflow:hidden;margin-bottom:32px;background-color:var(--glacier-void,#0a1420);--gs-toward-end:90deg;color:var(--glacier-ice,#eaf3f8);font-family:var(--glacier-font-body,Manrope,sans-serif);}",
         ".glacier-spotlight[hidden],.glacier-spotlight [hidden]{display:none !important;}",
-        ".glacier-spotlight .gs-badge{display:flex;align-items:center;gap:6px;width:fit-content;padding:5px 13px;border-radius:var(--glacier-radius-pill,999px);background:rgba(var(--glacier-accent-channel,125 199 217) / 0.18);border:1px solid rgba(var(--glacier-accent-channel,125 199 217) / 0.4);color:var(--glacier-accent,#7dc7d9);font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;}",
-        ".glacier-spotlight .gs-heading{display:flex;flex-direction:column;gap:3px;}",
-        ".glacier-spotlight .gs-episode{font-weight:var(--glacier-font-weight-display,600);font-size:16px;color:var(--glacier-mist,#8fa6b3);text-shadow:0 2px 8px rgba(0,0,0,0.7);}",
-        ".glacier-spotlight .gs-progress{display:flex;flex-direction:column;gap:7px;max-width:420px;}",
-        ".glacier-spotlight .gs-progress-track{position:relative;height:5px;border-radius:999px;background:rgba(255,255,255,0.22);overflow:hidden;}",
-        ".glacier-spotlight .gs-progress-fill{position:absolute;top:0;bottom:0;left:0;border-radius:999px;background:linear-gradient(90deg,var(--glacier-accent-deep,#4e93a8),var(--glacier-accent,#7dc7d9));box-shadow:0 0 6px rgba(var(--glacier-accent-channel,125 199 217) / 0.55);}",
-        ".glacier-spotlight .gs-progress-text{font-size:13px;color:var(--glacier-mist,#8fa6b3);}",
-        // The Android TV app's slow zoom and drift (Backdrop.kt, gKen): 22 s
-        // from 1.02 to 1.09, back and forth; held still with reduced motion.
-        "@keyframes gs-ken-burns{from{transform:scale(1.02);}to{transform:translate(-1.2%,-1%) scale(1.09);}}",
-        ".glacier-spotlight .gs-backdrop{position:absolute;inset:0;background-size:cover;background-position:center;animation:gs-ken-burns 22s ease-in-out infinite alternate;}",
-        // Darkened from the left, where the text sits, over a late fade to the
-        // ground - lighter than the TV app's (Spotlight.kt: 0.96 / 0.76 / 0.1),
-        // which hid half the picture on a desktop screen (user's call).
-        ".glacier-spotlight .gs-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(var(--glacier-void-channel,10 20 32) / 0.8) 0%,rgba(var(--glacier-void-channel,10 20 32) / 0.45) 35%,rgba(var(--glacier-void-channel,10 20 32) / 0) 65%),linear-gradient(180deg,rgba(var(--glacier-void-channel,10 20 32) / 0) 0%,rgba(var(--glacier-void-channel,10 20 32) / 0.15) 60%,var(--glacier-void,#0a1420) 100%);}",
-        ".glacier-spotlight .gs-content{position:absolute;left:56px;bottom:64px;max-width:1200px;display:flex;flex-direction:column;gap:16px;}",
-        ".glacier-spotlight .gs-title{font-family:var(--glacier-font-display,Sora,sans-serif);font-weight:800;font-size:46px;line-height:1.04;color:var(--glacier-ice,#eaf3f8);text-shadow:0 4px 24px rgba(0,0,0,0.55);}",
-        ".glacier-spotlight .gs-meta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:14px;color:var(--glacier-mist,#93a5b3);}",
-        ".glacier-spotlight .gs-rating{padding:2px 9px;border:1px solid rgba(255,255,255,0.35);border-radius:4px;font-weight:700;color:var(--glacier-accent,#5ecbec);}",
-        ".glacier-spotlight .gs-age{padding:2px 8px;border:1px solid rgba(255,255,255,0.3);border-radius:3px;font-size:12px;}",
-        ".glacier-spotlight .gs-overview{font-size:15px;line-height:1.65;color:var(--glacier-ice,#eaf3f8);text-shadow:0 2px 8px rgba(0,0,0,0.8);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;}",
-        ".glacier-spotlight .gs-actions{display:flex;gap:14px;margin-top:8px;}",
-        ".glacier-spotlight .gs-button{display:flex;align-items:center;gap:8px;margin:0;padding:12px 28px;border-radius:var(--glacier-radius-pill,999px);font-family:var(--glacier-font-body,Manrope,sans-serif);font-weight:var(--glacier-font-weight-display,700);font-size:15px;line-height:normal;cursor:pointer;transition:transform 0.15s ease,box-shadow 0.15s ease;}",
+        ".glacier-spotlight .gs-badge{display:flex;align-items:center;gap:" + scaled(6) + ";width:fit-content;padding:" + scaled(5) + " " + scaled(13) + ";border-radius:var(--glacier-radius-pill,999px);background:rgba(var(--glacier-accent-channel,125 199 217) / 0.18);border:1px solid rgba(var(--glacier-accent-channel,125 199 217) / 0.4);color:var(--glacier-accent,#7dc7d9);font-size:" + scaled(12) + ";font-weight:700;letter-spacing:0.06em;text-transform:uppercase;}",
+        ".glacier-spotlight .gs-badge svg{width:" + scaled(12) + ";height:" + scaled(12) + ";}",
+        ".glacier-spotlight .gs-heading{display:flex;flex-direction:column;gap:" + scaled(15) + ";}",
+        ".glacier-spotlight .gs-episode{font-weight:600;font-size:" + scaled(18) + ";color:var(--glacier-ice,#eaf3f8);text-shadow:0 2px 8px rgba(0,0,0,0.7);}",
+        ".glacier-spotlight .gs-progress{display:flex;flex-direction:column;gap:" + scaled(7) + ";max-width:" + scaled(390) + ";}",
+        ".glacier-spotlight .gs-progress-track{position:relative;height:" + scaled(4.5) + ";border-radius:999px;background:rgba(255,255,255,0.22);overflow:hidden;}",
+        ".glacier-spotlight .gs-progress-fill{position:absolute;top:0;bottom:0;inset-inline-start:0;border-radius:999px;background:linear-gradient(var(--gs-toward-end),var(--glacier-accent-deep,#4e93a8),var(--glacier-accent,#7dc7d9));box-shadow:0 0 6px rgba(var(--glacier-accent-channel,125 199 217) / 0.55);}",
+        ".glacier-spotlight .gs-progress-text{font-size:" + scaled(13) + ";color:var(--glacier-mist,#8fa6b3);}",
+        // The Android TV app's slow zoom and drift (Backdrop.kt, KenBurns
+        // with anchorTop): 22 s from 1.02 to 1.09, back and forth, grown from
+        // the top centre without drifting up, so no edge of a fitted picture
+        // comes into view; held still with reduced motion.
+        "@keyframes gs-ken-burns{from{transform:scale(1.02);}to{transform:translate(-1.2%,0) scale(1.09);}}",
+        ".glacier-spotlight .gs-backdrop{position:absolute;inset:0;transform-origin:top center;animation:gs-ken-burns 22s ease-in-out infinite alternate;}",
+        // The picture covers the area, held at its end edge. One narrower than
+        // the area at the area's height (data-fit, see fit()) is shown whole
+        // there instead, its first quarter fading into the ground
+        // (Backdrop.kt, BackdropArtwork and fadeStart).
+        ".glacier-spotlight .gs-art{position:absolute;top:0;inset-inline-end:0;width:100%;max-width:none;height:100%;margin:0;object-fit:cover;object-position:var(--gs-art-position,100% 50%);}",
+        ".glacier-spotlight .gs-art[data-fit]{width:auto;-webkit-mask-image:linear-gradient(var(--gs-toward-end),transparent,#000 25%);mask-image:linear-gradient(var(--gs-toward-end),transparent,#000 25%);}",
+        // The TV app's shade (Spotlight.kt): 0.96 / 0.76 / 0.1 from the start,
+        // where the text sits, and a fade to the ground over the last 195px.
+        // The whole picture now sits towards the end, clear of the darkest part.
+        ".glacier-spotlight .gs-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--glacier-void-channel,10 20 32) / 0) calc(100% - 195px),var(--glacier-void,#0a1420) 100%),linear-gradient(var(--gs-toward-end),rgba(var(--glacier-void-channel,10 20 32) / 0.96) 0%,rgba(var(--glacier-void-channel,10 20 32) / 0.76) 38%,rgba(var(--glacier-void-channel,10 20 32) / 0.1) 72%);}",
+        // 3.3% is jellyfin-web's gutter (.padded-left), so the text lines up
+        // with the headings of the rows below at any width.
+        ".glacier-spotlight .gs-content{position:absolute;inset-inline-start:3.3%;bottom:" + scaled(55.5) + ";width:" + scaled(675) + ";max-width:93.4%;display:flex;flex-direction:column;gap:" + scaled(15) + ";}",
+        ".glacier-spotlight .gs-title{font-family:var(--glacier-font-display,Sora,sans-serif);font-weight:600;font-size:" + scaled(57) + ";line-height:" + scaled(58.5) + ";letter-spacing:0.005em;padding-bottom:4px;margin-bottom:-4px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;color:var(--glacier-ice,#eaf3f8);text-shadow:0 4px 24px rgba(0,0,0,0.55);}",
+        ".glacier-spotlight .gs-meta{display:flex;flex-wrap:wrap;gap:" + scaled(13.5) + ";align-items:center;font-size:" + scaled(15) + ";color:var(--glacier-mist,#93a5b3);}",
+        ".glacier-spotlight .gs-rating{display:flex;align-items:center;gap:" + scaled(5) + ";font-weight:700;color:var(--glacier-accent,#5ecbec);}",
+        ".glacier-spotlight .gs-rating svg{width:" + scaled(14) + ";height:" + scaled(14) + ";}",
+        ".glacier-spotlight .gs-age{padding:" + scaled(2) + " " + scaled(8) + ";border:1px solid rgba(255,255,255,0.3);border-radius:var(--glacier-radius-sm,6px);font-size:" + scaled(13) + ";letter-spacing:0.06em;color:var(--glacier-ice,#eaf3f8);}",
+        ".glacier-spotlight .gs-overview{font-size:" + scaled(16) + ";line-height:" + scaled(25.5) + ";color:var(--glacier-ice,#eaf3f8);text-shadow:0 2px 8px rgba(0,0,0,0.8);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-width:" + scaled(615) + ";}",
+        // Two lines under a two-line title; fewer only where the content would
+        // otherwise reach under the header (see fitOverview).
+        ".glacier-spotlight .gs-overview[data-tight]{-webkit-line-clamp:2;}",
+        ".glacier-spotlight .gs-overview[data-lines=\"1\"]{-webkit-line-clamp:1;}",
+        ".glacier-spotlight .gs-overview[data-lines=\"0\"]{display:none;}",
+        ".glacier-spotlight .gs-actions{display:flex;gap:" + scaled(12) + ";margin-top:" + scaled(4.5) + ";}",
+        ".glacier-spotlight .gs-button{display:flex;align-items:center;gap:" + scaled(8) + ";margin:0;padding:" + scaled(12) + " " + scaled(24) + ";border-radius:var(--glacier-radius-pill,999px);font-family:var(--glacier-font-body,Manrope,sans-serif);font-weight:var(--glacier-font-weight-display,700);font-size:" + scaled(16) + ";line-height:normal;cursor:pointer;transition:transform 0.15s ease,box-shadow 0.15s ease,background-color 0.15s ease;}",
         // Under the pointer a button gains a frame - a void gap, then a ring
         // in accent-light - and 5%, as every Glacier button.
         ".glacier-spotlight .gs-button:hover,.glacier-spotlight .gs-button:focus-visible{box-shadow:0 0 0 2px rgba(5,9,16,0.65),0 0 0 4px var(--glacier-accent-light,#a0d5e2);transform:scale(1.05);}",
-        ".glacier-spotlight .gs-play{background-color:var(--glacier-accent,#5ecbec);color:var(--glacier-void,#060a10);border:none;}",
-        ".glacier-spotlight .gs-more{padding:12px 26px;background-color:var(--glacier-glass-fill,rgba(255,255,255,0.08));color:var(--glacier-ice,#eaf3f8);border:1px solid var(--glacier-glass-border,rgba(255,255,255,0.16));-webkit-backdrop-filter:blur(var(--glacier-blur-1,6px));backdrop-filter:blur(var(--glacier-blur-1,6px));transition:transform 0.15s ease,box-shadow 0.15s ease,background-color 0.15s ease,color 0.15s ease,border-color 0.15s ease;}",
-        // The glass button alone fills with the accent under the pointer, as
-        // Play already is (user's call, 2026-10-14).
+        ".glacier-spotlight .gs-play{background-color:var(--glacier-accent-deep,#4e93a8);color:var(--glacier-void,#060a10);border:none;}",
+        ".glacier-spotlight .gs-more{background-color:rgba(var(--glacier-accent-channel,125 199 217) / 0.12);color:var(--glacier-ice,#eaf3f8);border:1px solid rgba(var(--glacier-accent-channel,125 199 217) / 0.4);-webkit-backdrop-filter:blur(var(--glacier-blur-1,6px));backdrop-filter:blur(var(--glacier-blur-1,6px));transition:transform 0.15s ease,box-shadow 0.15s ease,background-color 0.15s ease,color 0.15s ease,border-color 0.15s ease;}",
+        // The round heart beside them, as high as they are; a set favourite
+        // is the TV app's ActionButton `on`: tinted, accent edge, heart filled.
+        ".glacier-spotlight .gs-favorite{justify-content:center;flex-shrink:0;width:" + scaled(46) + ";height:" + scaled(46) + ";padding:0;}",
+        ".glacier-spotlight .gs-play svg{width:" + scaled(14) + ";height:" + scaled(14) + ";}",
+        ".glacier-spotlight .gs-favorite svg{width:" + scaled(20) + ";height:" + scaled(20) + ";}",
+        ".glacier-spotlight .gs-favorite[aria-pressed=\"true\"]{background-color:rgba(var(--glacier-accent-channel,125 199 217) / 0.26);border-color:var(--glacier-accent,#5ecbec);}",
+        // As the TV app's ActionButton: Play rests in accent-deep, the others
+        // tinted; all fill with the accent under the pointer (user's call,
+        // 2026-10-14).
+        ".glacier-spotlight .gs-play:hover,.glacier-spotlight .gs-play:focus-visible{background-color:var(--glacier-accent,#5ecbec);}",
         ".glacier-spotlight .gs-more:hover,.glacier-spotlight .gs-more:focus-visible{background-color:var(--glacier-accent,#5ecbec);border-color:var(--glacier-accent,#5ecbec);color:var(--glacier-void,#060a10);}",
         ".glacier-spotlight .gs-controls{display:flex;gap:16px;align-items:center;}",
-        ".glacier-spotlight .gs-controls-absolute{position:absolute;right:56px;bottom:32px;}",
+        ".glacier-spotlight .gs-controls-absolute{position:absolute;inset-inline-end:3.3%;bottom:" + scaled(50) + ";}",
         ".glacier-spotlight .gs-controls-inline{display:none;justify-content:center;width:100%;margin-top:16px;}",
         ".glacier-spotlight .gs-chevron{display:flex;align-items:center;justify-content:center;flex-shrink:0;margin:0;padding:6px;border:none;border-radius:999px;background:none;color:var(--glacier-ice,#eaf3f8);cursor:pointer;filter:drop-shadow(0 2px 6px rgba(0,0,0,0.5));transition:background-color 0.15s ease,color 0.15s ease,box-shadow 0.15s ease,filter 0.15s ease;}",
         // A chevron under the pointer as the header's icon buttons: a solid
@@ -115,8 +148,22 @@
         ".glacier-spotlight[data-autoplay] .gs-dot[aria-current=\"true\"]::after{content:\"\";position:absolute;inset:0;background:var(--glacier-accent,#7dc7d9);transform-origin:left center;animation:gs-countdown var(--gs-interval,8s) linear both;}",
         "@media (prefers-reduced-motion: reduce){.glacier-spotlight .gs-backdrop{animation:none;}}",
         ".glacier-spotlight[data-single] .gs-controls{display:none;}",
+        // Right to left: shade, fade and picture mirror; so do the arrows and
+        // the countdown.
+        "[dir=\"rtl\"] .glacier-spotlight{--gs-toward-end:270deg;--gs-art-position:0% 50%;}",
+        "[dir=\"rtl\"] .glacier-spotlight .gs-chevron svg{transform:scaleX(-1);}",
+        "[dir=\"rtl\"] .glacier-spotlight .gs-dot::after{transform-origin:right center !important;}",
         "@media " + NARROW + "{",
-        ".glacier-spotlight .gs-content{left:20px;right:20px;bottom:24px;max-width:none;}",
+        // One height for every slide; the longest still clears the header.
+        ".glacier-spotlight{height:520px;}",
+        ".glacier-spotlight .gs-art{object-position:center;}",
+        // Here the text spans the whole cropped picture, so the shade deepens
+        // downwards instead of from the start.
+        ".glacier-spotlight .gs-shade{background:linear-gradient(180deg,rgba(var(--glacier-void-channel,10 20 32) / 0.3) 0%,rgba(var(--glacier-void-channel,10 20 32) / 0.66) 20%,rgba(var(--glacier-void-channel,10 20 32) / 0.76) 45%,rgba(var(--glacier-void-channel,10 20 32) / 0.85) 75%,var(--glacier-void,#0a1420) 100%);}",
+        ".glacier-spotlight .gs-content{inset-inline:3.3%;bottom:24px;width:auto;max-width:none;}",
+        ".glacier-spotlight .gs-title{font-size:40px;line-height:43px;}",
+        ".glacier-spotlight .gs-actions{gap:10px;}",
+        ".glacier-spotlight .gs-play,.glacier-spotlight .gs-more:not(.gs-favorite){padding-inline:18px;}",
         ".glacier-spotlight .gs-controls-absolute{display:none;}",
         ".glacier-spotlight:not([data-single]) .gs-controls-inline{display:flex;}",
         "}"
@@ -137,11 +184,11 @@
         return root;
     }
 
-    // Lucide's paths and stroke (ADR-0003), so the Spotlight's own icons match
-    // the icon stylesheet that replaces Jellyfin's - at the rows' scroll
-    // arrows' 24px, so every chevron in the client is the same.
-    function chevron(d) {
-        return svg(24, { fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round" }, "path", { d: d });
+    // The TV app's chevrons (GlacierIcons.ChevronLeft/Right, ADR-0003), so the
+    // Spotlight's own icons match the icon stylesheet that replaces Jellyfin's -
+    // at the rows' scroll arrows' 24px, so every chevron in the client is the same.
+    function chevron(d, width) {
+        return svg(24, { fill: "none", stroke: "currentColor", "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round" }, "path", { d: d });
     }
 
     function element(name, className, text) {
@@ -467,7 +514,7 @@
         var previous = element("button", "gs-chevron");
         previous.type = "button";
         previous.setAttribute("aria-label", text.previous);
-        previous.appendChild(chevron("m15 18-6-6 6-6"));
+        previous.appendChild(chevron("m15 18-6-6 6-6", "2.4"));
         previous.addEventListener("click", function () { view.go(view.index - 1, true); });
 
         var dots = element("div", "gs-dots");
@@ -482,7 +529,7 @@
         var next = element("button", "gs-chevron");
         next.type = "button";
         next.setAttribute("aria-label", text.next);
-        next.appendChild(chevron("m9 18 6-6-6-6"));
+        next.appendChild(chevron("m9 18 6-6-6-6", "2"));
         next.addEventListener("click", function () { view.go(view.index + 1, true); });
 
         group.appendChild(previous);
@@ -491,13 +538,45 @@
         return group;
     }
 
+    // The TV app's formats (ui/MediaFormat.kt).
+    function format(text) {
+        var values = arguments;
+        return text.replace(/\{(\d)\}/g, function (_, index) { return values[Number(index) + 1]; });
+    }
+
+    function runtimeText(minutes) {
+        var text = strings();
+        return minutes >= 60
+            ? format(text.hours, Math.floor(minutes / 60), minutes % 60)
+            : format(text.minutes, minutes);
+    }
+
+    // German ratings arrive as "FSK-12" or "DE-12"; shown as "12+".
+    function ageRatingText(rating) {
+        var german = /^(?:FSK|DE)?[\s-]*(\d{1,2})$/i.exec(rating.trim());
+        return german ? german[1] + "+" : rating.trim();
+    }
+
+    function ratingText(rating) {
+        var digits = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
+        try {
+            return rating.toLocaleString((document.documentElement.lang || "en").replace("_", "-"), digits);
+        } catch (error) {
+            return rating.toLocaleString("en", digits);
+        }
+    }
+
     function metaLine(display) {
         var meta = element("div", "gs-meta");
         if (typeof display.CommunityRating === "number") {
-            meta.appendChild(element("span", "gs-rating", "★ " + display.CommunityRating.toFixed(1)));
+            var rating = element("span", "gs-rating");
+            // The TV app's filled star (GlacierIcons.Star).
+            rating.appendChild(svg(14, { fill: "currentColor" }, "path", { d: "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z" }));
+            rating.appendChild(document.createTextNode(ratingText(display.CommunityRating)));
+            meta.appendChild(rating);
         }
         if (display.OfficialRating) {
-            meta.appendChild(element("span", "gs-age", display.OfficialRating));
+            meta.appendChild(element("span", "gs-age", ageRatingText(display.OfficialRating)));
         }
 
         var facts = [];
@@ -507,7 +586,7 @@
         // A series' RunTimeTicks is one episode's length; the design's "mins"
         // is a film's, so it is shown for films only.
         if (display.Type === "Movie" && display.RunTimeTicks) {
-            facts.push(Math.round(display.RunTimeTicks / TICKS_PER_MINUTE) + "m");
+            facts.push(runtimeText(Math.round(display.RunTimeTicks / TICKS_PER_MINUTE)));
         }
         if (display.Genres && display.Genres.length) {
             facts.push(display.Genres[0]);
@@ -535,6 +614,11 @@
         };
     }
 
+    function isNumbered(episode) {
+        return !!episode && episode.Type === "Episode"
+            && typeof episode.ParentIndexNumber === "number" && typeof episode.IndexNumber === "number";
+    }
+
     // "S2 · E5 · Title" for the episode Play starts; empty for anything else.
     function episodeLabel(item) {
         var play = item.play;
@@ -542,11 +626,10 @@
             return "";
         }
         var parts = [];
-        if (typeof play.ParentIndexNumber === "number") {
-            parts.push("S" + play.ParentIndexNumber);
-        }
-        if (typeof play.IndexNumber === "number") {
-            parts.push("E" + play.IndexNumber);
+        if (isNumbered(play)) {
+            parts.push(play.ParentIndexNumber === 0
+                ? format(strings().special, play.IndexNumber)
+                : format(strings().episode, play.ParentIndexNumber, play.IndexNumber));
         }
         if (play.Name) {
             parts.push(play.Name);
@@ -563,13 +646,124 @@
         });
     }
 
+    // The TV app's heart, filled once the title is a favourite
+    // (GlacierIcons.Heart, HeartFilled).
+    function heart(filled) {
+        return svg(20, { fill: filled ? "currentColor" : "none", stroke: "currentColor", "stroke-width": "1.8", "stroke-linecap": "round", "stroke-linejoin": "round" }, "path", { d: "M12 20.3C10.3 19 3.6 14.4 3.6 9.6 3.6 6.9 5.7 5 8.1 5c1.6 0 3 .8 3.9 2.1C12.9 5.8 14.3 5 15.9 5c2.4 0 4.5 1.9 4.5 4.6 0 4.8-6.7 9.4-8.4 10.7z" });
+    }
+
     function Spotlight(root) {
         this.root = root;
         this.items = [];
         this.index = 0;
         this.timer = 0;
         this.loadToken = 0;
+        this.art = null;
+        // The area's size decides how the picture sits, the title's how many
+        // lines the overview gets (web fonts and narrow screens change both).
+        this.observer = window.ResizeObserver ? new ResizeObserver(this.layout.bind(this)) : null;
     }
+
+    // The hero and its content grow with windows larger than 1600x900; the
+    // narrow layout keeps its own sizes.
+    function scaleToWindow(root) {
+        var scale = window.matchMedia(NARROW).matches ? 1
+            : Math.min(MAX_SCALE, Math.max(1, Math.min(window.innerHeight / 900, window.innerWidth / 1600)));
+        var value = String(Math.round(scale * 1000) / 1000);
+        if (root.style.getPropertyValue("--gs-scale") !== value) {
+            root.style.setProperty("--gs-scale", value);
+        }
+    }
+
+    // The overview gives way, line by line, until the content, anchored to the
+    // bottom, starts below the header (the space alignUnderHeader pulled the
+    // hero up by). The hero keeps its height on every slide.
+    Spotlight.prototype.fitOverview = function () {
+        var overview = this.overview;
+        var content = overview.parentNode;
+        overview.removeAttribute("data-lines");
+        if (!this.root.clientHeight) {
+            return;
+        }
+        // 8px of air under it.
+        var header = 8 - (parseFloat(this.root.style.marginTop) || 0);
+        ["1", "0"].forEach(function (lines) {
+            if (content.offsetTop < header) {
+                overview.setAttribute("data-lines", lines);
+            }
+        });
+    };
+
+    Spotlight.prototype.layout = function () {
+        if (!this.title) {
+            return;
+        }
+        scaleToWindow(this.root);
+        var lineHeight = parseFloat(window.getComputedStyle(this.title).lineHeight);
+        this.overview.toggleAttribute("data-tight", this.title.offsetHeight > lineHeight * 1.5);
+        this.fitOverview();
+
+        var art = this.backdrop.firstChild;
+        if (art) {
+            var fits = !window.matchMedia(NARROW).matches && art.naturalHeight > 0
+                && this.root.clientHeight * art.naturalWidth / art.naturalHeight < this.root.clientWidth;
+            art.toggleAttribute("data-fit", fits);
+        }
+    };
+
+    // Swapped in only once loaded, so the old picture stays until then.
+    Spotlight.prototype.showArt = function (url) {
+        var self = this;
+        var art = new Image();
+        art.className = "gs-art";
+        art.alt = "";
+        this.art = art;
+        art.onload = art.onerror = function (event) {
+            if (self.art !== art) {
+                return;
+            }
+            self.backdrop.textContent = "";
+            if (event.type === "load") {
+                self.backdrop.appendChild(art);
+                self.layout();
+            }
+        };
+        art.src = url;
+    };
+
+    Spotlight.prototype.showFavorite = function () {
+        var data = this.items[this.index].display.UserData;
+        var on = !!(data && data.IsFavorite);
+        this.favorite.setAttribute("aria-pressed", on ? "true" : "false");
+        this.favorite.textContent = "";
+        this.favorite.appendChild(heart(on));
+    };
+
+    // Shown at once, taken back if the server refuses.
+    Spotlight.prototype.toggleFavorite = function (client) {
+        var self = this;
+        var item = this.items[this.index];
+        if (item.favoritePending) {
+            return;
+        }
+        var data = item.display.UserData || (item.display.UserData = {});
+        var was = !!data.IsFavorite;
+        item.favoritePending = true;
+        data.IsFavorite = !was;
+        this.showFavorite();
+        new Promise(function (resolve) {
+            resolve(client.updateFavoriteStatus(client.getCurrentUserId(), item.display.Id, !was));
+        }).then(function () {
+            item.favoritePending = false;
+        }, function (error) {
+            item.favoritePending = false;
+            data.IsFavorite = was;
+            console.warn("Glacier Spotlight: could not change the favourite.", error);
+            if (self.items[self.index] === item) {
+                self.showFavorite();
+            }
+        });
+    };
 
     Spotlight.prototype.refresh = function (client) {
         var self = this;
@@ -607,8 +801,8 @@
 
         var content = element("div", "gs-content");
         this.badge = element("span", "gs-badge");
-        // Lucide's play, stroked, as the design's badge draws it.
-        this.badge.appendChild(svg(12, { fill: "none", stroke: "currentColor", "stroke-width": "2.5", "stroke-linecap": "round", "stroke-linejoin": "round" }, "path", { d: "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" }));
+        // The TV app's play (GlacierIcons.Play), as on its badge.
+        this.badge.appendChild(svg(12, { fill: "currentColor" }, "path", { d: "M6 3 20 12 6 21z" }));
         this.badge.appendChild(document.createTextNode(text.continuing));
         var heading = element("div", "gs-heading");
         this.title = element("div", "gs-title");
@@ -628,28 +822,41 @@
         var actions = element("div", "gs-actions");
         var playButton = element("button", "gs-button gs-play");
         playButton.type = "button";
-        // Lucide's play, filled as the design's primary button draws it.
-        playButton.appendChild(svg(14, { fill: "currentColor", stroke: "currentColor", "stroke-width": "2", "stroke-linejoin": "round" }, "path", { d: "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" }));
+        // The TV app's play (GlacierIcons.Play), as on its primary button.
+        playButton.appendChild(svg(14, { fill: "currentColor" }, "path", { d: "M6 3 20 12 6 21z" }));
         this.playLabel = document.createTextNode(" " + text.play);
         playButton.appendChild(this.playLabel);
         var moreButton = element("button", "gs-button gs-more", text.more);
         moreButton.type = "button";
 
+        this.favorite = element("button", "gs-button gs-more gs-favorite");
+        this.favorite.type = "button";
+        this.favorite.title = text.favorite;
+        this.favorite.setAttribute("aria-label", text.favorite);
+
         var self = this;
+        this.favorite.addEventListener("click", function () { self.toggleFavorite(client); });
         playButton.addEventListener("click", function () { play(client, self.items[self.index]); });
         moreButton.addEventListener("click", function () { showDetails(client, self.items[self.index]); });
         actions.appendChild(playButton);
         actions.appendChild(moreButton);
+        actions.appendChild(this.favorite);
 
         content.appendChild(this.badge);
         content.appendChild(heading);
         content.appendChild(this.metaSlot);
-        content.appendChild(this.progress);
         content.appendChild(this.overview);
+        content.appendChild(this.progress);
         content.appendChild(actions);
         content.appendChild(controls("gs-controls-inline", this));
         root.appendChild(content);
         root.appendChild(controls("gs-controls-absolute", this));
+
+        if (this.observer) {
+            this.observer.disconnect();
+            this.observer.observe(root);
+            this.observer.observe(this.title);
+        }
 
         this.index = Math.min(this.index, this.items.length - 1);
         root.hidden = false;
@@ -668,7 +875,7 @@
         var display = item.display;
         var text = strings();
 
-        this.backdrop.style.backgroundImage = "url(\"" + backdropUrl(this.client, display) + "\")";
+        this.showArt(backdropUrl(this.client, display));
         this.title.textContent = display.Name || "";
         this.episode.textContent = episodeLabel(item);
         this.episode.hidden = !this.episode.textContent;
@@ -676,7 +883,10 @@
         var resume = resumeState(item);
         this.badge.hidden = !resume;
         this.progress.hidden = !resume;
-        this.playLabel.nodeValue = " " + (resume ? text.resume : text.play);
+        var label = !resume ? text.play
+            : isNumbered(item.play) ? format(text.resumeEpisode, item.play.ParentIndexNumber, item.play.IndexNumber)
+            : text.resume;
+        this.playLabel.nodeValue = " " + label;
         if (resume) {
             this.progressFill.style.width = resume.percent.toFixed(1) + "%";
             this.progressText.textContent = text.left.replace("{0}", String(resume.remaining));
@@ -685,6 +895,8 @@
         this.metaSlot.replaceWith(meta);
         this.metaSlot = meta;
         this.overview.textContent = display.Overview || "";
+        this.showFavorite();
+        this.layout();
 
         var current = this.index;
         this.root.querySelectorAll(".gs-dots").forEach(function (group) {
@@ -816,6 +1028,14 @@
         attributeFilter: ["class"]
     });
     window.addEventListener("hashchange", schedule);
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", function () {
+        schedule();
+        // A window resized in height only leaves the hero's size, and so its
+        // observer, untouched.
+        if (spotlight && wasVisible) {
+            alignUnderHeader(spotlight.root);
+            spotlight.layout();
+        }
+    });
     schedule();
 })();

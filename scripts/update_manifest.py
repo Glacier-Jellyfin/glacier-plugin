@@ -53,7 +53,7 @@ def main() -> None:
     package["category"] = build["category"]
     package["imageUrl"] = build.get("imageUrl", "")
 
-    version = str(build["version"])
+    version = build_yaml.jellyfin_version(build)
     versions = package["versions"]
     versions[:] = [v for v in versions if v.get("version") != version]
     versions.append(

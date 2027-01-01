@@ -295,6 +295,30 @@
         }
     }
 
+    // Material React Table's own strings stay English (jellyfin-web passes it
+    // no localization). Only the text node's value is rewritten: React keeps
+    // its node, and writes it again only when its own string changes.
+    var TABLE_TEXT_DE = [
+        [".MuiTableBody-root td > .MuiTypography-root", /^No records to display$/, "Keine Eintr\u00e4ge vorhanden"],
+        [".MuiTablePagination-root label", /^Rows per page$/, "Zeilen pro Seite"],
+        [".MuiTablePagination-root > .MuiTypography-root", /^([\d.,\s]+-[\d.,\s]+) of ([\d.,\s]+)$/, "$1 von $2"]
+    ];
+
+    function localizeTables() {
+        var root = document.documentElement;
+        if (!root.classList.contains(ROOT_CLASS) || !/^de\b/i.test(root.lang)) {
+            return;
+        }
+        TABLE_TEXT_DE.forEach(function (entry) {
+            Array.prototype.forEach.call(document.querySelectorAll("main " + entry[0]), function (el) {
+                var node = el.firstChild;
+                if (node && node.nodeType === 3 && entry[1].test(node.nodeValue)) {
+                    node.nodeValue = node.nodeValue.replace(entry[1], entry[2]);
+                }
+            });
+        });
+    }
+
     function onNavigation() {
         var hash = window.location.hash || "";
         if (hash === lastHash) {
@@ -336,6 +360,7 @@
                 scheduled = false;
                 onNavigation();
                 markGroups();
+                localizeTables();
             });
         }
     }
@@ -344,8 +369,9 @@
     window.addEventListener("resize", schedule);
     window.addEventListener("popstate", schedule);
     // Class changes too: a form's containers appear and disappear by `hide`.
+    // Text changes too: React rewrites a table's range in place.
     new MutationObserver(schedule).observe(document.documentElement, {
-        childList: true, subtree: true, attributes: true, attributeFilter: ["class"]
+        childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class"]
     });
     schedule();
 })();

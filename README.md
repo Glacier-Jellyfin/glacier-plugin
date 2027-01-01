@@ -31,7 +31,7 @@ whole server.
 | Setting | Default | What it does |
 |---|---|---|
 | Enable Glacier theme | on | Applies or removes the theme. |
-| Accent | Crevasse | Crevasse, Firn, Blue ice, Aurora or Polar night. |
+| Accent | Crevasse | Crevasse, Alpenglow, Dawn, Midnight sun, Aurora, Blue ice, Polar night, Twilight or Firn. |
 | Keep the Jellyfin logo | off | Shows Jellyfin's icon in the header instead of Glacier's mark. |
 | Login picture | empty | An `http(s)` address or a path on your server. Empty keeps Glacier's picture. |
 | Style the dashboard | on | Styles the admin dashboard and metadata manager too. Add `?glacier=off` to the address to switch it off in one browser tab. |
@@ -86,7 +86,8 @@ Glacier is licensed under the [GNU General Public License v3.0 or later](LICENSE
 Third-party parts keep their own licences, listed in [REUSE.toml](REUSE.toml)
 with the texts in [LICENSES/](LICENSES/):
 
-- Icons from [Lucide](https://lucide.dev) (ISC; some derived from Feather, MIT)
+- Icons: the Glacier TV app's glyphs, and [Lucide](https://lucide.dev) (ISC;
+  some derived from Feather, MIT) where it has none
 - Language flags from [flag-icons](https://github.com/lipis/flag-icons) (MIT)
 - Login picture by Rick Waalders on
   [Unsplash](https://unsplash.com/photos/3HlgJNdnD7I) (Unsplash License)

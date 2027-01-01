@@ -6,6 +6,12 @@
 - **Supersedes:** —
 - **Tags:** icons, Lucide, jellyfin-web, injection, CSS masks
 
+> **Amendment 2027-01-01 - the TV app's glyphs come first.** Where the Glacier
+> TV app has a glyph, the web draws that one; Lucide only fills the gaps. The
+> glyphs are in `scripts/glacier-icons.json` (path data from the app's
+> `GlacierIcons.kt`), and `scripts/lucide-icons.map.json` refers to them as
+> `glacier:<name>`. "Lucide for every icon" below no longer holds.
+
 ## Context
 
 The reference prototype draws thin stroke icons. Jellyfin 12 shows filled

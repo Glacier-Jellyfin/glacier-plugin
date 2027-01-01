@@ -1,6 +1,7 @@
 # ADR-0007 · The Android TV app's design language is the plugin's style
 
-- **Status:** Accepted (amended 2026-10-14: hover; the prototype retired)
+- **Status:** Accepted (amended 2026-10-14: hover; the prototype retired;
+  2026-12-31: the look after app 0.12)
 - **Date:** 2026-10-10
 - **Deciders:** Jeansy91
 - **Supersedes:** — (amends the "look follows the prototype" rule in PROJECT.md)
@@ -34,7 +35,8 @@ decision and not the TV app's literal values:
   under the pointer itself.
 - Only `transform` is animated on cards; frame and shadow switch at once (an
   animated 48px shadow made library grids stutter).
-- The Spotlight is darkened less than the TV app's hero.
+- The Spotlight is darkened less than the TV app's hero. (Superseded
+  2026-12-31, see below.)
 - The player uses the TV app's sizes at three quarters, with smaller steps
   below 1000px and 600px and a single row of controls.
 
@@ -103,3 +105,50 @@ guideline does not mean taking over its layout where the web's own reads
 better: the detail header kept title and actions on one line, Jellyfin's
 picker rows and the full content width (user's calls, 2026-10-15, after a
 day with the TV app's stacked header, track chips and a 675px plot).
+
+## Amendment 2026-12-31 - after app 0.12
+
+- Backdrops follow the app: the whole picture, fitted to the height and set
+  against the end edge, its start fading out softly. On detail pages it
+  scrolls with the page over a solid ground. Right to left mirrors it.
+- The Spotlight therefore takes the app's shade in place of the lighter one:
+  the picture now sits clear of the darkest part.
+- A library's name sits below its tile, as on every other card, no longer
+  inside the picture.
+- Menus, popovers and action sheets are a dense deep fill, not glass, so the
+  artwork behind them does not tint them. Pills on artwork take the app's
+  GlassOnImage.
+- A detail page shows the backdrop behind the text and the poster beside it,
+  without a logo, its content starting right below the header (user's call,
+  2027-01-01). A page without a backdrop keeps the list pages' ground.
+- The Spotlight is only as tall as its content needs: 490px, its content
+  growing up to 1.35 times on windows larger than 1600x900, and 520px on
+  narrow screens. A long title costs overview lines, not height.
+
+## Amendment 2027-01-01 - the detail page's content column
+
+The user's call: the poster stays at the start edge, the backdrop lies behind
+the text, and there is no logo. The column beside the poster follows the app's
+episode page (`EpisodeDetail`, `DetailScreen.kt`) at three quarters. This
+replaces the decisions of 2026-10-15 (title and actions on one line,
+Jellyfin's picker rows, full content width).
+
+- Desktop and mobile layout, all at the column's start edge: title (48px);
+  facts (rating, age rating, dot-separated rest, video badge); tagline and
+  plot, 675px wide at most, without a heading; one row of actions, a divider
+  and the version, audio and subtitle chips; credits, tags and links as plain
+  rows without a box; Jellyfin's lists.
+- With a position to resume from, play reads "Resume · {n} min left" (films
+  and episodes) and Jellyfin's replay button is a "From start" pill.
+- The chips are Jellyfin's selects with their menus; their labels are kept
+  for screen readers. On hover and focus they fill with the accent, as the
+  app's chips do.
+- The action row wraps where it does not fit, on phones too (it scrolled
+  sideways there since 2026-09-30).
+- The shade over the backdrop is stronger than the app's where the column
+  lies, so that mist type holds over a bright picture; chips take the app's
+  GlassOnImage, as the buttons do. At 860px and below the picture fades out
+  behind the poster.
+- Only a page that is showing a backdrop lies on void, with the header's
+  scrim; CSS reads that from Jellyfin's backdrop layers.
+- `.layout-tv` keeps Jellyfin's arrangement and picker rows.
