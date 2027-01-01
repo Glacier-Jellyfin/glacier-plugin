@@ -2128,6 +2128,32 @@
         }
     }
 
+    // On a phone Jellyfin Enhanced lists its panel sections in a <select>,
+    // whose options start with the emoji that glacier.css replaces everywhere
+    // else; an option holds text only, so the emoji is taken off. Without its
+    // panel, or with other option texts, there is nothing to do.
+    var LEADING_EMOJI = /^(?:\p{Extended_Pictographic}|\uFE0F|\u200D)+\s*/u;
+    function plainPanelSections() {
+        var select = document.getElementById("jePanelSection");
+        if (!select || !window.getComputedStyle(select).getPropertyValue("--glacier-void-channel")) {
+            return;
+        }
+        var changed = false;
+        Array.prototype.forEach.call(select.options, function (option) {
+            var text = option.text.replace(LEADING_EMOJI, "");
+            if (text && text !== option.text) {
+                option.text = text;
+                changed = true;
+            }
+        });
+        if (changed) {
+            // glacier-selects.js redraws its trigger and menu on a child
+            // change only, not on a changed text.
+            select.appendChild(document.createTextNode(""));
+            select.removeChild(select.lastChild);
+        }
+    }
+
     // ---- Player title and clock ----------------------------------------------
     //
     // The TV app's player names what plays as a small uppercase line over a
@@ -3293,6 +3319,7 @@
             window.requestAnimationFrame(function () {
                 scheduled = false;
                 registerWithJellyfinEnhanced();
+                plainPanelSections();
                 splitSubtitleTracks();
                 splitSheetTracks();
                 markLigatureIcons();
