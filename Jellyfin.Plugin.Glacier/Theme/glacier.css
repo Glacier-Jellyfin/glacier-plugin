@@ -12022,14 +12022,16 @@ html #jellyfin-enhanced-panel .panel-header > div:nth-child(2) {
   font-size: 12.5px !important;
 }
 
-/* Close: the dialogs' 44px round icon button with the x glyph. Jellyfin
+/* Close: a 36px round glass button with the x glyph. Jellyfin
    Enhanced writes a text "×" and swaps the fill inline on hover. */
 html #jellyfin-enhanced-panel #closeSettingsPanel {
   right: 14px !important;
-  width: 44px !important;
-  height: 44px !important;
+  width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  border: 1px solid var(--glacier-glass-border-2) !important;
   border-radius: var(--glacier-radius-pill) !important;
-  background: transparent !important;
+  background: var(--glacier-glass-fill) !important;
   color: var(--glacier-ice) !important;
   font-size: 0 !important;
   transition: background-color 0.15s ease !important;
@@ -12137,7 +12139,8 @@ html #jellyfin-enhanced-panel .je-pane > div[style*="padding: 0 16px"] {
   padding: 0 !important;
 }
 
-html #jellyfin-enhanced-panel .je-pane div[style*="border-left: 3px solid"] {
+html #jellyfin-enhanced-panel .je-pane div[style*="border-left: 3px solid"],
+html #jellyfin-enhanced-panel .je-pane div[style*="border-left:3px solid"] {
   margin: 0 !important;
   padding: 14px 0 !important;
   border-left: none !important;
@@ -12290,6 +12293,203 @@ html #jellyfin-enhanced-panel .close-helptext {
   font-size: 12px !important;
 }
 
+/* Jellyfin Enhanced's emoji are the app's glyphs instead: the section list and
+   headings by the section's id, the shortcuts' "switch off" as a quiet ban.
+   With its Lucide or Material icon style there is no `.je-emoji` to match. */
+html #jellyfin-enhanced-panel .tab-button[data-tab="shortcuts"] > .je-emoji,
+html #jellyfin-enhanced-panel .je-pane[data-pane="shortcuts"] .je-pane-title > .je-emoji,
+html #jellyfin-enhanced-panel .tab-button[data-tab="playback"] > .je-emoji,
+html #jellyfin-enhanced-panel .je-pane[data-pane="playback"] .je-pane-title > .je-emoji,
+html #jellyfin-enhanced-panel .tab-button[data-tab="auto-skip"] > .je-emoji,
+html #jellyfin-enhanced-panel .je-pane[data-pane="auto-skip"] .je-pane-title > .je-emoji,
+html #jellyfin-enhanced-panel .tab-button[data-tab="subtitles"] > .je-emoji,
+html #jellyfin-enhanced-panel .je-pane[data-pane="subtitles"] .je-pane-title > .je-emoji,
+html #jellyfin-enhanced-panel .tab-button[data-tab="random-button"] > .je-emoji,
+html #jellyfin-enhanced-panel .je-pane[data-pane="random-button"] .je-pane-title > .je-emoji,
+html #jellyfin-enhanced-panel .tab-button[data-tab="ui"] > .je-emoji,
+html #jellyfin-enhanced-panel .je-pane[data-pane="ui"] .je-pane-title > .je-emoji,
+html #jellyfin-enhanced-panel .tab-button[data-tab="media-tags"] > .je-emoji,
+html #jellyfin-enhanced-panel .je-pane[data-pane="media-tags"] .je-pane-title > .je-emoji,
+html #jellyfin-enhanced-panel .tab-button[data-tab="language"] > .je-emoji,
+html #jellyfin-enhanced-panel .je-pane[data-pane="language"] .je-pane-title > .je-emoji,
+html #jellyfin-enhanced-panel .tab-button[data-tab="about"] > .je-emoji,
+html #jellyfin-enhanced-panel .je-pane[data-pane="about"] .je-pane-title > .je-emoji,
+html #jellyfin-enhanced-panel .shortcut-toggle > .je-emoji,
+html #jellyfin-enhanced-panel #releaseNotesBtn > .je-emoji,
+html #jellyfin-enhanced-panel .je-pane[data-pane="subtitles"] div[style*="font-weight: 600"] > .je-emoji {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  overflow: hidden;
+  background-color: currentColor;
+  font-size: 0;
+  vertical-align: -3px;
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+
+html #jellyfin-enhanced-panel .tab-button[data-tab="shortcuts"] > .je-emoji,
+html #jellyfin-enhanced-panel .je-pane[data-pane="shortcuts"] .je-pane-title > .je-emoji {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z' /%3E%3Cpath d='M6 8h.01' /%3E%3Cpath d='M10 8h.01' /%3E%3Cpath d='M14 8h.01' /%3E%3Cpath d='M18 8h.01' /%3E%3Cpath d='M8 12h.01' /%3E%3Cpath d='M12 12h.01' /%3E%3Cpath d='M16 12h.01' /%3E%3Cpath d='M7 16h10' /%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z' /%3E%3Cpath d='M6 8h.01' /%3E%3Cpath d='M10 8h.01' /%3E%3Cpath d='M14 8h.01' /%3E%3Cpath d='M18 8h.01' /%3E%3Cpath d='M8 12h.01' /%3E%3Cpath d='M12 12h.01' /%3E%3Cpath d='M16 12h.01' /%3E%3Cpath d='M7 16h10' /%3E%3C/svg%3E");
+}
+
+html #jellyfin-enhanced-panel .tab-button[data-tab="playback"] > .je-emoji,
+html #jellyfin-enhanced-panel .je-pane[data-pane="playback"] .je-pane-title > .je-emoji {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000' stroke='none'%3E%3Cpath d='M6 3 20 12 6 21z' /%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000' stroke='none'%3E%3Cpath d='M6 3 20 12 6 21z' /%3E%3C/svg%3E");
+}
+
+html #jellyfin-enhanced-panel .tab-button[data-tab="auto-skip"] > .je-emoji,
+html #jellyfin-enhanced-panel .je-pane[data-pane="auto-skip"] .je-pane-title > .je-emoji {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4 15 12 5 20z' /%3E%3Cpath d='M19 5v14' /%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4 15 12 5 20z' /%3E%3Cpath d='M19 5v14' /%3E%3C/svg%3E");
+}
+
+html #jellyfin-enhanced-panel .tab-button[data-tab="subtitles"] > .je-emoji,
+html #jellyfin-enhanced-panel .je-pane[data-pane="subtitles"] .je-pane-title > .je-emoji {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z' /%3E%3Cpath d='M7 13h4' /%3E%3Cpath d='M15 13h2' /%3E%3Cpath d='M7 9h2' /%3E%3Cpath d='M13 9h4' /%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z' /%3E%3Cpath d='M7 13h4' /%3E%3Cpath d='M15 13h2' /%3E%3Cpath d='M7 9h2' /%3E%3Cpath d='M13 9h4' /%3E%3C/svg%3E");
+}
+
+html #jellyfin-enhanced-panel .tab-button[data-tab="random-button"] > .je-emoji,
+html #jellyfin-enhanced-panel .je-pane[data-pane="random-button"] .je-pane-title > .je-emoji {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Crect width='12' height='12' x='2' y='10' rx='2' ry='2' /%3E%3Cpath d='m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6' /%3E%3Cpath d='M6 18h.01' /%3E%3Cpath d='M10 14h.01' /%3E%3Cpath d='M15 6h.01' /%3E%3Cpath d='M18 9h.01' /%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Crect width='12' height='12' x='2' y='10' rx='2' ry='2' /%3E%3Cpath d='m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6' /%3E%3Cpath d='M6 18h.01' /%3E%3Cpath d='M10 14h.01' /%3E%3Cpath d='M15 6h.01' /%3E%3Cpath d='M18 9h.01' /%3E%3C/svg%3E");
+}
+
+html #jellyfin-enhanced-panel .tab-button[data-tab="ui"] > .je-emoji,
+html #jellyfin-enhanced-panel .je-pane[data-pane="ui"] .je-pane-title > .je-emoji {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Crect width='20' height='14' x='2' y='3' rx='2' /%3E%3Cline x1='8' x2='16' y1='21' y2='21' /%3E%3Cline x1='12' x2='12' y1='17' y2='21' /%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Crect width='20' height='14' x='2' y='3' rx='2' /%3E%3Cline x1='8' x2='16' y1='21' y2='21' /%3E%3Cline x1='12' x2='12' y1='17' y2='21' /%3E%3C/svg%3E");
+}
+
+html #jellyfin-enhanced-panel .tab-button[data-tab="media-tags"] > .je-emoji,
+html #jellyfin-enhanced-panel .je-pane[data-pane="media-tags"] .je-pane-title > .je-emoji {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Cpath d='M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z' /%3E%3Ccircle cx='7.5' cy='7.5' r='.5' fill='currentColor' /%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Cpath d='M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z' /%3E%3Ccircle cx='7.5' cy='7.5' r='.5' fill='currentColor' /%3E%3C/svg%3E");
+}
+
+html #jellyfin-enhanced-panel .tab-button[data-tab="language"] > .je-emoji,
+html #jellyfin-enhanced-panel .je-pane[data-pane="language"] .je-pane-title > .je-emoji {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z' /%3E%3Cpath d='M3 12h18' /%3E%3Cpath d='M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18' /%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z' /%3E%3Cpath d='M3 12h18' /%3E%3Cpath d='M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18' /%3E%3C/svg%3E");
+}
+
+html #jellyfin-enhanced-panel .tab-button[data-tab="about"] > .je-emoji,
+html #jellyfin-enhanced-panel .je-pane[data-pane="about"] .je-pane-title > .je-emoji {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Ccircle cx='12' cy='12' r='10' /%3E%3Cpath d='M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3' /%3E%3Cpath d='M12 17h.01' /%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Ccircle cx='12' cy='12' r='10' /%3E%3Cpath d='M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3' /%3E%3Cpath d='M12 17h.01' /%3E%3C/svg%3E");
+}
+
+html #jellyfin-enhanced-panel .shortcut-toggle > .je-emoji {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Ccircle cx='12' cy='12' r='10' /%3E%3Cpath d='M4.929 4.929 19.07 19.071' /%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Ccircle cx='12' cy='12' r='10' /%3E%3Cpath d='M4.929 4.929 19.07 19.071' /%3E%3C/svg%3E");
+}
+
+html #jellyfin-enhanced-panel #releaseNotesBtn > .je-emoji {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Cpath d='M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z' /%3E%3Cpath d='M14 2v5a1 1 0 0 0 1 1h5' /%3E%3Cpath d='M10 9H8' /%3E%3Cpath d='M16 13H8' /%3E%3Cpath d='M16 17H8' /%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Cpath d='M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z' /%3E%3Cpath d='M14 2v5a1 1 0 0 0 1 1h5' /%3E%3Cpath d='M10 9H8' /%3E%3Cpath d='M16 13H8' /%3E%3Cpath d='M16 17H8' /%3E%3C/svg%3E");
+}
+
+html #jellyfin-enhanced-panel .je-pane[data-pane="subtitles"] div[style*="font-weight: 600"] > .je-emoji {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Cpath d='M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z' /%3E%3Ccircle cx='13.5' cy='6.5' r='.5' fill='currentColor' /%3E%3Ccircle cx='17.5' cy='10.5' r='.5' fill='currentColor' /%3E%3Ccircle cx='6.5' cy='12.5' r='.5' fill='currentColor' /%3E%3Ccircle cx='8.5' cy='7.5' r='.5' fill='currentColor' /%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' %3E%3Cpath d='M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z' /%3E%3Ccircle cx='13.5' cy='6.5' r='.5' fill='currentColor' /%3E%3Ccircle cx='17.5' cy='10.5' r='.5' fill='currentColor' /%3E%3Ccircle cx='6.5' cy='12.5' r='.5' fill='currentColor' /%3E%3Ccircle cx='8.5' cy='7.5' r='.5' fill='currentColor' /%3E%3C/svg%3E");
+}
+
+html #jellyfin-enhanced-panel .shortcut-toggle {
+  color: var(--glacier-mist) !important;
+}
+
+html #jellyfin-enhanced-panel .shortcut-toggle:is(:hover, :focus-visible) {
+  color: var(--glacier-accent) !important;
+}
+
+/* The key, then its action right beside it, a hairline under each: Jellyfin
+   Enhanced pushes the two to opposite edges of the column. */
+html #jellyfin-enhanced-panel .shortcuts-container div:has(> div > .shortcut-key) {
+  justify-content: flex-start !important;
+  gap: 12px;
+  padding: 2px 0 6px;
+  border-bottom: 1px solid rgba(196, 226, 234, 0.1);
+}
+
+html #jellyfin-enhanced-panel .shortcuts-container div:has(> .shortcut-key) {
+  flex: 0 0 132px;
+}
+
+/* "Global" and "Player": headings in ice, as every other heading. */
+html #jellyfin-enhanced-panel .shortcuts-container h3 {
+  color: var(--glacier-ice) !important;
+  font-size: 14.5px !important;
+  font-weight: 700;
+}
+
+/* Standard / large / fill: a segmented control, the chosen one tinted. */
+html #jellyfin-enhanced-panel .je-panel-size {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--glacier-glass-border);
+  border-radius: var(--glacier-radius-pill);
+  background: var(--glacier-glass-fill);
+}
+
+html #jellyfin-enhanced-panel .je-panel-size-btn {
+  border: 0;
+  border-radius: var(--glacier-radius-pill);
+  background: transparent;
+  color: var(--glacier-mist);
+  font-family: var(--glacier-font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+html #jellyfin-enhanced-panel .je-panel-size-btn[aria-pressed="true"] {
+  background: var(--glacier-button-tint);
+  box-shadow: inset 0 0 0 1px var(--glacier-button-tint-border);
+  color: var(--glacier-ice);
+}
+
+html #jellyfin-enhanced-panel .je-panel-size-btn:is(:hover, :focus-visible) {
+  background: var(--glacier-accent);
+  color: var(--glacier-void);
+}
+
+/* The section search: the magnifier our other search fields carry. The field
+   is the list's first child, 8px down, 40px high. */
+html #jellyfin-enhanced-panel .je-panel-nav:has(> .je-panel-search:first-child) {
+  position: relative;
+}
+
+/* Up to 760px Jellyfin Enhanced lays the list over the panel, absolute. */
+@media (max-width: 760px) {
+  html #jellyfin-enhanced-panel .je-panel-nav:has(> .je-panel-search:first-child) {
+    position: absolute;
+  }
+}
+
+html #jellyfin-enhanced-panel .je-panel-nav > .je-panel-search:first-child {
+  flex: none;
+  padding-inline: 34px 8px;
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+}
+
+html #jellyfin-enhanced-panel .je-panel-nav:has(> .je-panel-search:first-child)::before {
+  content: "";
+  position: absolute;
+  top: 21px;
+  inset-inline-start: 23px;
+  width: 14px;
+  height: 14px;
+  background-color: var(--glacier-mist);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 3a8 8 0 1 1 0 16 8 8 0 0 1 0-16z' /%3E%3Cpath d='m21 21-4.3-4.3' /%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 3a8 8 0 1 1 0 16 8 8 0 0 1 0-16z' /%3E%3Cpath d='m21 21-4.3-4.3' /%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
+
 /* Up to 760px Jellyfin Enhanced turns the panel into a full-screen sheet with
    its own `!important`s, which the rules above would outrank. */
 @media (max-width: 760px) {
@@ -12309,6 +12509,12 @@ html #jellyfin-enhanced-panel .close-helptext {
   html:has(#jellyfin-enhanced-panel) body::after {
     display: none;
   }
+}
+
+/* Its header launcher's rows fill accent like every button; the icon kept its
+   mist on that fill. */
+html .je-launcher-action:is(:hover, :focus-visible) * {
+  color: var(--glacier-void) !important;
 }
 
 /*
@@ -14577,4 +14783,1199 @@ html.glacier-dashboard main .MuiTable-root .MuiTableBody-root .MuiIconButton-col
 .MuiButton-outlinedError:not(:disabled):is(:hover, .Mui-focusVisible),
 .MuiIconButton-colorError:not(:disabled):is(:hover, .Mui-focusVisible) {
   box-shadow: var(--glacier-hover-ring-danger);
+}
+
+/* ------------------------------------------------------------------ *
+ * Jellyfin Enhanced - its admin page
+ * ------------------------------------------------------------------ */
+
+/* `#/configurationpage?name=Jellyfin%20Enhanced` is the plugin's own markup
+   and sheet (jeAdmin.css, admin/*.css), built on a token set of its own, so
+   the tokens come first and only shape is corrected below. Everything is
+   scoped to the page's id, which no other page carries. Its dialogs, change
+   bar and Media Tags dialogs sit inside that element too. */
+html.glacier-dashboard #JellyfinEnhancedPage {
+  --primary-accent-color: var(--glacier-accent);
+  --theme-primary-color: var(--glacier-accent);
+  --jea-accent: var(--glacier-accent);
+  --jea-panel: var(--glacier-deep);
+  --jea-panel-text: var(--glacier-ice);
+  --jea-on-accent: var(--glacier-void);
+  --je-surface-1: var(--glacier-glass-fill);
+  --je-surface-2: var(--glacier-glass-fill);
+  --je-surface-3: var(--glacier-glass-fill-2);
+  --je-surface-hover: var(--glacier-glass-fill-2);
+  --je-border-subtle: var(--glacier-glass-border);
+  --je-border: var(--glacier-glass-border);
+  --je-border-strong: var(--glacier-glass-border-2);
+  --je-border-focus: var(--glacier-accent);
+  --je-text-strong: var(--glacier-ice);
+  --je-text-muted: var(--glacier-mist);
+  --je-text-subtle: var(--glacier-mist);
+  --je-text-dim: color-mix(in srgb, var(--glacier-mist) 60%, transparent);
+  --je-good-text: var(--glacier-ok);
+  --je-warn-text: var(--glacier-warn);
+  --je-bad-text: var(--glacier-danger);
+  --je-card-gradient: var(--glacier-glass-fill);
+  --je-card-gradient-lift: var(--glacier-glass-fill-2);
+  --je-overlay-soft: var(--glacier-glass-fill);
+  --je-overlay: var(--glacier-glass-fill);
+  --je-overlay-hard: rgba(var(--glacier-void-channel) / 0.72);
+  --je-accent-tint-10: var(--glacier-button-tint);
+  --je-accent-tint-20: rgba(var(--glacier-accent-channel) / 0.2);
+  --je-accent-border: var(--glacier-button-tint-border);
+  --je-link-color: var(--glacier-accent);
+  --je-legend-gradient: none;
+  --je-hairline: rgba(196, 226, 234, 0.1);
+  --je-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  color: var(--glacier-ice);
+  font-family: var(--glacier-font-body);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin {
+  --je-ta-accent: var(--glacier-accent);
+  --je-ta-accent-text: var(--glacier-accent);
+  --je-ta-text: var(--glacier-ice);
+  --je-ta-muted: var(--glacier-mist);
+  --je-ta-faint: var(--glacier-mist);
+  --je-ta-surface: var(--glacier-glass-fill);
+  --je-ta-surface-2: var(--glacier-glass-fill);
+  --je-ta-sunken: rgba(var(--glacier-void-channel) / 0.4);
+  --je-ta-border: var(--glacier-glass-border);
+  --je-ta-border-strong: var(--glacier-glass-border-2);
+  --je-ta-control-border: var(--glacier-glass-border-2);
+  --je-ta-input: var(--glacier-glass-fill);
+  --je-ta-dock: var(--glacier-panel-fill);
+  --je-ta-good: var(--glacier-ok);
+  --je-ta-warn: var(--glacier-warn);
+  --je-ta-bad: var(--glacier-danger);
+  --je-ta-page-bg: var(--glacier-void);
+  --je-ta-selected-bg: var(--glacier-button-primary);
+  --je-ta-selected-text: var(--glacier-void);
+  --je-surface-3: var(--glacier-glass-fill-2);
+  --je-border-focus: var(--glacier-accent);
+}
+
+/* ---- Header: title as the other plugin pages', search as our fields ---- */
+@media (min-width: 901px) {
+  html.glacier-dashboard #JellyfinEnhancedPage .sectionTitleContainer h2 {
+    font-size: 26px;
+    font-family: var(--glacier-font-display);
+    font-weight: var(--glacier-font-weight-display);
+  }
+}
+
+/* Beside the drawer the one header row left the search field a sliver: it
+   takes a row of its own, as Jellyfin Enhanced does below 900px. */
+@media (min-width: 901px) and (max-width: 1250px) {
+  html.glacier-dashboard #JellyfinEnhancedPage .sectionTitleContainer {
+    flex-wrap: wrap;
+  }
+
+  html.glacier-dashboard #JellyfinEnhancedPage .sectionTitleContainer h2 {
+    flex: 1 1 auto;
+  }
+
+  html.glacier-dashboard #JellyfinEnhancedPage #settingsSearchContainer {
+    order: 4;
+    flex: 1 1 100%;
+    max-width: none;
+    margin: 0;
+  }
+}
+
+/* The ligature box Glacier gives a named glyph is `relative`; the magnifier
+   is absolute, inside the field. */
+html.glacier-dashboard #JellyfinEnhancedPage .je-search-icon.material-icons {
+  position: absolute;
+  inset-inline-start: 14px;
+  color: var(--glacier-mist);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #settingsSearchInput {
+  height: 44px;
+  border: 1px solid var(--glacier-glass-border);
+  border-radius: var(--glacier-radius-sm);
+  background: var(--glacier-glass-fill);
+  box-shadow: none;
+  font-size: 14.5px;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #settingsSearchInput:focus {
+  border-color: var(--glacier-accent);
+  background: var(--glacier-glass-fill);
+  box-shadow: none;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #settingsSearchClear:is(:hover, :focus-visible) {
+  background: var(--glacier-accent);
+  color: var(--glacier-void);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .je-help-link,
+html.glacier-dashboard #JellyfinEnhancedPage .je-desc-toggle {
+  border-radius: var(--glacier-radius-pill);
+  padding: 8px 14px;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  opacity: 1;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .je-help-link {
+  color: var(--glacier-ice);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .je-help-link:is(:hover, :focus-visible),
+html.glacier-dashboard #JellyfinEnhancedPage .je-desc-toggle:is(:hover, :focus-visible) {
+  background: var(--glacier-accent) !important;
+  color: var(--glacier-void);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .je-sticky-header::before {
+  background: color-mix(in srgb, var(--glacier-deep) 88%, transparent);
+  border-bottom: 1px solid var(--glacier-glass-border);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .sectionTitleContainer .jea-ver {
+  background: var(--glacier-button-tint);
+  color: var(--glacier-accent);
+}
+
+/* ---- Switches: the app's 26x16 pill with a ringed knob ---- */
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .jea-section .jea-switch,
+html.glacier-dashboard #JellyfinEnhancedPage .je-desc-toggle-state,
+html.glacier-dashboard #JellyfinEnhancedPage .je-desc-toggle[aria-pressed] .je-desc-toggle-state,
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin :is(.je-ta-switch, .je-ta-grow-check) input[type="checkbox"],
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm input[type="checkbox"].arr-instance-enabled:not(.jea-switch) {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  width: 26px;
+  min-width: 26px;
+  height: 16px;
+  padding: 0;
+  border: 2px solid var(--glacier-glass-border-2);
+  border-radius: var(--glacier-radius-pill);
+  background: var(--glacier-deep);
+  box-shadow: none;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .jea-section .jea-switch::after,
+html.glacier-dashboard #JellyfinEnhancedPage .je-desc-toggle-state::after,
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin :is(.je-ta-switch, .je-ta-grow-check) input[type="checkbox"]::after,
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm input[type="checkbox"].arr-instance-enabled::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--glacier-glass-border-2);
+  border-radius: 50%;
+  background: var(--glacier-deep);
+  box-shadow: none;
+  transform: none;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .jea-section .jea-switch:checked,
+html.glacier-dashboard #JellyfinEnhancedPage .je-desc-toggle[aria-pressed="true"] .je-desc-toggle-state,
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin :is(.je-ta-switch, .je-ta-grow-check) input[type="checkbox"]:checked,
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm input[type="checkbox"].arr-instance-enabled:not(.jea-switch):checked {
+  border-color: var(--glacier-accent);
+  background: var(--glacier-deep);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .jea-section .jea-switch:checked::after,
+html.glacier-dashboard #JellyfinEnhancedPage .je-desc-toggle[aria-pressed="true"] .je-desc-toggle-state::after,
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin :is(.je-ta-switch, .je-ta-grow-check) input[type="checkbox"]:checked::after,
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm input[type="checkbox"].arr-instance-enabled:checked::before {
+  left: 2px;
+  border-color: var(--glacier-accent);
+  background: var(--glacier-accent);
+  transform: translateX(10px);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .jea-section .jea-switch:focus-visible {
+  outline: 2px solid var(--glacier-accent);
+  outline-offset: 2px;
+}
+
+/* ---- Checkboxes and radios: the settings forms' 18px box ---- */
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm input[type="checkbox"]:not(.jea-switch, .arr-instance-enabled),
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin input[type="checkbox"]:not(.je-ta-switch input, .je-ta-grow-check input),
+html.glacier-dashboard #JellyfinEnhancedPage input[type="radio"] {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 2px solid var(--glacier-glass-border-2);
+  border-radius: 5px;
+  background: var(--glacier-deep);
+  cursor: pointer;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage input[type="radio"] {
+  border-radius: 50%;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm input[type="checkbox"]:not(.jea-switch, .arr-instance-enabled):checked,
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin input[type="checkbox"]:not(.je-ta-switch input, .je-ta-grow-check input):checked,
+html.glacier-dashboard #JellyfinEnhancedPage input[type="radio"]:checked {
+  border-color: var(--glacier-accent);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm input[type="checkbox"]:not(.jea-switch, .arr-instance-enabled):checked::after,
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin input[type="checkbox"]:not(.je-ta-switch input, .je-ta-grow-check input):checked::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  background: var(--glacier-accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage input[type="radio"]:checked::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--glacier-accent);
+}
+
+/* ---- Fields ---- */
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .jea-section :is(input:not([type="checkbox"], [type="radio"], [type="color"], [type="file"], [type="range"]), textarea, select),
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin :is(input:not([type="checkbox"], [type="radio"], [type="color"], [type="file"], [type="range"]), textarea, select) {
+  min-height: 44px;
+  padding: 9px 14px;
+  border: 1px solid var(--glacier-glass-border);
+  border-radius: var(--glacier-radius-sm);
+  background-color: var(--glacier-glass-fill);
+  color: var(--glacier-ice);
+  font-family: var(--glacier-font-body);
+  font-size: 14.5px;
+  box-shadow: none;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .jea-section :is(input:not([type="checkbox"], [type="radio"], [type="color"], [type="file"], [type="range"]), textarea, select):focus,
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin :is(input:not([type="checkbox"], [type="radio"], [type="color"], [type="file"], [type="range"]), textarea, select):focus {
+  border-color: var(--glacier-accent);
+  background-color: var(--glacier-glass-fill);
+  box-shadow: none;
+  outline: none;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .inputLabel,
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .selectLabel {
+  color: var(--glacier-ice);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm :is(.fieldDescription, .jea-section .fieldDescription, .jea-hint),
+html.glacier-dashboard #JellyfinEnhancedPage .je-apply-hint {
+  color: var(--glacier-mist);
+  opacity: 1;
+}
+
+/* Shortcut keys, code and <kbd>: mono on the glass fill. */
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .je-sc-key,
+html.glacier-dashboard #JellyfinEnhancedPage :is(kbd, code, .je-kbd, .je-code-pre, .jea-pre) {
+  border: 1px solid var(--glacier-glass-border);
+  border-radius: 6px;
+  background: var(--glacier-glass-fill);
+  color: var(--glacier-ice);
+  font-family: var(--glacier-font-mono);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage :is(.je-code-pre, .jea-pre) {
+  border-radius: var(--glacier-radius-sm);
+  background: rgba(var(--glacier-void-channel) / 0.5);
+}
+
+/* ---- Cards: glass, hairline, large radius, no accent edge ---- */
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm fieldset,
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm fieldset:hover,
+html.glacier-dashboard #JellyfinEnhancedPage .je-locked-list,
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin :is(.je-ta-card, .je-ta-preview) {
+  border: 1px solid var(--glacier-glass-border);
+  border-radius: var(--glacier-radius-lg);
+  background: var(--glacier-glass-fill);
+  box-shadow: none;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm legend.sectionTitle {
+  background: none;
+  border-bottom: 1px solid var(--je-hairline);
+  color: var(--glacier-ice);
+  font-family: var(--glacier-font-display);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm legend.sectionTitle::before,
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin :is(.je-ta-card-head, .je-ta-card-title)::before {
+  display: none;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm legend.sectionTitle .je-legend-icon,
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin .je-ta-card-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 0;
+  background: none;
+  color: var(--glacier-accent);
+  font-size: 20px;
+}
+
+/* A masked glyph paints its whole box, so it is the glyph's own size. */
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm legend.sectionTitle .je-legend-icon.material-icons.glacier-ligature {
+  width: 20px;
+  height: 20px;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm legend.sectionTitle .je-legend-icon-img {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: none;
+  border-radius: 6px;
+}
+
+/* The "needs a service" note breaks in two on a phone; a pill drew a circle. */
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm legend.sectionTitle::after {
+  border-radius: var(--glacier-radius-md);
+}
+
+/* ---- Rows ---- */
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .jea-section .jea-row,
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .jea-section .jea-row:is(:hover, :focus-within),
+html.glacier-dashboard #JellyfinEnhancedPage .jea-credits li,
+html.glacier-dashboard #JellyfinEnhancedPage .je-whats-new-row {
+  border-top-color: var(--je-hairline);
+}
+
+/* The switch that turns a whole card on: a tinted box, no bar on its side. */
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .jea-section .jea-row.je-main-feature,
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .jea-section .jea-row.je-main-feature:is(:hover, :focus-within),
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .jea-section :is(.configSection, .jea-sub, .jea-group-body) > .jea-row.je-main-feature:first-child:is(*, :hover, :focus-within) {
+  border: 1px solid var(--glacier-button-tint-border);
+  border-radius: var(--glacier-radius-md);
+  background: var(--glacier-button-tint);
+}
+
+/* Media Tags' master switches and the permission audit's cards: the same. */
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin .je-ta-switch--master {
+  border: 1px solid var(--glacier-button-tint-border);
+  border-radius: var(--glacier-radius-md);
+  background: var(--glacier-button-tint);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .je-audit-card:is(*, .je-audit-card-warn, .je-audit-card-unlinked) {
+  border: 1px solid var(--glacier-glass-border);
+  border-radius: var(--glacier-radius-md);
+}
+
+/* ---- Collapsibles: a hairline box, quiet glass while open ---- */
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm :is(.jea-group, details.je-details-section, .arr-instance-card),
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm :is(.jea-group, details.je-details-section, .arr-instance-card):is(:hover, [open]),
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .jea-group[open] details.je-details-section[open],
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm details.je-details-section[open] .jea-group[open],
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .jea-group[open] .jea-group[open],
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm details.je-details-section[open] details.je-details-section[open] {
+  border: 1px solid var(--glacier-glass-border);
+  border-radius: var(--glacier-radius-md);
+  background: transparent;
+  box-shadow: none;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm :is(.jea-group, details.je-details-section) > summary,
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm :is(.jea-group, details.je-details-section)[open] > summary,
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .arr-instance-card > summary {
+  border-bottom: 0;
+  background: transparent;
+  color: var(--glacier-ice);
+  font-weight: 600;
+  opacity: 1;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm :is(.jea-group, details.je-details-section)[open] > summary {
+  border-bottom: 1px solid var(--je-hairline);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm :is(.jea-group, details.je-details-section, .arr-instance-card) > summary:is(:hover, :focus-visible) {
+  background: var(--glacier-glass-fill-2);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .je-details-body,
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .arr-instance-card-body {
+  border-top: 0;
+}
+
+/* Jellyfin Enhanced writes its chevrons as ligature text; Glacier's glyph
+   instead, turned over while open. */
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .jea-group > summary::after,
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm details.je-details-section > summary::after,
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .arr-instance-card > summary::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: var(--glacier-mist);
+  -webkit-mask: var(--je-chevron) center / contain no-repeat;
+  mask: var(--je-chevron) center / contain no-repeat;
+  opacity: 1;
+  transform: none;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm :is(.jea-group, details.je-details-section)[open] > summary::after,
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .arr-instance-card[open] > summary::before {
+  transform: rotate(180deg);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .jea-subbox {
+  border: 1px solid var(--glacier-glass-border);
+  border-radius: var(--glacier-radius-md);
+  background: transparent;
+}
+
+/* ---- Banners and notes: tinted boxes with a hairline, no side bar ---- */
+html.glacier-dashboard #JellyfinEnhancedPage :is(.je-info-banner, .je-info-banner-inline, .je-info-banner-inline-center, .je-info-banner-compact, .je-splash-info-banner, .jea-note, .je-audit-summary),
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin :is(.je-ta-intro, .je-ta-libs) {
+  border: 1px solid var(--glacier-button-tint-border);
+  border-radius: var(--glacier-radius-md);
+  background: var(--glacier-button-tint);
+  box-shadow: none;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage :is(.je-note-banner, .je-mobile-banner, .je-dep-banner, .jea-note-warn, .jea-apply) {
+  border: 1px solid color-mix(in srgb, var(--glacier-warn) 45%, transparent);
+  border-radius: var(--glacier-radius-md);
+  background: color-mix(in srgb, var(--glacier-warn) 10%, transparent);
+  box-shadow: none;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage :is(.je-danger-banner, .je-audit-error) {
+  border: 1px solid color-mix(in srgb, var(--glacier-danger) 50%, transparent);
+  border-radius: var(--glacier-radius-md);
+  background: color-mix(in srgb, var(--glacier-danger) 12%, transparent);
+}
+
+/* ---- Buttons: glass pills; the primary rests in accent-deep ---- */
+html.glacier-dashboard #JellyfinEnhancedPage :is(.jea-btn, .jea-dialog .jea-btn, .je-timing-test-btn, .je-copy-html-btn),
+html.glacier-dashboard #JellyfinEnhancedPage .jea-section .jea-apply-btn,
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin :is(.je-ta-button, .je-ta-saved button, .je-ta-expand, .je-ts-edit, .je-ts-inspect, .je-ts-reset, .je-ts-target-toggle, .je-ta-anchor) {
+  min-height: 36px;
+  border: 1px solid var(--glacier-glass-border-2);
+  border-radius: var(--glacier-radius-pill);
+  background: var(--glacier-glass-fill);
+  color: var(--glacier-ice);
+  font-family: var(--glacier-font-body);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage :is(.jea-btn-primary, .jea-dialog .jea-btn-primary, .je-ta-button--primary),
+html.glacier-dashboard #JellyfinEnhancedPage .jea-section .jea-apply-btn {
+  border-color: transparent;
+  background: var(--glacier-button-primary);
+  color: var(--glacier-void);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage :is(.jea-btn-danger, .jea-dialog .jea-btn-danger, .arr-instance-remove),
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin .je-ta-button--danger {
+  border: 1px solid color-mix(in srgb, var(--glacier-danger) 55%, transparent);
+  border-radius: var(--glacier-radius-pill);
+  background: color-mix(in srgb, var(--glacier-danger) 12%, transparent);
+  color: var(--glacier-danger);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage :is(.jea-btn, .jea-dialog .jea-btn, .je-timing-test-btn, .je-copy-html-btn, .jea-btn-primary):not(:disabled):is(:hover, :focus-visible),
+html.glacier-dashboard #JellyfinEnhancedPage .jea-section .jea-apply-btn:is(:hover, :focus-visible),
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin :is(.je-ta-button, .je-ta-saved button, .je-ta-expand, .je-ts-edit, .je-ts-inspect, .je-ts-reset, .je-ts-target-toggle, .je-ta-anchor):not(:disabled):is(:hover, :focus-visible) {
+  border-color: var(--glacier-accent);
+  background: var(--glacier-accent);
+  color: var(--glacier-void);
+  box-shadow: var(--glacier-hover-ring);
+  filter: none;
+  transform: scale(1.05);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage :is(.jea-btn-danger, .jea-dialog .jea-btn-danger, .arr-instance-remove):not(:disabled):is(:hover, :focus-visible),
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin .je-ta-button--danger:not(:disabled):is(:hover, :focus-visible) {
+  border-color: var(--glacier-danger);
+  background: var(--glacier-danger);
+  color: var(--glacier-void);
+  box-shadow: var(--glacier-hover-ring-danger);
+}
+
+/* The dashed "add an instance" tile stays a tile that continues the list. */
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm #arr .je-arr-instance-actions .je-arr-add:not(:hover, :focus-visible) {
+  border: 1px dashed var(--glacier-glass-border-2);
+  background: transparent;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage :is(.je-whats-new-close, .je-whats-new-toggle, .je-optional-plugin-link, .je-card-info, .jea-drawer-close),
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .je-sc-btn,
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin .je-ta-icon-btn {
+  border-radius: var(--glacier-radius-pill);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage :is(.je-whats-new-close, .je-whats-new-toggle, .je-optional-plugin-link, .jea-drawer-close):is(:hover, :focus-visible),
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .je-sc-btn:is(:hover, :focus-visible),
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin .je-ta-icon-btn:not(:disabled):is(:hover, :focus-visible) {
+  background: var(--glacier-accent);
+  border-color: var(--glacier-accent);
+  color: var(--glacier-void);
+  opacity: 1;
+}
+
+/* ---- Chips and badges ---- */
+html.glacier-dashboard #JellyfinEnhancedPage .je-whats-new-chip,
+html.glacier-dashboard #JellyfinEnhancedPage .je-section-nav-chip,
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin :is(.je-ta-pill, .je-ta-tab, .je-ta-ov-group, .je-ts-pill, .je-ts-tab) {
+  border: 1px solid var(--glacier-glass-border-2);
+  border-radius: var(--glacier-radius-pill);
+  background: var(--glacier-glass-fill);
+  color: var(--glacier-ice);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .je-whats-new-chip:is(:hover, :focus-visible),
+html.glacier-dashboard #JellyfinEnhancedPage .je-section-nav-chip:is(:hover, :focus-visible),
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin :is(.je-ta-pill, .je-ta-tab, .je-ta-ov-group, .je-ts-pill, .je-ts-tab):not(:disabled):is(:hover, :focus-visible) {
+  border-color: var(--glacier-accent);
+  background: var(--glacier-accent);
+  color: var(--glacier-void);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .je-new-badge {
+  border: 1px solid var(--glacier-button-tint-border);
+  border-radius: var(--glacier-radius-pill);
+  background: var(--glacier-button-tint);
+  color: var(--glacier-accent);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .je-installed-badge {
+  color: var(--glacier-ok);
+}
+
+/* ---- Overview: state is carried by the icon and the bar, not by an edge ---- */
+html.glacier-dashboard #JellyfinEnhancedPage #overview :is(.je-service-card, .je-feature-row, .je-optional-plugin-card, .je-quick-action),
+html.glacier-dashboard #JellyfinEnhancedPage #overview .je-service-card:is(.je-state-ok, .je-state-warn, .je-state-error) {
+  border: 1px solid var(--glacier-glass-border);
+  border-radius: var(--glacier-radius-md);
+  background: var(--glacier-glass-fill);
+  box-shadow: none;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #overview :is(.je-service-card, .je-feature-row, .je-quick-action):is(:hover, :focus-visible) {
+  border-color: var(--glacier-accent);
+  background: var(--glacier-accent);
+  color: var(--glacier-void);
+  transform: none;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #overview :is(.je-service-card, .je-feature-row, .je-quick-action):is(:hover, :focus-visible) * {
+  color: var(--glacier-void);
+  opacity: 1;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #overview .je-quick-action-icon {
+  color: var(--glacier-accent);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #overview :is(.je-state-ok, .je-state-on, .je-state-installed) :is(.je-service-icon, .je-feature-icon, .je-optional-plugin-icon) {
+  color: var(--glacier-ok);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #overview .je-state-warn :is(.je-service-icon, .je-feature-icon, .je-optional-plugin-icon) {
+  color: var(--glacier-warn);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #overview .je-state-error .je-service-icon {
+  color: var(--glacier-danger);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #overview .je-service-bar span {
+  background: var(--glacier-ok);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #overview .je-state-warn .je-service-bar span {
+  background: var(--glacier-warn);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #overview .je-state-error .je-service-bar span {
+  background: var(--glacier-danger);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #overview .je-state-off .je-service-bar span {
+  background: var(--glacier-glass-border-2);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .je-checklist-empty {
+  border-color: var(--glacier-glass-border-2);
+  border-radius: var(--glacier-radius-md);
+}
+
+/* ---- Section list: the dashboard drawer's rows ---- */
+html.glacier-dashboard #JellyfinEnhancedPage .jea-nav .jellyfin-tab-button {
+  border-inline-start: 2px solid transparent;
+  border-radius: var(--glacier-radius-sm);
+  color: var(--glacier-ice);
+  font-family: var(--glacier-font-body);
+  font-size: 14.5px;
+  font-weight: 400;
+  opacity: 1;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .jea-nav .jellyfin-tab-button:hover {
+  border-inline-start-color: var(--glacier-accent);
+  background: var(--glacier-glass-fill);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .jea-nav .jellyfin-tab-button.active {
+  border-inline-start-color: var(--glacier-accent);
+  background: rgba(var(--glacier-accent-channel) / 0.12);
+  color: var(--glacier-accent) !important;
+  font-weight: var(--glacier-font-weight-display);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .jea-nav .jellyfin-tab-button.active::before {
+  display: none;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .jea-nav-group {
+  color: var(--glacier-mist);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  opacity: 1;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .jea-nav-leaf {
+  color: var(--glacier-mist);
+  opacity: 1;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .jea-nav-leaf:hover {
+  background: var(--glacier-glass-fill);
+  color: var(--glacier-ice);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .jea-nav-leaf.on {
+  background: rgba(var(--glacier-accent-channel) / 0.12);
+  color: var(--glacier-ice);
+}
+
+/* The two corner layouts below 900px: a field-like opener and a drawer. */
+@media (max-width: 900px) {
+  html.glacier-dashboard #JellyfinEnhancedPage .jea-nav {
+    background: var(--glacier-deep);
+    border-radius: var(--glacier-radius-md);
+  }
+
+  html.glacier-dashboard #JellyfinEnhancedPage .jea-nav .jea-nav-toggle {
+    border: 1px solid var(--glacier-glass-border);
+    border-radius: var(--glacier-radius-md);
+    background: var(--glacier-glass-fill);
+  }
+
+  html.glacier-dashboard #JellyfinEnhancedPage .jea-nav.jea-open .je-tab-bar {
+    border-radius: 0 var(--glacier-radius-lg) var(--glacier-radius-lg) 0;
+  }
+}
+
+/* ---- Links ---- */
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm a:not(.jea-btn, .jea-nav-leaf):visited {
+  color: var(--glacier-accent);
+}
+
+/* ---- Lists, tables, the position picker ---- */
+html.glacier-dashboard #JellyfinEnhancedPage .jea-pos,
+html.glacier-dashboard #JellyfinEnhancedPage .jea-userlist,
+html.glacier-dashboard #JellyfinEnhancedPage .je-arr-seerr-import-picker,
+html.glacier-dashboard #JellyfinEnhancedPage .je-arr-seerr-import-row,
+html.glacier-dashboard #JellyfinEnhancedPage .je-branding-card,
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .je-user-grid > .checkboxContainer,
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm #shortcut-grid > div,
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm #seerr .jea-custom-box,
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin :is(.je-ta-rule, .je-ta-order, .je-ta-offered-list, .je-ta-more, .je-ta-grow, .je-ts-rows, .je-ts-group-panel, .je-ta-tile) {
+  border-radius: var(--glacier-radius-md);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .jea-pos {
+  border-radius: var(--glacier-radius-sm);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .je-branding-dropzone {
+  border-color: var(--glacier-button-tint-border);
+  border-radius: var(--glacier-radius-md);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin :is(.je-ta-lrow[data-open="true"], .je-ta-grow[data-open="true"]) {
+  box-shadow: none;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin .je-ta-shape-editor > [id] {
+  border-inline-start: 1px solid var(--glacier-glass-border);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage :is(th, td) {
+  border-color: var(--je-hairline);
+}
+
+/* On a narrow page the tag preview sticks over the cards that scroll under it:
+   glass alone let them through. */
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin .je-ts-preview-toggle {
+  border-radius: var(--glacier-radius-md);
+  background: var(--glacier-deep);
+}
+
+@media (max-width: 900px) {
+  html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin .je-ta-preview {
+    background: linear-gradient(var(--glacier-glass-fill), var(--glacier-glass-fill)), var(--glacier-deep);
+  }
+}
+
+/* ---- Dialogs: our form dialog's surface and scrim ---- */
+html.glacier-dashboard #JellyfinEnhancedPage .jea-dialog-backdrop,
+html.glacier-dashboard #JellyfinEnhancedPage .je-preview-panel-overlay {
+  background: rgba(0, 0, 0, 0.62);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage :is(.jea-dialog, .je-preview-panel-card, .je-pt-dialog, .je-tie) {
+  border: 1px solid var(--glacier-glass-border-2);
+  border-radius: var(--glacier-radius-lg);
+  background: var(--glacier-deep);
+  color: var(--glacier-ice);
+  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.55);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .jea-dialog-title {
+  font-family: var(--glacier-font-display);
+  font-size: 19px;
+  font-weight: var(--glacier-font-weight-display);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage :is(.je-preview-toast, .je-ta-snack) {
+  border: 1px solid var(--glacier-glass-border-2);
+  border-radius: var(--glacier-radius-pill);
+  background: var(--glacier-deep);
+  color: var(--glacier-ice);
+}
+
+/* ---- Change bar and history: our floating save bar ---- */
+html.glacier-dashboard #JellyfinEnhancedPage .je-changes-stack .je-changes-card,
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin .je-ta-saved[data-state="unsaved"],
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin .je-ta-unsaved {
+  border: 1px solid var(--glacier-glass-border-2);
+  border-radius: var(--glacier-radius-lg);
+  background: var(--glacier-glass-fill-2);
+  color: var(--glacier-ice);
+  -webkit-backdrop-filter: blur(var(--glacier-blur-2)) saturate(140%);
+  backdrop-filter: blur(var(--glacier-blur-2)) saturate(140%);
+  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.55);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .je-changes-stack .je-changes-compact {
+  border-radius: var(--glacier-radius-pill);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .je-changes-stack .je-changes-card.je-changes-warn {
+  border-color: color-mix(in srgb, var(--glacier-warn) 55%, transparent);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .je-changes-card:not(.je-changes-warn) .je-changes-icon.material-icons {
+  background-color: color-mix(in srgb, var(--glacier-ok) 16%, transparent);
+  color: var(--glacier-ok);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .je-changes-warn .je-changes-icon.material-icons {
+  background-color: color-mix(in srgb, var(--glacier-warn) 16%, transparent);
+  color: var(--glacier-warn);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .je-changes-btn,
+html.glacier-dashboard #JellyfinEnhancedPage .je-changes-btn.je-changes-primary {
+  border-radius: var(--glacier-radius-pill);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .je-changes-btn.je-changes-primary,
+html.glacier-dashboard #JellyfinEnhancedPage .je-changes-count {
+  background: var(--glacier-button-primary);
+  color: var(--glacier-void);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .je-changes-btn:not(:disabled):is(:hover, :focus-visible) {
+  background: var(--glacier-accent);
+  color: var(--glacier-void);
+  opacity: 1;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage .je-changes-panel {
+  border-inline-start: 1px solid var(--glacier-glass-border-2);
+  background: var(--glacier-panel-fill);
+}
+
+/* ------------------------------------------------------------------
+ * Jellyfin Enhanced - admin page: help links, "new" chips, shortcut keys
+ * ------------------------------------------------------------------ */
+
+/* A link reads like "More": accent, the text's own size, no underline. Its
+   `sectionTitle` class made it a heading inside a line of help. */
+html.glacier-dashboard #JellyfinEnhancedPage a:not(.jea-btn, .jea-nav-leaf),
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin :is(.je-ta-link, .je-ta-link-text, .je-ta-docs, .je-ts-hidden-pick, .je-ts-hidden-view) {
+  text-decoration: none;
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm a.sectionTitle:not(.jea-btn, .jea-nav-leaf) {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  color: var(--glacier-accent);
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* The chip leads its row, flush with the labels above and below. */
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .jea-section .jea-toggle > .je-new-badge {
+  margin-inline: 0 8px;
+}
+
+/* On a phone the chip takes a line and the switch stays at the label's end:
+   the margin, not a stretched pill, fills the chip's line. */
+@media (max-width: 600px) {
+  html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .jea-section .jea-toggle > .je-new-badge {
+    margin-inline: 0 100%;
+  }
+
+  html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm .jea-section .jea-toggle > span:first-of-type:not(.je-new-badge) {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+}
+
+/* Keyboard: the key, then its action beside it, as in the user panel. */
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm #shortcut-grid .je-sc-row {
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 2px 0 6px;
+  border-bottom: 1px solid var(--je-hairline);
+}
+
+html.glacier-dashboard #JellyfinEnhancedPage #JellyfinEnhancedForm #shortcut-grid .je-sc-left {
+  flex: 0 0 132px;
+}
+
+/* ------------------------------------------------------------------
+ * Jellyfin Enhanced - Media Tags, in the user panel and the admin tab
+ * ------------------------------------------------------------------ */
+/* One component, two hosts, each with ids and `je-mth-*` or `je-ta-*`
+   classes of its own. Group colours stay: they name the tag groups. */
+html #jellyfin-enhanced-panel .je-mtp-view,
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin .je-mtp-view {
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--glacier-glass-border);
+  border-radius: var(--glacier-radius-pill);
+  background: var(--glacier-glass-fill);
+}
+
+html #jellyfin-enhanced-panel .je-mtp-view button,
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin .je-mtp-view button {
+  border-radius: var(--glacier-radius-pill);
+  background: transparent;
+  color: var(--glacier-mist);
+  font-weight: 600;
+}
+
+html #jellyfin-enhanced-panel .je-mtp-view button[aria-pressed="true"],
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin .je-mtp-view button[aria-pressed="true"] {
+  background: var(--glacier-button-tint);
+  box-shadow: inset 0 0 0 1px var(--glacier-button-tint-border);
+  color: var(--glacier-ice);
+}
+
+html #jellyfin-enhanced-panel .je-mtp-view button:is(:hover, :focus-visible),
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin .je-mtp-view button:is(:hover, :focus-visible) {
+  background: var(--glacier-accent);
+  color: var(--glacier-void);
+}
+
+/* Layout tiles wrap: five in a row let the longer names run into each other. */
+html #jellyfin-enhanced-panel .je-mth-tiles,
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin .je-ta-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+}
+
+html #jellyfin-enhanced-panel .je-mth-tile,
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin .je-ta-tile {
+  border: 1px solid var(--glacier-glass-border);
+  border-radius: var(--glacier-radius-md);
+  background: var(--glacier-glass-fill);
+  padding: 10px 4px 8px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+html #jellyfin-enhanced-panel .je-mth-tile:has(input:checked),
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin .je-ta-tile:has(input:checked) {
+  border: 2px solid var(--glacier-accent);
+  background: var(--glacier-button-tint);
+  padding: 9px 3px 7px;
+}
+
+html #jellyfin-enhanced-panel .je-mth-tile:hover,
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin .je-ta-tile:hover {
+  box-shadow: var(--glacier-hover-ring);
+  transform: scale(1.05);
+}
+
+html #jellyfin-enhanced-panel .je-mth-tile-name,
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin .je-ta-tile-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 12.5px;
+}
+
+html #jellyfin-enhanced-panel .je-mth-tile-art,
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin .je-ta-tile-art,
+html #jellyfin-enhanced-panel .je-mth-strip-thumb {
+  background: color-mix(in srgb, var(--glacier-mist) 35%, var(--glacier-deep));
+}
+
+/* Cards and rows: glass and hairlines instead of white outlines. */
+html #jellyfin-enhanced-panel :is(.je-mth-card, .je-mth-preview, .je-tge, .je-mth-card.je-mth-admin) {
+  border: 1px solid var(--glacier-glass-border);
+  border-radius: var(--glacier-radius-lg);
+}
+
+html #jellyfin-enhanced-panel :is(.je-mth-badge, .je-tge-row, .je-tge-more, .je-tge-cats, .je-mth-switches, .je-mth-tp-items, .je-tag-looks-row, .je-tag-looks-empty, .je-tag-looks-locked-list li) {
+  border-color: var(--glacier-glass-border);
+  border-radius: var(--glacier-radius-md);
+  background-color: var(--glacier-glass-fill);
+}
+
+/* The shorthand above keeps the row's group colour edge. */
+html #jellyfin-enhanced-panel .je-pane .je-tge-row {
+  border-left-color: var(--je-tge-swatch);
+}
+
+/* The note under the switches shares their box: inset like them. */
+html #jellyfin-enhanced-panel .je-mth-switches > p {
+  margin: 0;
+  padding: 8px 12px;
+}
+
+html #jellyfin-enhanced-panel .je-mth-top,
+html #jellyfin-enhanced-panel :is(.je-mth-switch, .je-mth-tp-item) + :is(.je-mth-switch, .je-mth-tp-item),
+html #jellyfin-enhanced-panel .je-tge-body,
+html #jellyfin-enhanced-panel .je-tge-more-body {
+  border-color: var(--glacier-glass-border);
+}
+
+/* Buttons: glass pills, accent with a frame under the pointer or focus. */
+html #jellyfin-enhanced-panel :is(.je-mth-button, .je-mth-strip-toggle, .je-tge-reset, .je-tge-badges, .je-tge-reorder, .je-tge-move, .je-tge-step, .je-tag-looks button, .je-pt-btn),
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin :is(.je-pt-btn) {
+  border: 1px solid var(--glacier-glass-border-2);
+  border-radius: var(--glacier-radius-pill);
+  background: var(--glacier-glass-fill);
+  color: var(--glacier-ice);
+  font-family: var(--glacier-font-body);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+html #jellyfin-enhanced-panel :is(.je-tag-looks-buttons .je-tag-looks-save, .je-pt-btn[data-primary]),
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin .je-pt-btn[data-primary] {
+  border-color: transparent;
+  background: var(--glacier-button-primary);
+  color: var(--glacier-void);
+}
+
+html #jellyfin-enhanced-panel :is(.je-mth-button, .je-mth-strip-toggle, .je-tge-reset, .je-tge-badges, .je-tge-reorder, .je-tge-move, .je-tge-step, .je-tag-looks button, .je-pt-btn):not(:disabled, [aria-disabled="true"]):is(:hover, :focus-visible),
+html #jellyfin-enhanced-panel :is(.je-tag-looks-buttons .je-tag-looks-save, .je-pt-btn[data-primary]):not(:disabled):is(:hover, :focus-visible),
+html.glacier-dashboard #JellyfinEnhancedPage .je-tag-admin .je-pt-btn:not(:disabled):is(:hover, :focus-visible) {
+  border-color: var(--glacier-accent);
+  background: var(--glacier-accent);
+  color: var(--glacier-void);
+  box-shadow: var(--glacier-hover-ring);
+  transform: scale(1.05);
+}
+
+/* "Browse presets" keeps clear of the text under it. */
+html #jellyfin-enhanced-panel .je-mth-card-head {
+  margin-bottom: 8px;
+}
+
+/* Choice pills: the chosen one filled, as the theme's chips. */
+html #jellyfin-enhanced-panel :is(.je-mth-pill, .je-tge-pill, .je-tge-toggle-pill) {
+  border-color: var(--glacier-glass-border-2);
+  background: var(--glacier-glass-fill);
+  color: var(--glacier-ice);
+}
+
+html #jellyfin-enhanced-panel .je-mth-pill:has(input:checked),
+html #jellyfin-enhanced-panel .je-tge-pill[aria-pressed="true"],
+html #jellyfin-enhanced-panel .je-tge-toggle-pill:has(input:checked),
+html #jellyfin-enhanced-panel .je-tag-looks button.je-tag-looks-pill[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--glacier-button-primary);
+  color: var(--glacier-void);
+}
+
+html #jellyfin-enhanced-panel :is(.je-mth-pill, .je-tge-pill, .je-tge-toggle-pill):is(:hover, :focus-visible) {
+  border-color: var(--glacier-accent);
+  background: var(--glacier-accent);
+  color: var(--glacier-void);
+  box-shadow: var(--glacier-hover-ring);
+  transform: scale(1.05);
+}
+
+/* Rows of the category list and the corner map are no pills. */
+html #jellyfin-enhanced-panel .je-tge-cats .je-tge-toggle-pill:is(*, :hover, :has(input:checked)) {
+  border: 0;
+  background: transparent;
+  color: var(--glacier-ice);
+  box-shadow: none;
+  transform: none;
+}
+
+html #jellyfin-enhanced-panel .je-tge-cats .je-tge-toggle-pill:is(:hover, :focus-visible) {
+  background: var(--glacier-glass-fill-2);
+}
+
+html #jellyfin-enhanced-panel .je-tge-pills[data-layout="corners"] > .je-tge-pill:not([data-slot="off"]) {
+  border: 0;
+  border-radius: 4px;
+  background: var(--glacier-glass-fill-2);
+}
+
+html #jellyfin-enhanced-panel .je-tge-pills[data-layout="corners"] > .je-tge-pill:not([data-slot="off"])[aria-pressed="true"] {
+  background: var(--glacier-button-primary);
+}
+
+html #jellyfin-enhanced-panel .je-tge-pills[data-layout="corners"] > .je-tge-pill:not([data-slot="off"]):is(:hover, :focus-visible) {
+  background: var(--glacier-accent);
+}
+
+/* Fields of the rule form and the share dialog. */
+html #jellyfin-enhanced-panel .je-tag-looks :is(select, input:not([type="checkbox"], [type="radio"])),
+html :is(#jellyfin-enhanced-panel, #JellyfinEnhancedPage) :is(.je-pt-text, .je-pt-input) {
+  border: 1px solid var(--glacier-glass-border);
+  border-radius: var(--glacier-radius-sm);
+  background-color: var(--glacier-glass-fill);
+  color: var(--glacier-ice);
+}
+
+html #jellyfin-enhanced-panel .je-tag-looks select option {
+  background: var(--glacier-deep);
+  color: var(--glacier-ice);
+}
+
+html #jellyfin-enhanced-panel .je-tag-looks-form {
+  border-color: var(--glacier-button-tint-border);
+  border-radius: var(--glacier-radius-md);
+  background: var(--glacier-button-tint);
+}
+
+/* What sticks over the scrolling cards sits on the panel's own ground. */
+html #jellyfin-enhanced-panel .je-pane[data-pane="media-tags"] .je-mth-strip,
+html #jellyfin-enhanced-panel .je-tag-looks-buttons {
+  border-color: var(--glacier-glass-border);
+  background: var(--glacier-deep);
+}
+
+@media (max-width: 760px) {
+  html #jellyfin-enhanced-panel .je-pane[data-pane="media-tags"] .je-mth-top {
+    background: var(--glacier-deep);
+  }
+}
+
+/* Warnings and the admin marker: calm tints, no orange icon. */
+html #jellyfin-enhanced-panel .je-mth-off {
+  border: 1px solid color-mix(in srgb, var(--glacier-warn) 45%, transparent);
+  border-radius: var(--glacier-radius-md);
+  background: color-mix(in srgb, var(--glacier-warn) 10%, transparent);
+  color: var(--glacier-warn);
+}
+
+html #jellyfin-enhanced-panel .je-mth-admin-chip {
+  border-color: var(--glacier-button-tint-border);
+  border-radius: var(--glacier-radius-pill);
+  background: var(--glacier-button-tint);
+  color: var(--glacier-accent);
+}
+
+html #jellyfin-enhanced-panel .je-mth-tab--admin .je-mth-tab-icon {
+  color: inherit;
+}
+
+html #jellyfin-enhanced-panel .je-mth-link {
+  color: var(--glacier-accent);
+  text-decoration: none;
+}
+
+html #jellyfin-enhanced-panel .je-pane[data-pane="media-tags"] a {
+  text-decoration: none;
+}
+
+/* Share, import and apply dialogs: our form dialog's surface. */
+html :is(#jellyfin-enhanced-panel, #JellyfinEnhancedPage) .je-pt-backdrop {
+  background: rgba(0, 0, 0, 0.62);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+html :is(#jellyfin-enhanced-panel, #JellyfinEnhancedPage) .je-pt-dialog {
+  border: 1px solid var(--glacier-glass-border-2);
+  border-radius: var(--glacier-radius-lg);
+  background: var(--glacier-deep);
+  color: var(--glacier-ice);
+}
+
+html :is(#jellyfin-enhanced-panel, #JellyfinEnhancedPage) :is(.je-pt-doc, .je-pt-changes, .je-pt-skips) {
+  border-color: var(--glacier-glass-border);
+  border-radius: var(--glacier-radius-md);
+}
+
+html :is(#jellyfin-enhanced-panel, #JellyfinEnhancedPage) .je-pt-close {
+  border-radius: 50%;
+  color: var(--glacier-ice);
+}
+
+html :is(#jellyfin-enhanced-panel, #JellyfinEnhancedPage) .je-pt-close:is(:hover, :focus-visible) {
+  background: var(--glacier-accent);
+  color: var(--glacier-void);
+}
+
+html :is(#jellyfin-enhanced-panel, #JellyfinEnhancedPage) :is(.je-pt-to, .je-pt-status) {
+  color: var(--glacier-ok);
+}
+
+html :is(#jellyfin-enhanced-panel, #JellyfinEnhancedPage) :is(.je-pt-reason, .je-pt-subtitle) {
+  color: var(--glacier-warn);
+}
+
+html :is(#jellyfin-enhanced-panel, #JellyfinEnhancedPage) .je-pt-status[data-kind="error"] {
+  color: var(--glacier-danger);
+}
+
+html :is(#jellyfin-enhanced-panel, #JellyfinEnhancedPage) .je-pt-file {
+  border-color: var(--glacier-glass-border-2);
+  border-radius: var(--glacier-radius-pill);
+}
+
+html :is(#jellyfin-enhanced-panel, #JellyfinEnhancedPage) :is(.je-pt-btn, .je-pt-close, .je-pt-text, .je-pt-input):focus-visible {
+  outline-color: var(--glacier-accent);
 }
