@@ -36,3 +36,5 @@ artifacts:
 changelog: |-
   - The percentage of a running task stays on one line, and its bar uses the
     accent colour throughout.
+  - The progress of a library scan is a small badge on the library's card,
+    clear of the menu button.
