@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="56" viewBox="0 0 200 56" role="img" aria-label="Add to Jellyfin, Plugin repository">
+  <style>.frame { fill: #2b2520; } .ink { stroke: #f3ece1; } text { fill: #f3ece1; } @media (prefers-color-scheme: dark) { .frame { fill: #7dc7d9; } .ink { stroke: #06222a; } text { fill: #06222a; } }</style>
+  <rect class="frame" width="200" height="56" rx="6"/>
+  <g class="ink" transform="translate(16 16)" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></g>
+  <text x="52" y="26" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="16" font-weight="700">Add to Jellyfin</text>
+  <text x="52" y="43" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" opacity="0.85">Plugin repository</text>
+</svg>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="120" viewBox="0 0 880 120" role="img" aria-label="Accents: Crevasse, Alpenglow, Dawn, Midnight sun, Aurora, Blue ice, Polar night, Twilight, Firn">
+  <style>text { fill: #2b2520; } .crevasse-line { stroke: #4e93a8; } .crevasse-fill { fill: #4e93a8; } .alpenglow-line { stroke: #bd6670; } .alpenglow-fill { fill: #bd6670; } .dawn-line { stroke: #bf7a4e; } .dawn-fill { fill: #bf7a4e; } .midnightsun-line { stroke: #b39745; } .midnightsun-fill { fill: #b39745; } .aurora-line { stroke: #2f9e86; } .aurora-fill { fill: #2f9e86; } .blueice-line { stroke: #2186b0; } .blueice-fill { fill: #2186b0; } .polarnight-line { stroke: #657bba; } .polarnight-fill { fill: #657bba; } .twilight-line { stroke: #8b70c2; } .twilight-fill { fill: #8b70c2; } .firn-line { stroke: #8fb3c2; } .firn-fill { fill: #8fb3c2; } @media (prefers-color-scheme: dark) { text { fill: #eef8fa; } .crevasse-line { stroke: #7dc7d9; } .crevasse-fill { fill: #7dc7d9; } .alpenglow-line { stroke: #f2909a; } .alpenglow-fill { fill: #f2909a; } .dawn-line { stroke: #f5ac7e; } .dawn-fill { fill: #f5ac7e; } .midnightsun-line { stroke: #f0d47c; } .midnightsun-fill { fill: #f0d47c; } .aurora-line { stroke: #5fe3c0; } .aurora-fill { fill: #5fe3c0; } .blueice-line { stroke: #38b6e0; } .blueice-fill { fill: #38b6e0; } .polarnight-line { stroke: #9fb8f0; } .polarnight-fill { fill: #9fb8f0; } .twilight-line { stroke: #c4a9f2; } .twilight-fill { fill: #c4a9f2; } .firn-line { stroke: #cfe4ec; } .firn-fill { fill: #cfe4ec; } }</style>
+  <g transform="translate(22.89 20) scale(2)">
+    <path class="crevasse-line" d="M13 1 25 13 13 25 1 13Z" fill="none" stroke-width="1.2"/>
+    <path class="crevasse-fill" d="M13 8.5 17.5 13 13 17.5 8.5 13Z"/>
+  </g>
+  <text x="48.89" y="100" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle">Crevasse</text>
+  <g transform="translate(120.67 20) scale(2)">
+    <path class="alpenglow-line" d="M13 1 25 13 13 25 1 13Z" fill="none" stroke-width="1.2"/>
+    <path class="alpenglow-fill" d="M13 8.5 17.5 13 13 17.5 8.5 13Z"/>
+  </g>
+  <text x="146.67" y="100" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle">Alpenglow</text>
+  <g transform="translate(218.44 20) scale(2)">
+    <path class="dawn-line" d="M13 1 25 13 13 25 1 13Z" fill="none" stroke-width="1.2"/>
+    <path class="dawn-fill" d="M13 8.5 17.5 13 13 17.5 8.5 13Z"/>
+  </g>
+  <text x="244.44" y="100" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle">Dawn</text>
+  <g transform="translate(316.22 20) scale(2)">
+    <path class="midnightsun-line" d="M13 1 25 13 13 25 1 13Z" fill="none" stroke-width="1.2"/>
+    <path class="midnightsun-fill" d="M13 8.5 17.5 13 13 17.5 8.5 13Z"/>
+  </g>
+  <text x="342.22" y="100" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle">Midnight sun</text>
+  <g transform="translate(414.00 20) scale(2)">
+    <path class="aurora-line" d="M13 1 25 13 13 25 1 13Z" fill="none" stroke-width="1.2"/>
+    <path class="aurora-fill" d="M13 8.5 17.5 13 13 17.5 8.5 13Z"/>
+  </g>
+  <text x="440.00" y="100" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle">Aurora</text>
+  <g transform="translate(511.78 20) scale(2)">
+    <path class="blueice-line" d="M13 1 25 13 13 25 1 13Z" fill="none" stroke-width="1.2"/>
+    <path class="blueice-fill" d="M13 8.5 17.5 13 13 17.5 8.5 13Z"/>
+  </g>
+  <text x="537.78" y="100" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle">Blue ice</text>
+  <g transform="translate(609.56 20) scale(2)">
+    <path class="polarnight-line" d="M13 1 25 13 13 25 1 13Z" fill="none" stroke-width="1.2"/>
+    <path class="polarnight-fill" d="M13 8.5 17.5 13 13 17.5 8.5 13Z"/>
+  </g>
+  <text x="635.56" y="100" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle">Polar night</text>
+  <g transform="translate(707.33 20) scale(2)">
+    <path class="twilight-line" d="M13 1 25 13 13 25 1 13Z" fill="none" stroke-width="1.2"/>
+    <path class="twilight-fill" d="M13 8.5 17.5 13 13 17.5 8.5 13Z"/>
+  </g>
+  <text x="733.33" y="100" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle">Twilight</text>
+  <g transform="translate(805.11 20) scale(2)">
+    <path class="firn-line" d="M13 1 25 13 13 25 1 13Z" fill="none" stroke-width="1.2"/>
+    <path class="firn-fill" d="M13 8.5 17.5 13 13 17.5 8.5 13Z"/>
+  </g>
+  <text x="831.11" y="100" font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle">Firn</text>
+</svg>
