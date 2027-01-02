@@ -3,6 +3,14 @@
         "guid": "9d4d7112-2a50-4edb-b19d-8c1476bfc9c9",
         "versions": [
             {
+                "version": "1.1.0.0",
+                "changelog": "- The settings of Jellyfin Enhanced look like Glacier, both its page in the\n  dashboard and the panel for users. The panel shows the app's icons instead\n  of emoji.",
+                "targetAbi": "12.0.0.0",
+                "sourceUrl": "https://github.com/Glacier-Jellyfin/glacier-plugin/releases/download/v1.1.0/Jellyfin.Plugin.Glacier_1.1.0.zip",
+                "checksum": "4A29A28D7F394F6DA972485149734ACA",
+                "timestamp": "2027-01-02T00:17:47Z"
+            },
+            {
                 "version": "1.0.0.0",
                 "changelog": "- First release in this repository, for Jellyfin 12. Version numbers start\n  over at 1.0.0. If an older version (1.51.0.0 or lower) is installed,\n  uninstall it first, because Jellyfin does not offer a lower number as an\n  update.\n- The web client and the dashboard look like the Glacier app for Android TV,\n  on large screens and on phones.\n- The home page opens with a Spotlight that shows the whole picture, with\n  buttons to play, to open the details and to mark a favourite.\n- Detail pages show the backdrop behind the text, with chips for version,\n  audio and subtitles next to the play button.\n- The player shows playback info as a card like the app's, with tabs for\n  the technical data, the server and all values.\n- Several accent colours to choose from, for the server or per user.",
                 "targetAbi": "12.0.0.0",
