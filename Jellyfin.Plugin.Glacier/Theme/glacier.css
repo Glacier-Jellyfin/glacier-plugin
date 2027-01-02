@@ -299,6 +299,7 @@ html:root {
   --jf-palette-info-main: var(--glacier-accent);
   --jf-palette-info-mainChannel: var(--glacier-accent-channel);
   --jf-palette-LinearProgress-infoBg: rgba(var(--glacier-accent-channel) / 0.25);
+  --jf-palette-LinearProgress-primaryBg: rgba(var(--glacier-accent-channel) / 0.25);
   --jf-palette-secondary-main: var(--glacier-accent);
   --jf-palette-secondary-mainChannel: var(--glacier-accent-channel);
 
@@ -2879,6 +2880,17 @@ html:root .playedIndicator .MuiSvgIcon-root {
 .cardImageContainer > .itemLinearProgress > .MuiLinearProgress-bar {
   background: linear-gradient(90deg, var(--glacier-accent-deep), var(--glacier-accent));
   border-radius: var(--glacier-radius-pill);
+}
+
+/* A running task's percentage (scheduled tasks, dashboard, libraries). Long
+   words may break anywhere, so the full-width bar beside it squeezed "24%"
+   onto two lines. The fixed width keeps the bars of several tasks equally
+   long and stops them from jumping as the number grows. */
+.MuiBox-root:has(> .MuiLinearProgress-determinate) + .MuiBox-root > .MuiTypography-body1 {
+  min-width: 4.5ch;
+  white-space: nowrap;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
 }
 
 /*
