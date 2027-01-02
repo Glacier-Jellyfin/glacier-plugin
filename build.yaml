@@ -17,7 +17,7 @@ guid: "9d4d7112-2a50-4edb-b19d-8c1476bfc9c9"
 # server need not reach the URL at all.
 image: "images/glacier.png"
 imageUrl: "https://raw.githubusercontent.com/Glacier-Jellyfin/glacier-plugin/main/images/glacier.png"
-version: "1.1.0"
+version: "1.1.1"
 targetAbi: "12.0.0.0"
 framework: "net10.0"
 overview: "A cool, translucent design system and theme for the Jellyfin web client"
@@ -34,6 +34,7 @@ artifacts:
 # user, 2026-09-30). The full history reads from manifest.json's versions[]
 # or `git log -p -- build.yaml`, not from this file.
 changelog: |-
-  - The settings of Jellyfin Enhanced look like Glacier, both its page in the
-    dashboard and the panel for users. The panel shows the app's icons instead
-    of emoji.
+  - The percentage of a running task stays on one line, and its bar uses the
+    accent colour throughout.
+  - The progress of a library scan is a small badge on the library's card,
+    clear of the menu button.

@@ -299,6 +299,7 @@ html:root {
   --jf-palette-info-main: var(--glacier-accent);
   --jf-palette-info-mainChannel: var(--glacier-accent-channel);
   --jf-palette-LinearProgress-infoBg: rgba(var(--glacier-accent-channel) / 0.25);
+  --jf-palette-LinearProgress-primaryBg: rgba(var(--glacier-accent-channel) / 0.25);
   --jf-palette-secondary-main: var(--glacier-accent);
   --jf-palette-secondary-mainChannel: var(--glacier-accent-channel);
 
@@ -2778,6 +2779,103 @@ html:root .playedIndicator .MuiSvgIcon-root {
   font-size: 12px;
 }
 
+/* The progress of a library scan. Jellyfin's black disc with the number in it
+   looked foreign and, on wide cards, lay under the "..." button, so it is a
+   badge shaped as the count badge, in dark glass: it reports, it is not a
+   count. Both the legacy element and the MUI one are a `.progressring` in
+   `.cardIndicators`; their own rings are replaced by one small turning arc,
+   the number being the measure. html:root outranks Jellyfin's lazy sheet. */
+html:root .cardIndicators > .progressring {
+  box-sizing: border-box;
+  float: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  height: 22px;
+  padding: 0 8px 0 5px;
+  border-radius: var(--glacier-radius-pill);
+  background: rgba(10, 16, 22, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  color: var(--glacier-ice);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+html:root .cardIndicators > .progressring::before {
+  content: "";
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  border-top-color: var(--glacier-accent);
+  animation: glacier-progress-turn 1.4s linear infinite;
+}
+
+@keyframes glacier-progress-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:root .cardIndicators > .progressring::before {
+    animation: none;
+  }
+}
+
+html:root .cardIndicators > .progressring > [class*="spiner-holder"],
+html:root .cardIndicators > .progressring .MuiCircularProgress-root {
+  display: none;
+}
+
+html:root .cardIndicators > .progressring > .progressring-bg,
+html:root .cardIndicators > .progressring .MuiCircularProgress-root + * {
+  position: static;
+  width: auto;
+  height: auto;
+  background: none;
+  border: none;
+}
+
+html:root .cardIndicators > .progressring .progressring-text,
+html:root .cardIndicators > .progressring .MuiTypography-root {
+  color: inherit;
+  font: inherit;
+}
+
+/* Beside a watched or count badge, not against it. */
+.cardIndicators:has(> .progressring:not(.hide)) {
+  gap: 6px;
+}
+
+/* Wide cards keep their buttons down the top-right corner, in either
+   direction, so the badge takes the top-left one: the row spans the card and
+   any other badge stays where it was. `order` puts it at the left end of a
+   right-to-left row too. */
+html:root :is(.overflowBackdropCard, .backdropCard) .cardIndicators:has(> .progressring:not(.hide)) {
+  left: 8px;
+  right: 8px;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+html[dir] :is(.overflowBackdropCard, .backdropCard) .cardIndicators > .progressring {
+  order: -1;
+  margin-right: auto;
+}
+
+html[dir=rtl] :is(.overflowBackdropCard, .backdropCard) .cardIndicators > .progressring {
+  order: 1;
+}
+
 /* The two lines under a card: a semibold title in ice over a small year/genre
    line in mist. Jellyfin's own rule gives both lines the same colour. */
 .cardText-first {
@@ -2879,6 +2977,17 @@ html:root .playedIndicator .MuiSvgIcon-root {
 .cardImageContainer > .itemLinearProgress > .MuiLinearProgress-bar {
   background: linear-gradient(90deg, var(--glacier-accent-deep), var(--glacier-accent));
   border-radius: var(--glacier-radius-pill);
+}
+
+/* A running task's percentage (scheduled tasks, dashboard, libraries). Long
+   words may break anywhere, so the full-width bar beside it squeezed "24%"
+   onto two lines. The fixed width keeps the bars of several tasks equally
+   long and stops them from jumping as the number grows. */
+.MuiBox-root:has(> .MuiLinearProgress-determinate) + .MuiBox-root > .MuiTypography-body1 {
+  min-width: 4.5ch;
+  white-space: nowrap;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
 }
 
 /*
